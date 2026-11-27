@@ -1,65 +1,109 @@
-# minhtrong67 · Web Apps
-
-**[English](./README.en.md) · Tiếng Việt**
-
 <div align="center">
 
-**Bộ sưu tập các ứng dụng web nhỏ được xây dựng để giải quyết những nhu cầu thực tế hằng ngày.**
+# 🌐 My Web Apps
 
-React · Vite · Tailwind CSS · Firebase · PWA · Material 3 Expressive
+**A collection of small, installable web apps built to solve everyday needs.**
 
-[![GitHub repository](https://img.shields.io/badge/GitHub-minhtrong67%2Fmy--web--apps-181717?logo=github)](https://github.com/minhtrong67/my-web-apps)
-[![Apps](https://img.shields.io/badge/apps-8-7C3AED)](https://github.com/minhtrong67/my-web-apps)
-[![Author](https://img.shields.io/badge/author-minhtrong67-0D9488)](https://github.com/minhtrong67)
+[![React](https://img.shields.io/badge/React-18%20%7C%2019-61DAFB?logo=react&logoColor=black)](https://react.dev)
+[![Vite](https://img.shields.io/badge/Vite-Build-646CFF?logo=vite&logoColor=white)](https://vite.dev)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com)
+[![PWA](https://img.shields.io/badge/PWA-Installable-5A0FC8?logo=pwa&logoColor=white)](#-tech-stack)
+[![Material 3 Expressive](https://img.shields.io/badge/UI-Material%203%20Expressive-6750A4?logo=materialdesign&logoColor=white)](https://m3.material.io/)
+
+[Live site](https://minhtrong67.github.io/my-web-apps/) •
+[Apps](#-apps) •
+[Tech stack](#-tech-stack) •
+[Quick start](#-quick-start) •
+[Firebase setup](#-firebase-setup) •
+[Deployment](#-build--deployment)
 
 </div>
 
-## Giới thiệu
+---
 
-`my-web-apps` là một monorepo chứa các ứng dụng web độc lập của **minhtrong67**. Mỗi thư mục con là một dự án có `package.json`, cấu hình build và README riêng, vì vậy có thể phát triển hoặc triển khai từng app mà không ảnh hưởng đến các app còn lại.
+## 🌟 Overview
 
-Các dự án tập trung vào trải nghiệm sử dụng thực tế: giao diện responsive, hỗ trợ tiếng Việt và English, khả năng cài đặt như ứng dụng native thông qua PWA, cùng hệ thống thiết kế Material 3 Expressive được điều chỉnh theo từng sản phẩm.
+`my-web-apps` is a monorepo of independent web apps by **minhtrong67**. Every subfolder is a standalone project with its own `package.json`, build configuration and README, so each app can be developed and deployed without touching the others.
 
-> Repository này hiện chứa **8 ứng dụng web**. Một số app yêu cầu Firebase Authentication và Cloud Firestore; hãy xem phần cấu hình của từng app trước khi chạy.
+The apps focus on practical use:
 
-## Danh mục ứng dụng
+- 📱 Responsive layout for phone and desktop
+- 🌐 Vietnamese and English interface
+- 📲 Installable as a native-like app through PWA
+- 🎨 Material 3 Expressive design, tuned for each product
 
-| Ứng dụng | Mô tả | Công nghệ / ghi chú |
-| --- | --- | --- |
-| [**BA List**](./ba-list) | Tra cứu học sinh Blue Archive với tìm kiếm thông minh, bộ lọc, trang chi tiết và chế độ offline. | React 19 · Vite · Tailwind CSS · PWA |
-| [**Calendar Pro**](./calendar-pro) | Lịch âm dương và lịch vạn niên Việt Nam, Can Chi, giờ hoàng đạo, ngày lễ và bộ đếm ngược. | React 18 · Vite · Tailwind CSS · Vitest |
-| [**Expenser**](./expenser) | Theo dõi thu chi cá nhân với nhiều ví, danh mục, biểu đồ, nhắc nhở và đồng bộ dữ liệu. | React 19 · Vite · Firebase · Recharts · PWA |
-| [**Moody**](./moody) | Nhật ký tâm trạng với check-in 5 mức, hoạt động, lịch, xu hướng và báo cáo. | React 18 · Vite · Firebase · Recharts · PWA |
-| [**Personal Keep**](./personal-keep) | Lưu giữ và quản lý dự án, tài khoản, website, prompt và API key cá nhân. | React 18 · Vite · Firebase · PWA |
-| [**Sayuri Vault**](./sayuri-vault) | Kho dữ liệu cá nhân dạng module với tìm kiếm, phân loại, nhập/xuất và mã hóa mật khẩu trong trình duyệt. | React 19 · Vite · Firebase · Tailwind CSS |
-| [**Streak Logger**](./streak-logger) | Theo dõi thời gian từ một mốc cá nhân, nhật ký streak, thống kê và xuất báo cáo. | React 19 · Vite · Firebase · Recharts · PWA |
-| [**Wifi Vault**](./wifi-vault) | Lưu trữ, tìm kiếm, phân loại và sao lưu mật khẩu Wi-Fi. | React 18 · Vite · Firebase · Recharts · PWA |
+---
 
-Mỗi app có README riêng với thông tin chi tiết hơn về tính năng, ảnh chụp màn hình, cấu trúc dữ liệu và hướng dẫn triển khai.
+## 📱 Apps
 
-## Công nghệ dùng chung
+### Productivity & Personal Tools
 
-- **Frontend:** React và React DOM.
-- **Build tool:** Vite.
-- **Styling:** Tailwind CSS và CSS variables theo Material 3 Expressive.
-- **Backend và xác thực:** Firebase Authentication và Cloud Firestore ở các app cần đồng bộ dữ liệu.
-- **PWA:** `vite-plugin-pwa`, service worker và web manifest cho các app hỗ trợ cài đặt.
-- **Biểu đồ và báo cáo:** Recharts, jsPDF, SheetJS và các thư viện xuất dữ liệu phù hợp với từng app.
-- **Icons:** Lucide Icons và bộ icon riêng của từng sản phẩm.
+| App | Description | Stack |
+| --- | ----------- | ----- |
+| 📅 [**Calendar Pro**](./calendar-pro) | Vietnamese solar/lunar calendar with Can Chi, auspicious hours, holidays and countdowns. | React 18 · Vite · Tailwind · Vitest |
+| 💸 [**Expenser**](./expenser) | Personal income and expense tracker with multiple wallets, categories, charts, reminders and sync. | React 19 · Vite · Firebase · Recharts · PWA |
+| 🙂 [**Moody**](./moody) | Mood journal with 5-level check-ins, activities, calendar, trends and reports. | React 18 · Vite · Firebase · Recharts · PWA |
+| 🔥 [**Streak Logger**](./streak-logger) | Track time since a personal milestone, with streak log, statistics and report export. | React 19 · Vite · Firebase · Recharts · PWA |
 
-Các phiên bản dependency có thể khác nhau giữa các app. Luôn chạy lệnh trong đúng thư mục dự án thay vì ở thư mục gốc repository.
+### Vaults & Storage
 
-## Bắt đầu nhanh
+| App | Description | Stack |
+| --- | ----------- | ----- |
+| 🗂️ [**Personal Keep**](./personal-keep) | Store and manage projects, accounts, websites, prompts and API keys. | React 18 · Vite · Firebase · PWA |
+| 🔐 [**Sayuri Vault**](./sayuri-vault) | Modular personal data vault with search, categories, import/export and in-browser password encryption. | React 19 · Vite · Firebase · Tailwind |
+| 📶 [**Wifi Vault**](./wifi-vault) | Save, search, categorize and back up Wi-Fi passwords. | React 18 · Vite · Firebase · Recharts · PWA |
 
-### Yêu cầu
+### Game Databases (fan projects)
 
-- Node.js 18 trở lên.
-- npm 9 trở lên hoặc phiên bản npm đi kèm Node.js.
-- Firebase project nếu ứng dụng có file `.env.example`.
+| App | Description | Stack |
+| --- | ----------- | ----- |
+| 🎮 [**BA List**](./ba-list) | Blue Archive student lookup with smart search, filters, detail pages and offline mode. | React 19 · Vite · Tailwind · PWA |
+| ⚓ [**Azur Lane Shipgirls**](./azur-lane-shipgirls) | Azur Lane shipgirl browser. | React · Vite |
+| 🏇 [**Umamusume Roster**](./umamusume-roster) | Umamusume character roster. | React · Vite |
+| 💿 [**ZZZ Agents**](./zzz-agents) | Zenless Zone Zero agent browser. | React · Vite |
 
-### Chạy một ứng dụng
+### Templates
 
-Ví dụ với `wifi-vault`:
+| App | Description |
+| --- | ----------- |
+| 🧱 [**Blank Project**](./blank-project) | Starter template for creating a new app in this repository. |
+
+> 📝 Descriptions of the four game databases and the starter template are based on folder names. Please verify them.
+>
+> The game apps are unofficial fan projects. All game names, characters and assets belong to their respective owners.
+
+Each app has its own README with details on features, screenshots, data structure and deployment.
+
+---
+
+## 🧰 Tech Stack
+
+| Area | Technology |
+| ---- | ---------- |
+| Frontend | React, React DOM |
+| Build tool | Vite |
+| Styling | Tailwind CSS, CSS variables for Material 3 Expressive |
+| Backend & auth | Firebase Authentication, Cloud Firestore (apps that sync data) |
+| PWA | `vite-plugin-pwa`, service worker, web manifest |
+| Charts & export | Recharts, jsPDF, SheetJS |
+| Icons | Lucide Icons and product-specific icon sets |
+
+Dependency versions differ between apps. Always run commands inside the app's own folder, not the repository root.
+
+---
+
+## 🚀 Quick Start
+
+### Requirements
+
+- Node.js 18 or newer
+- npm 9 or newer
+- A Firebase project, if the app contains a `.env.example` file
+
+### Run an app
+
+Example with `wifi-vault`:
 
 ```bash
 git clone https://github.com/minhtrong67/my-web-apps.git
@@ -68,121 +112,112 @@ npm install
 npm run dev
 ```
 
-Sau đó mở URL development được Vite hiển thị trong terminal, thường là `http://localhost:5173`.
+Open the URL printed by Vite, usually `http://localhost:5173`. Replace `wifi-vault` with any app folder.
 
-Thay `wifi-vault` bằng tên thư mục của app bạn muốn chạy:
+### Common scripts
+
+Run inside an app folder:
 
 ```bash
-cd ba-list
-cd calendar-pro
-cd expenser
-cd moody
-cd personal-keep
-cd sayuri-vault
-cd streak-logger
-cd wifi-vault
+npm run dev       # development server
+npm run build     # production build to dist/
+npm run preview   # preview the production build
 ```
 
-Không chạy nhiều lệnh `cd` liên tiếp trong cùng một terminal; hãy chọn đúng một thư mục ứng dụng cho mỗi lần làm việc.
+Some apps add scripts such as `lint`, `test`, `icons`, `theme` or i18n checks. Run `npm run` to list them.
 
-### Cấu hình Firebase
+---
 
-Các ứng dụng có file `.env.example` cần được cấu hình trước khi đăng nhập hoặc truy cập dữ liệu đồng bộ:
+## 🔥 Firebase Setup
+
+Apps that include a `.env.example` file need configuration before sign-in or synced data will work:
 
 ```bash
 cp .env.example .env
 ```
 
-Sau đó điền các biến Firebase Web App theo mẫu có sẵn trong `.env.example`. Thông thường quy trình gồm:
+Then fill in the Firebase Web App values:
 
-1. Tạo hoặc chọn project trong [Firebase Console](https://console.firebase.google.com).
-2. Thêm một Web App và sao chép cấu hình vào `.env`.
-3. Bật Google trong **Authentication → Sign-in method** nếu app sử dụng đăng nhập Google.
-4. Tạo Cloud Firestore Database.
-5. Áp dụng file `firestore.rules` đi kèm app nếu file này tồn tại.
-6. Khi deploy, thêm domain production vào danh sách **Authorized domains** của Firebase Authentication.
+1. Create or select a project in the [Firebase Console](https://console.firebase.google.com).
+2. Add a **Web App** and copy its configuration into `.env`.
+3. Enable **Google** in *Authentication → Sign-in method* if the app uses Google sign-in.
+4. Create a **Cloud Firestore** database.
+5. Apply the `firestore.rules` file shipped with the app, if present.
+6. When deploying, add your production domain to *Authorized domains* in Firebase Authentication.
 
-Không commit file `.env` hoặc bất kỳ secret nào vào Git. Firebase client configuration có thể xuất hiện ở phía frontend, nhưng quyền truy cập dữ liệu vẫn phải được bảo vệ bằng Firestore Rules và kiểm tra người dùng ở phía server.
+> ⚠️ Never commit `.env` files or secrets. Firebase client config is visible in the frontend, so data access must be protected by Firestore Rules. Do not reuse an app's sample rules in another project unless you understand its data model.
 
-### Các lệnh thường dùng
+---
 
-Chạy trong thư mục của từng ứng dụng:
+## 📦 Build & Deployment
 
-```bash
-npm run dev       # Môi trường phát triển
-npm run build     # Build production vào dist/
-npm run preview   # Xem thử bản build production
-```
-
-Một số dự án có thêm lệnh riêng như `lint`, `test`, `icons`, `theme` hoặc kiểm tra i18n. Chạy `npm run` để xem toàn bộ script được hỗ trợ bởi app hiện tại.
-
-## Build và triển khai
-
-Mỗi app được build độc lập:
+Each app builds independently:
 
 ```bash
-cd <ten-ung-dung>
+cd <app-folder>
 npm install
 npm run build
 ```
 
-Kết quả nằm trong thư mục `dist/` và có thể triển khai lên Firebase Hosting, Vercel, Netlify hoặc static hosting tương thích với SPA. Với các app dùng React Router, máy chủ cần rewrite các route chưa biết về `index.html`.
+The output in `dist/` can be hosted on Firebase Hosting, Vercel, Netlify or any static host that supports SPAs. For apps using React Router, configure the server to rewrite unknown routes to `index.html`.
 
-Khi triển khai app có Firebase:
+For Firebase-backed apps:
 
-- Cấu hình các biến môi trường production trên nền tảng hosting.
-- Thêm domain đã deploy vào **Authorized domains**.
-- Kiểm tra lại Firestore Rules trước khi mở quyền truy cập công khai.
-- Không dùng Firestore Rules mẫu của app này cho một dự án khác nếu chưa hiểu rõ mô hình dữ liệu và quyền truy cập.
+- Set production environment variables on your hosting platform.
+- Add the deployed domain to Firebase *Authorized domains*.
+- Review Firestore Rules before opening public access.
 
-## Cấu trúc repository
+---
+
+## 📁 Repository Structure
 
 ```text
 my-web-apps/
-├── ba-list/          # Tra cứu học sinh Blue Archive
-├── calendar-pro/     # Lịch âm dương và vạn niên Việt Nam
-├── expenser/         # Theo dõi thu chi cá nhân
-├── moody/            # Nhật ký tâm trạng
-├── personal-keep/    # Quản lý dự án, tài khoản, website và prompt
-├── sayuri-vault/     # Kho dữ liệu cá nhân dạng module
-├── streak-logger/    # Theo dõi streak và nhật ký mốc thời gian
-├── wifi-vault/       # Quản lý mật khẩu Wi-Fi
-├── index.html        # Trang giới thiệu bộ sưu tập web app
-├── README.md         # Tài liệu tiếng Việt
-└── README.en.md      # English documentation
+├── azur-lane-shipgirls/   # Azur Lane shipgirl browser
+├── ba-list/               # Blue Archive student lookup
+├── blank-project/         # Starter template
+├── calendar-pro/          # Vietnamese lunar calendar
+├── expenser/              # Expense tracker
+├── moody/                 # Mood journal
+├── personal-keep/         # Projects, accounts, websites and prompts
+├── sayuri-vault/          # Modular personal data vault
+├── streak-logger/         # Streak and milestone tracker
+├── umamusume-roster/      # Umamusume character roster
+├── wifi-vault/            # Wi-Fi password manager
+├── zzz-agents/            # Zenless Zone Zero agents
+├── index.html             # Collection landing page
+└── README.md              # Documentation
 ```
 
-Mỗi app thường có cấu trúc riêng gồm `src/`, `public/`, `package.json`, file cấu hình Vite và README. Không nên dùng chung `node_modules` hoặc file `.env` giữa các app.
+Do not share `node_modules` or `.env` files between apps.
 
-## Quy ước phát triển
+---
 
-- Thay đổi trong một app nên được giới hạn trong thư mục của app đó.
-- Cập nhật README riêng khi thay đổi tính năng, biến môi trường hoặc lệnh build.
-- Dùng tiếng Việt hoặc English nhất quán với hệ thống i18n của ứng dụng.
-- Kiểm tra responsive trên mobile và desktop trước khi merge.
-- Chạy `npm run build` và các lệnh `lint` / `test` nếu app có cung cấp trước khi tạo pull request.
-- Không đưa dữ liệu cá nhân, API key thật, thông tin đăng nhập hoặc file export vào repository.
+## 🤝 Contributing
 
-## Đóng góp
+1. Fork the repository.
+2. Create a branch: `git checkout -b feat/my-change`
+3. Limit changes to the folder of the app you are modifying.
+4. Update that app's README when features, environment variables or commands change.
+5. Run `npm run build` (and `lint` / `test` if available), and check mobile and desktop layouts.
+6. Open a pull request describing the goal, scope and how you tested it.
 
-Nếu muốn đề xuất thay đổi hoặc báo lỗi:
+Please do not commit personal data, real API keys, credentials or exported files.
 
-1. Fork repository.
-2. Tạo branch cho thay đổi của bạn:
-   ```bash
-   git checkout -b feat/ten-thay-doi
-   ```
-3. Chỉ chỉnh sửa các file liên quan đến app cần thay đổi.
-4. Chạy build và kiểm tra phù hợp.
-5. Tạo pull request với mô tả rõ mục tiêu, phạm vi thay đổi và cách kiểm thử.
+---
 
-## Tác giả
+## 📄 License
 
-Thiết kế và phát triển bởi [**minhtrong67**](https://github.com/minhtrong67), với sự hỗ trợ của các công cụ AI trong quá trình nghiên cứu và phát triển.
+Licenses may differ between apps. Check the `LICENSE` file or the **License** section in each app's README before using or redistributing the code.
 
-- GitHub: [github.com/minhtrong67](https://github.com/minhtrong67)
-- Repository: [minhtrong67/my-web-apps](https://github.com/minhtrong67/my-web-apps)
+## 👤 Author
 
-## Giấy phép
+Designed and developed by [**minhtrong67**](https://github.com/minhtrong67), with the help of AI tools during research and development.
 
-Giấy phép có thể khác nhau giữa các ứng dụng. Hãy xem file `LICENSE` hoặc phần **License** trong README của từng app trước khi sử dụng, sao chép hoặc phân phối lại mã nguồn.
+---
+
+<div align="center">
+
+⭐ If you find these apps useful, please give the repository a star!
+
+</div>
