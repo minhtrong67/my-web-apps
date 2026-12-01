@@ -60,7 +60,7 @@ export default function CafeShopFormModal({ open, onClose, editing }) {
       title={editing ? t('cafe.shopEditTitle') : t('cafe.shopAddTitle')}
       variant="sheet"
       footer={
-        <div className="grid grid-cols-2 gap-2 w-full">
+        <div className="grid w-full grid-cols-2 gap-2">
           <Button type="button" variant="text" onClick={onClose} disabled={saving}>
             {t('common.cancel')}
           </Button>
@@ -71,8 +71,8 @@ export default function CafeShopFormModal({ open, onClose, editing }) {
       }
     >
       <form id="cafe-shop-form" onSubmit={handleSubmit} className="flex flex-col gap-5 pb-2" noValidate>
-        <ImageUpload label={t('cafe.photo')} value={form.imageUrl} onChange={(url) => setForm((f) => ({ ...f, imageUrl: url }))} onBusyChange={setPhotoBusy} />
         <TextInput label={t('cafe.shopName')} required icon="storefront" maxLength={60} value={form.name} onChange={set('name')} error={errors.name} />
+        <RatingInput label={t('cafe.rating')} value={form.rating} onChange={(v) => setForm((f) => ({ ...f, rating: v }))} error={errors.rating} />
         <TextInput label={t('cafe.address')} icon="location_on" maxLength={200} value={form.address} onChange={set('address')} error={errors.address} />
         <TextInput
           type="url"
@@ -88,8 +88,8 @@ export default function CafeShopFormModal({ open, onClose, editing }) {
           error={errors.mapUrl}
           hint={t('cafe.mapUrlHint')}
         />
-        <RatingInput label={t('cafe.rating')} value={form.rating} onChange={(v) => setForm((f) => ({ ...f, rating: v }))} error={errors.rating} />
         <Textarea label={t('cafe.description')} icon="edit_note" maxLength={500} value={form.description} onChange={set('description')} error={errors.description} />
+        <ImageUpload ratio="video" label={t('cafe.photo')} value={form.imageUrl} onChange={(url) => setForm((f) => ({ ...f, imageUrl: url }))} onBusyChange={setPhotoBusy} />
       </form>
     </Modal>
   );

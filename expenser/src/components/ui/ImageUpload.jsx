@@ -15,7 +15,7 @@ import ImageViewer from './ImageViewer';
  *  - photos that are still downloading show a placeholder, failed ones a retry button
  *  - `onBusyChange(true|false)` lets the parent form wait for a running upload before saving
  */
-export default function ImageUpload({ label, value, onChange, hint, error, disabled, onBusyChange }) {
+export default function ImageUpload({ label, value, onChange, hint, error, disabled, onBusyChange, ratio = 'video' }) {
   const t = useT();
   const inputRef = useRef(null);
   const abortRef = useRef(null);
@@ -27,6 +27,8 @@ export default function ImageUpload({ label, value, onChange, hint, error, disab
   const [local, setLocal] = useState(null); // { blob, url }: the file just uploaded, shown until the form is re-opened
   const [dragOver, setDragOver] = useState(false);
   const [zoom, setZoom] = useState(false);
+  // 'video' = 16:9 banner (shops, recaps), 'square' = 1:1 (drinks)
+  const frame = ratio === 'square' ? 'aspect-square w-full max-w-60' : 'aspect-video w-full';
 
   useEffect(() => {
     busyRef.current = onBusyChange;
@@ -106,7 +108,7 @@ export default function ImageUpload({ label, value, onChange, hint, error, disab
       <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleInput} disabled={disabled || uploading} />
       <div {...frameDrop} className={`rounded-2xl transition-shadow duration-200 ${dragOver ? 'ring-2 ring-primary' : ''}`}>
         {shown ? (
-          <div className="relative h-44 overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-low">
+          <div className={`relative overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-low ${frame}`}>
             <LazyImage src={shown} className="h-full w-full" imgClassName="object-cover" eager retryable />
             {/* Transparent button on top = tap the photo to view it larger (retry / action buttons sit above it) */}
             {!uploading && <button type="button" onClick={() => setZoom(true)} aria-label={t('image.zoom')} className="absolute inset-0 z-10 cursor-zoom-in" />}
@@ -146,7 +148,7 @@ export default function ImageUpload({ label, value, onChange, hint, error, disab
               <div className="absolute inset-0 z-20 flex animate-fade-in flex-col items-center justify-center gap-3 bg-scrim/50 px-6 text-white" role="status" aria-live="polite">
                 {pct == null ? (
                   <>
-                    <span className="m3-loader m3-loader-sm !bg-current" />
+                    <m3e-loading-indicator style={{ width: 24, height: 24 }} />
                     <span className="text-label-lg">{t('image.processing')}</span>
                   </>
                 ) : (
@@ -168,7 +170,7 @@ export default function ImageUpload({ label, value, onChange, hint, error, disab
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={disabled}
-            className="state-layer flex h-28 w-full flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-outline text-on-surface-variant"
+            className={`state-layer flex flex-col items-center justify-center gap-1 rounded-2xl border border-dashed ${frame} border-outline text-on-surface-variant`}
           >
             <Icon name="add_photo_alternate" size={28} />
             <span className="text-label-lg">{t('image.add')}</span>

@@ -1,6 +1,5 @@
 import { forwardRef, useEffect, useId, useRef } from 'react';
 import Icon from './Icon';
-import { SupportingText } from './Field';
 
 function mergeRefs(...refs) {
   return (node) => {
@@ -31,32 +30,27 @@ const Textarea = forwardRef(function Textarea(
   }, [value]);
 
   return (
-    <div className={className}>
-      <div className={`md-field items-start ${error ? 'md-field-error' : ''}`}>
-        {icon && <Icon name={icon} className="mt-4 text-on-surface-variant" />}
-        <div className="relative min-w-0 flex-1">
-          <textarea
-            ref={mergeRefs(innerRef, ref)}
-            id={inputId}
-            rows={1}
-            placeholder=" "
-            value={value}
-            onChange={(e) => {
-              resize(e.target);
-              onChange?.(e);
-            }}
-            className="md-input"
-            {...rest}
-          />
-          {label && (
-            <label htmlFor={inputId} className="md-label">
-              {label}
-            </label>
-          )}
-        </div>
-      </div>
-      <SupportingText error={error} hint={hint} />
-    </div>
+    <m3e-form-field variant="outlined" hide-subscript={error || hint ? "never" : "always"} class={`block w-full ${className}`}>
+      {icon && <Icon slot="prefix" name={icon} className="text-on-surface-variant" />}
+      {label && (
+        <label slot="label" htmlFor={inputId}>
+          {label}
+        </label>
+      )}
+      <textarea
+        ref={mergeRefs(innerRef, ref)}
+        id={inputId}
+        rows={1}
+        value={value}
+        onChange={(e) => {
+          resize(e.target);
+          onChange?.(e);
+        }}
+        aria-invalid={!!error}
+        {...rest}
+      />
+      {error ? <span slot="error">{error}</span> : hint ? <span slot="hint">{hint}</span> : null}
+    </m3e-form-field>
   );
 });
 

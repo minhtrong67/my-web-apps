@@ -55,7 +55,7 @@ export default function CafeDrinkFormModal({ open, onClose, editing }) {
       title={editing ? t('cafe.drinkEditTitle') : t('cafe.drinkAddTitle')}
       variant="sheet"
       footer={
-        <div className="grid grid-cols-2 gap-2 w-full">
+        <div className="grid w-full grid-cols-2 gap-2">
           <Button type="button" variant="text" onClick={onClose} disabled={saving}>
             {t('common.cancel')}
           </Button>
@@ -66,9 +66,9 @@ export default function CafeDrinkFormModal({ open, onClose, editing }) {
       }
     >
       <form id="cafe-drink-form" onSubmit={handleSubmit} className="flex flex-col gap-5 pb-2" noValidate>
-        <ImageUpload label={t('cafe.photo')} value={form.imageUrl} onChange={(url) => setForm((f) => ({ ...f, imageUrl: url }))} onBusyChange={setPhotoBusy} />
         <TextInput label={t('cafe.drinkName')} required icon="local_cafe" maxLength={60} value={form.name} onChange={set('name')} error={errors.name} />
         <Textarea label={t('cafe.description')} icon="edit_note" maxLength={500} value={form.description} onChange={set('description')} error={errors.description} />
+        <ImageUpload ratio="square" label={t('cafe.photo')} value={form.imageUrl} onChange={(url) => setForm((f) => ({ ...f, imageUrl: url }))} onBusyChange={setPhotoBusy} />
       </form>
     </Modal>
   );

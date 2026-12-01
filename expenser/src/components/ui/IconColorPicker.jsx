@@ -23,7 +23,7 @@ export function IconPicker({ icons, value, onChange }) {
 
 export function ColorPicker({ colors, value, onChange }) {
   return (
-    <div className="flex flex-wrap gap-2.5">
+    <div className="grid grid-cols-7 gap-y-3">
       {colors.map((c) => (
         <button
           key={c}
@@ -31,7 +31,7 @@ export function ColorPicker({ colors, value, onChange }) {
           onClick={() => onChange(c)}
           aria-label={c}
           aria-pressed={value === c}
-          className="flex h-9 w-9 items-center justify-center rounded-full ring-offset-2 ring-offset-surface-container-high transition-transform duration-200 ease-emphasized hover:scale-110"
+          className="mx-auto flex h-9 w-9 items-center justify-center rounded-full ring-offset-2 ring-offset-surface-container-high transition-transform duration-200 ease-emphasized hover:scale-110"
           style={{ backgroundColor: c, boxShadow: value === c ? `0 0 0 2px ${c}` : 'none' }}
         >
           {value === c && <Icon name="check" className="text-white" size={16} />}

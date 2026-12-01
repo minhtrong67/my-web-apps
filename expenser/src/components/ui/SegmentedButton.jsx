@@ -1,36 +1,52 @@
 import Icon from './Icon';
 
 /**
- * M3 Expressive connected button group: pill-shaped buttons joined by a 2dp gap; the selected
- * one is a fully-rounded filled pill, the others have squarer inner corners.
- * options: [{ id, label, icon?, activeClass? }]
- * `activeClass` lets a segment use semantic colours (e.g. income / expense).
+ * M3 Expressive connected button group (@m3e/web): the selected segment is a filled pill, the others
+ * have squarer inner corners and morph when the selection moves.
+ * options: [{ id, label, icon?, tone? }]  - `tone` ('expense' | 'income') gives the selected segment semantic colours.
  */
-export default function SegmentedButton({ options, value, onChange, className = '', ariaLabel }) {
+// Selected segment = primary pill; tighter side padding so three labels fit on a phone.
+const SEGMENT_STYLE = {
+  '--m3e-button-selected-container-color': 'var(--md-primary)',
+  '--m3e-button-selected-label-text-color': 'var(--md-on-primary)',
+  '--m3e-button-selected-icon-color': 'var(--md-on-primary)',
+  '--m3e-button-small-leading-space': '0.75rem',
+  '--m3e-button-small-trailing-space': '0.75rem',
+  '--m3e-button-medium-leading-space': '1rem',
+  '--m3e-button-medium-trailing-space': '1rem',
+};
+
+const DENSE = { '--m3e-button-small-leading-space': '0.25rem', '--m3e-button-small-trailing-space': '0.25rem' };
+
+const toneStyle = (tone) => ({
+  '--m3e-button-selected-container-color': `var(--md-${tone}-container)`,
+  '--m3e-button-selected-label-text-color': `var(--md-on-${tone}-container)`,
+  '--m3e-button-selected-icon-color': `var(--md-on-${tone}-container)`,
+});
+
+export default function SegmentedButton({ options, value, onChange, className = '', ariaLabel, size = 'small', dense = false }) {
   return (
-    <div role="radiogroup" aria-label={ariaLabel} className={`flex w-full gap-0.5 ${className}`}>
-      {options.map((o, i) => {
+    <m3e-button-group variant="connected" size={size} role="radiogroup" aria-label={ariaLabel} class={`flex w-full ${className}`}>
+      {options.map((o) => {
         const active = o.id === value;
-        const n = options.length;
-        const shape = n === 1 ? 'rounded-full' : i === 0 ? 'rounded-l-full rounded-r-md' : i === n - 1 ? 'rounded-l-md rounded-r-full' : 'rounded-md';
         return (
-          <button
+          <m3e-button
             key={o.id}
-            type="button"
+            variant="tonal"
+            size={size}
+            toggle
+            selected={active}
             role="radio"
             aria-checked={active}
             onClick={() => onChange(o.id)}
-            className={`state-layer flex min-h-10 flex-1 items-center justify-center gap-1.5 px-4 py-1 text-label-lg transition-[background-color,color,border-radius] duration-300 ease-spatial ${
-              active
-                ? `rounded-full ${o.activeClass || 'bg-primary text-on-primary'}`
-                : `${shape} bg-surface-container-high text-on-surface-variant`
-            }`}
+            class="min-w-0 flex-1"
+            style={{ ...SEGMENT_STYLE, ...(dense ? DENSE : {}), ...(o.tone ? toneStyle(o.tone) : {}) }}
           >
-            {active ? <Icon name="check" size={18} /> : o.icon ? <Icon name={o.icon} size={18} /> : null}
-            <span className="wrap-any">{o.label}</span>
-          </button>
+            {o.icon ? <Icon slot="icon" name={o.icon} size={18} /> : null}
+            {o.label}
+          </m3e-button>
         );
       })}
-    </div>
+    </m3e-button-group>
   );
 }

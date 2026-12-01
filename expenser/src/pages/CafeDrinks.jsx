@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { notify } from '../utils/notify';
+import { reorderIds } from '../utils/reorder';
 import TextInput from '../components/ui/TextInput';
 import Fab from '../components/ui/Fab';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import EmptyState from '../components/ui/EmptyState';
-import SwipeableItem, { ItemActions } from '../components/ui/SwipeableItem';
+import SwipeableItem from '../components/ui/SwipeableItem';
 import { TableSkeleton } from '../components/ui/Skeleton';
 import CafeThumb from '../components/CafeThumb';
-import IconButton from '../components/ui/IconButton';
 import CafeDrinkFormModal from '../components/CafeDrinkFormModal';
 import { useData } from '../contexts/DataContext';
 import { useI18n } from '../i18n';
@@ -37,12 +37,9 @@ export default function CafeDrinksPage() {
 
   const canMove = !search.trim(); // order only makes sense on the full list
 
-  async function move(id, dir) {
-    const ids = cafeDrinks.map((x) => x.id);
-    const from = ids.indexOf(id);
-    const to = from + dir;
-    if (from < 0 || to < 0 || to >= ids.length || moving) return;
-    [ids[from], ids[to]] = [ids[to], ids[from]];
+  async function moveTo(fromId, toId) {
+    const ids = reorderIds(cafeDrinks.map((x) => x.id), fromId, toId);
+    if (!ids || moving) return;
     setMoving(true);
     try {
       await reorderCafeDrinks(ids);
@@ -92,26 +89,17 @@ export default function CafeDrinksPage() {
         </div>
       ) : (
         <>
-          <p className="px-1 text-body-sm text-on-surface-variant">{t('common.swipeHint')}</p>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <p className="px-1 text-body-sm text-on-surface-variant">{t('common.swipeReorderHint')}</p>
+          <div className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((d, idx) => (
-              <SwipeableItem key={d.id} className="animate-slide-up" style={{ animationDelay: `${Math.min(idx * 30, 300)}ms` }} onEdit={() => openForm(d)} onDelete={() => setDeleteTarget(d)}>
-                <div className="flex items-start gap-3 rounded-2xl bg-surface-container-low p-4 transition-colors duration-200 hover:bg-surface-container">
+              <SwipeableItem key={d.id} reorderId={d.id} onReorder={canMove && list.length > 1 ? moveTo : undefined} className="animate-slide-up" style={{ animationDelay: `${Math.min(idx * 30, 300)}ms` }} onEdit={() => openForm(d)} onDelete={() => setDeleteTarget(d)}>
+                <div className="flex h-full items-start gap-3 rounded-2xl bg-surface-container-low p-4 pr-12 transition-colors duration-200 hover:bg-surface-container">
                   <CafeThumb src={d.imageUrl} icon="local_cafe" size={64} zoomable title={d.name} />
                   <div className="min-w-0 flex-1">
                     <p className="wrap-any text-title-sm text-on-surface">{d.name}</p>
                     {d.description && <p className="wrap-any line-clamp-2 text-body-sm text-on-surface-variant">{d.description}</p>}
                     <p className="mt-1 text-label-md text-on-surface-variant">{t('cafe.drinkUsage', { n: usage.get(d.id) || 0 })}</p>
                   </div>
-                  <div className="flex shrink-0 flex-col">
-                    {canMove && list.length > 1 && (
-                      <>
-                        <IconButton icon="expand_less" label={t('cafe.moveUp')} size={22} disabled={moving || idx === 0} onClick={() => move(d.id, -1)} className="!h-8 !w-8" />
-                        <IconButton icon="expand_more" label={t('cafe.moveDown')} size={22} disabled={moving || idx === list.length - 1} onClick={() => move(d.id, 1)} className="!h-8 !w-8" />
-                      </>
-                    )}
-                  </div>
-                  <ItemActions onEdit={() => openForm(d)} onDelete={() => setDeleteTarget(d)} />
                 </div>
               </SwipeableItem>
             ))}

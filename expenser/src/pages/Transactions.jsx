@@ -4,11 +4,11 @@ import { notify } from '../utils/notify';
 import Icon from '../components/ui/Icon';
 import Emoji from '../components/ui/Emoji';
 import Button from '../components/ui/Button';
-import SegmentedButton from '../components/ui/SegmentedButton';
+import Tabs from '../components/ui/Tabs';
 import Fab from '../components/ui/Fab';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import EmptyState from '../components/ui/EmptyState';
-import SwipeableItem, { ItemActions } from '../components/ui/SwipeableItem';
+import SwipeableItem from '../components/ui/SwipeableItem';
 import { TableSkeleton, CardSkeleton } from '../components/ui/Skeleton';
 import TransactionFormModal from '../components/TransactionFormModal';
 import TransactionFilters from '../components/TransactionFilters';
@@ -154,8 +154,7 @@ export default function TransactionsPage() {
         )}
       </div>
 
-      <SegmentedButton
-        className="sm:max-w-xs"
+      <Tabs
         ariaLabel={t('tx.view')}
         value={view}
         onChange={setView}
@@ -250,7 +249,6 @@ export default function TransactionsPage() {
                                 {tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : ''}
                                 {formatMoney(tx.amount)}
                               </span>
-                              {!isTransfer && <ItemActions onEdit={() => editTx(tx)} onDelete={() => setDeleteTarget(tx)} />}
                             </div>
                           </SwipeableItem>
                         );

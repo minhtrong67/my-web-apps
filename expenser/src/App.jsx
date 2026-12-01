@@ -24,13 +24,11 @@ const CafeDrinksPage = lazy(() => import('./pages/CafeDrinks'));
 const WalletsPage = lazy(() => import('./pages/Wallets'));
 const StatisticsPage = lazy(() => import('./pages/Statistics'));
 const SettingsPage = lazy(() => import('./pages/Settings'));
-const Landing = lazy(() => import('./pages/Landing'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
-// Notifications are rendered by src/utils/notify.jsx (themed success / error / warning / info cards);
-// the Toaster only positions and stacks them.
+// Toasts are rendered by src/utils/notify.jsx; the Toaster only positions them.
 function ThemedToaster() {
-  return <Toaster position="top-center" containerStyle={{ top: 'max(1rem, env(safe-area-inset-top))' }} toastOptions={{ duration: 3000 }} />;
+  return <Toaster position="top-center" containerStyle={{ top: 'max(0.75rem, env(safe-area-inset-top))' }} />;
 }
 
 // Mounts the global "#section" smooth-scroll handler.
@@ -48,8 +46,6 @@ export default function App() {
           <SmoothAnchors />
           <Suspense fallback={<SplashScreen />}>
             <Routes>
-              {/* Intro page: always reachable (Settings > About links here for signed-in users) */}
-              <Route path="/welcome" element={<Landing />} />
               <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
               <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
               <Route path="/forgot-password" element={<PublicRoute><ForgotPassword /></PublicRoute>} />
@@ -57,7 +53,7 @@ export default function App() {
               <Route
                 path="/"
                 element={
-                  <ProtectedRoute landing={<Landing />}>
+                  <ProtectedRoute>
                     <ProtectedShell />
                   </ProtectedRoute>
                 }

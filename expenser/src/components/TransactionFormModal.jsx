@@ -132,7 +132,7 @@ export default function TransactionFormModal({ open, onClose, editingTx, initial
       title={editingTx ? t('tx.editTitle') : t('tx.addTitle')}
       variant="sheet"
       footer={
-        <div className="grid grid-cols-2 gap-2 w-full">
+        <div className="grid w-full grid-cols-2 gap-2">
           <Button type="button" variant="text" onClick={onClose} disabled={saving}>
             {t('common.cancel')}
           </Button>
@@ -148,8 +148,8 @@ export default function TransactionFormModal({ open, onClose, editingTx, initial
           value={form.type}
           onChange={setType}
           options={[
-            { id: 'expense', label: t('tx.expense'), icon: 'arrow_downward', activeClass: 'bg-expense-container text-on-expense-container' },
-            { id: 'income', label: t('tx.income'), icon: 'arrow_upward', activeClass: 'bg-income-container text-on-income-container' },
+            { id: 'expense', label: t('tx.expense'), icon: 'arrow_downward', tone: 'expense' },
+            { id: 'income', label: t('tx.income'), icon: 'arrow_upward', tone: 'income' },
           ]}
         />
 
@@ -201,6 +201,17 @@ export default function TransactionFormModal({ open, onClose, editingTx, initial
           />
         </div>
 
+        <TextInput
+          type="datetime-local"
+          label={t('tx.datetime')}
+          required
+          icon="event"
+          max={toInputDateTimeLocal(new Date())}
+          value={form.datetime}
+          onChange={(e) => setForm((f) => ({ ...f, datetime: e.target.value }))}
+          error={errors.date}
+        />
+
         {showCafe && (
           <div className="flex flex-col gap-4 rounded-2xl border border-outline-variant bg-surface-container-low p-4">
             <p className="flex items-center gap-2 text-label-lg text-on-surface-variant">
@@ -234,17 +245,6 @@ export default function TransactionFormModal({ open, onClose, editingTx, initial
             <ImageUpload label={t('cafe.photo')} value={form.imageUrl} onChange={(url) => setForm((f) => ({ ...f, imageUrl: url }))} onBusyChange={setPhotoBusy} />
           </div>
         )}
-
-        <TextInput
-          type="datetime-local"
-          label={t('tx.datetime')}
-          required
-          icon="event"
-          max={toInputDateTimeLocal(new Date())}
-          value={form.datetime}
-          onChange={(e) => setForm((f) => ({ ...f, datetime: e.target.value }))}
-          error={errors.date}
-        />
 
         <Textarea
           label={t('tx.note')}

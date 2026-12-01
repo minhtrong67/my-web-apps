@@ -29,7 +29,7 @@ export default function AuthorCredit({ className = '' }) {
           <div className="min-w-0">
             <p className="text-label-md text-on-surface-variant">{t('credit.ai')}</p>
             <p className="wrap-any text-title-lg font-bold text-on-surface">
-              Claude <span className="text-label-md font-medium text-on-surface-variant">· Anthropic</span>
+              Claude Sonnet 5.5 <span className="text-label-md font-medium text-on-surface-variant">· Anthropic</span>
             </p>
           </div>
         </div>

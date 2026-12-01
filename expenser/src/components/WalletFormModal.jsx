@@ -52,10 +52,10 @@ export default function WalletFormModal({ open, onClose, editing }) {
     <Modal
       open={open}
       onClose={onClose}
+      variant="sheet"
       title={editing ? t('wallet.editTitle') : t('wallet.addTitle')}
-      size="md"
       footer={
-        <div className="flex justify-end gap-2">
+        <div className="grid w-full grid-cols-2 gap-2">
           <Button type="button" variant="text" onClick={onClose} disabled={saving}>
             {t('common.cancel')}
           </Button>

@@ -29,8 +29,8 @@ export default function EmojiPicker({ value, onChange }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-3 rounded-2xl bg-surface-container-highest p-3">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface-container-lowest">
+      <div className="flex items-center gap-3">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-surface-container-high">
           <Emoji size={26}>{current}</Emoji>
         </span>
         <input
@@ -38,10 +38,9 @@ export default function EmojiPicker({ value, onChange }) {
           value={customInput}
           onChange={handleCustomInputChange}
           placeholder={t('emoji.placeholder')}
-          className="min-w-0 flex-1 rounded-lg border border-outline bg-transparent px-3 py-2.5 text-body-md text-on-surface outline-none placeholder:text-on-surface-variant focus:border-primary"
+          className="h-14 min-w-0 flex-1 rounded border border-outline bg-transparent px-4 text-body-lg text-on-surface outline-none transition-colors placeholder:text-on-surface-variant focus:border-2 focus:border-primary"
         />
       </div>
-      <p className="-mt-1 text-body-sm text-on-surface-variant">{t('emoji.tip')}</p>
 
       {recent.length > 0 && (
         <div>
@@ -54,11 +53,11 @@ export default function EmojiPicker({ value, onChange }) {
         </div>
       )}
 
-      <div className="max-h-56 space-y-3 overflow-y-auto pr-1 sm:max-h-64">
+      <div className="max-h-44 space-y-3 overflow-y-auto rounded-2xl bg-surface-container-low p-3 sm:max-h-52">
         {EMOJI_GROUPS.map((g) => (
           <div key={g.labelKey}>
             <p className="mb-1.5 text-label-md text-on-surface-variant">{t(g.labelKey)}</p>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="grid grid-cols-8 gap-1">
               {g.emojis.map((e) => (
                 <EmojiButton key={`${g.labelKey}-${e}`} emoji={e} active={e === current} onClick={() => pick(e)} />
               ))}
@@ -76,7 +75,7 @@ function EmojiButton({ emoji, active, onClick }) {
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`state-layer flex h-10 w-10 items-center justify-center rounded-xl text-lg transition-colors ${
+      className={`state-layer mx-auto flex h-9 w-9 items-center justify-center rounded-xl text-lg transition-colors ${
         active ? 'bg-secondary-container ring-2 ring-primary' : ''
       }`}
     >

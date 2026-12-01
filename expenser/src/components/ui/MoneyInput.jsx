@@ -2,7 +2,6 @@ import { useId, useState } from 'react';
 import { useT } from '../../i18n';
 import { formatNumber, getAmountSuggestions, parseMoneyInput } from '../../utils/format';
 import { MAX_AMOUNT } from '../../utils/validators';
-import { SupportingText } from './Field';
 
 /**
  * Amount field that groups digits as you type (1.500.000 / 1,500,000).
@@ -35,30 +34,29 @@ export default function MoneyInput({ value, onChange, label, error, hint, suffix
 
   return (
     <div className={className}>
-      <div className={`md-field ${error ? 'md-field-error' : ''}`}>
-        <div className="relative min-w-0 flex-1">
-          <input
-            id={inputId}
-            type="text"
-            inputMode="numeric"
-            autoFocus={autoFocus}
-            autoComplete="off"
-            placeholder=" "
-            value={display}
-            onChange={(e) => commit(parseMoneyInput(e.target.value))}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            aria-invalid={!!error}
-            className="md-input text-title-lg font-medium tabular-nums"
-          />
-          {label && (
-            <label htmlFor={inputId} className="md-label">
-              {label} *
-            </label>
-          )}
-        </div>
-        <span className="text-title-md text-on-surface-variant">{suffix}</span>
-      </div>
+      <m3e-form-field variant="outlined" hide-subscript={error || hint ? "never" : "always"} class="block w-full">
+        {label && (
+          <label slot="label" htmlFor={inputId}>
+            {label}
+          </label>
+        )}
+        <input
+          id={inputId}
+          type="text"
+          inputMode="numeric"
+          autoFocus={autoFocus}
+          autoComplete="off"
+          value={display}
+          onChange={(e) => commit(parseMoneyInput(e.target.value))}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          aria-invalid={!!error}
+          className="text-title-lg font-medium tabular-nums"
+          required
+        />
+        <span slot="suffix" className="pr-1 text-title-md text-on-surface-variant">{suffix}</span>
+        {error ? <span slot="error">{error}</span> : hint ? <span slot="hint">{hint}</span> : null}
+      </m3e-form-field>
       {suggestions.length > 0 && (
         // mousedown is cancelled so tapping a chip never takes focus away from the
         // input: the keyboard stays open and the field keeps its focus ring.
@@ -81,7 +79,6 @@ export default function MoneyInput({ value, onChange, label, error, hint, suffix
           ))}
         </div>
       )}
-      <SupportingText error={error} hint={hint} />
     </div>
   );
 }

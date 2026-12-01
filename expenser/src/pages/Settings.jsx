@@ -5,122 +5,113 @@ import Icon from '../components/ui/Icon';
 import Button from '../components/ui/Button';
 import TextInput from '../components/ui/TextInput';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
-import ExportMenu from '../components/ui/ExportMenu';
 import SegmentedButton from '../components/ui/SegmentedButton';
-import SelectField from '../components/ui/SelectField';
-import { FONT_OPTIONS, preloadAllFonts } from '../theme/fonts';
 import AuthorCredit from '../components/ui/AuthorCredit';
 import { useAuth } from '../contexts/AuthContext';
 import { useSettings, THEME_MODES } from '../contexts/SettingsContext';
 import { useData } from '../contexts/DataContext';
-import { useI18n, LANGUAGES } from '../i18n';
+import { useI18n } from '../i18n';
 import { usePwaInstall } from '../hooks/usePwaInstall';
-import { useReminderSettings } from '../hooks/useReminder';
-import { useSessionState } from '../hooks/useSessionState';
 import { isNonEmpty, isStrongPassword } from '../utils/validators';
-import { ACCENT_PRESETS, DEFAULT_ACCENT, isLightColor, isValidHex } from '../theme';
+import { ACCENT_PRESETS, AUTO_ACCENT, DEFAULT_ACCENT, getDeviceAccent, isLightColor, isValidHex } from '../theme';
 
 const FONT_SIZES = ['sm', 'md', 'lg'];
+const LANGUAGE_OPTIONS = [
+  { id: 'en', label: 'English' },
+  { id: 'vi', label: 'Tiếng Việt' },
+  { id: 'system', labelKey: 'settings.language.system' },
+];
 
-/**
- * Settings card. With `collapsible` it is an accordion: the header toggles an
- * animated body (open state is remembered for the browser session).
- */
-function Section({ id, title, icon, description, collapsible = false, open = true, onToggle, children }) {
-  const header = (
-    <>
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-container text-on-primary-container">
-        <Icon name={icon} size={20} />
-      </span>
-      <span className="min-w-0 flex-1 text-left">
-        <span className="block text-title-md text-on-surface">{title}</span>
-        {description && <span className="mt-0.5 block text-body-sm text-on-surface-variant">{description}</span>}
-      </span>
-    </>
-  );
-
-  if (!collapsible) {
-    return (
-      <section className="rounded-2xl bg-surface-container-low p-4 sm:p-5">
-        <div className="mb-4 flex items-start gap-3">{header}</div>
-        <div className="flex flex-col gap-4">{children}</div>
-      </section>
-    );
-  }
+/** A titled card. Children are rows separated by hairlines. */
+function Section({ title, icon, children }) {
   return (
-    <section className="overflow-hidden rounded-2xl bg-surface-container-low">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        aria-controls={`settings-${id}`}
-        className="state-layer flex w-full items-center gap-3 p-4 sm:px-5"
-      >
-        {header}
-        <Icon name="expand_more" size={22} className={`shrink-0 text-on-surface-variant transition-transform duration-300 ease-emphasized ${open ? 'rotate-180' : ''}`} />
-      </button>
-      <div id={`settings-${id}`} className={`grid transition-[grid-template-rows] duration-300 ease-emphasized ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
-        <div className="min-h-0 overflow-hidden">
-          <div className={`flex flex-col gap-4 px-4 pb-5 pt-1 transition-opacity duration-300 sm:px-5 ${open ? 'opacity-100' : 'opacity-0'}`} inert={!open}>
-            {children}
-          </div>
-        </div>
-      </div>
+    <section className="overflow-hidden rounded-3xl bg-surface-container-low">
+      <header className="flex items-center gap-3 px-4 pb-1 pt-4 sm:px-5">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
+          <Icon name={icon} size={20} />
+        </span>
+        <h2 className="text-title-md text-on-surface">{title}</h2>
+      </header>
+      <div className="divide-y divide-outline-variant/60 px-4 pb-2 sm:px-5">{children}</div>
     </section>
   );
 }
 
-/** Small caption that groups rows inside a section. */
-function Group({ children }) {
-  return <p className="text-label-md font-semibold text-primary">{children}</p>;
-}
-
-function Row({ label, hint, children }) {
+/** Label + hint on the left, control on the right (stacked on phones when `stack`). */
+function Row({ label, hint, stack = false, children }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className={`flex gap-3 py-3.5 ${stack ? 'flex-col sm:flex-row sm:items-center sm:justify-between' : 'items-center justify-between'}`}>
       <div className="min-w-0 flex-1">
         <p className="text-title-sm text-on-surface">{label}</p>
         {hint && <p className="mt-0.5 text-body-sm text-on-surface-variant">{hint}</p>}
       </div>
-      {children}
+      <div className={stack ? 'sm:w-80 sm:shrink-0' : 'shrink-0'}>{children}</div>
     </div>
   );
 }
 
-const Divider = () => <div className="border-t border-outline-variant" />;
-
-const DEFAULT_OPEN = { account: true, appearance: false, data: false };
-
 function ThemeColorPicker({ value, onChange }) {
   const { t } = useI18n();
   const current = (value || '').toLowerCase();
-  const isPreset = ACCENT_PRESETS.some((p) => p.hex.toLowerCase() === current);
-  const tile = 'state-layer flex flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 transition-colors duration-200';
-  const on = 'bg-secondary-container text-on-secondary-container';
-  const off = 'text-on-surface-variant';
-  const dot = 'flex h-11 w-11 items-center justify-center rounded-full shadow-elev-1 transition-transform duration-200 ease-emphasized';
+  const isAuto = value === AUTO_ACCENT;
+  const isCustom = !isAuto && !ACCENT_PRESETS.some((p) => p.hex.toLowerCase() === current);
+  const deviceColor = getDeviceAccent() || '#4CAF50';
+  const ring = 'ring-2 ring-primary ring-offset-2 ring-offset-surface-container-low';
+  const mode = 'state-layer flex min-w-0 items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-[background-color,box-shadow] duration-200 ease-emphasized';
+
   return (
-    // 19 Material colours + the free picker = 20 tiles: 4 x 5 on phones, 5 x 4 from the sm breakpoint
-    <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-5 sm:gap-2" role="radiogroup" aria-label={t('settings.color')}>
-      {ACCENT_PRESETS.map((p) => {
-        const active = p.hex.toLowerCase() === current;
-        return (
-          <button key={p.id} type="button" role="radio" aria-checked={active} onClick={() => onChange(p.hex)} className={`${tile} ${active ? on : off}`}>
-            <span className={`${dot} ${active ? 'scale-110' : ''} ${isLightColor(p.swatch) ? 'text-black/70' : 'text-white'}`} style={{ backgroundColor: p.swatch }}>
-              {active && <Icon name="check" size={22} />}
-            </span>
-            <span className="w-full truncate text-center text-label-sm">{t(`settings.colors.${p.id}`)}</span>
-          </button>
-        );
-      })}
-      {/* Free colour: any hex via the native colour picker */}
-      <label className={`${tile} relative cursor-pointer ${!isPreset ? on : off}`}>
-        <span className={`${dot} border border-outline ${!isPreset ? `scale-110 ${isLightColor(value) ? 'text-black/70' : 'text-white'}` : ''}`} style={!isPreset ? { backgroundColor: value } : undefined}>
-          <Icon name={!isPreset ? 'check' : 'colorize'} size={22} />
-        </span>
-        <span className="w-full truncate text-center text-label-sm">{t('settings.colors.customShort')}</span>
-        <input type="color" value={isPreset ? '#4CAF50' : value} aria-label={t('settings.colors.custom')} onChange={(e) => isValidHex(e.target.value) && onChange(e.target.value.toUpperCase())} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
-      </label>
+    <div className="space-y-3" role="radiogroup" aria-label={t('settings.color')}>
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" role="radio" aria-checked={isAuto} onClick={() => onChange(AUTO_ACCENT)} className={`${mode} ${isAuto ? 'bg-primary-container text-on-primary-container' : 'bg-surface-container text-on-surface'}`}>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white" style={{ backgroundColor: deviceColor }}>
+            <Icon name={isAuto ? 'check' : 'smartphone'} size={20} className={isLightColor(deviceColor) ? 'text-black/70' : ''} />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-title-sm">{t('settings.colors.autoShort')}</span>
+            <span className="block truncate text-body-sm opacity-75">{t('settings.colorAutoShort')}</span>
+          </span>
+        </button>
+        <label className={`${mode} relative cursor-pointer ${isCustom ? 'bg-primary-container text-on-primary-container' : 'bg-surface-container text-on-surface'}`}>
+          <span
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${isCustom ? (isLightColor(value) ? 'text-black/70' : 'text-white') : 'border border-outline text-on-surface-variant'}`}
+            style={isCustom ? { backgroundColor: value } : undefined}
+          >
+            <Icon name={isCustom ? 'check' : 'colorize'} size={20} />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-title-sm">{t('settings.colors.customShort')}</span>
+            <span className="block truncate text-body-sm opacity-75">{isCustom ? value : t('settings.colorCustomHint')}</span>
+          </span>
+          <input
+            type="color"
+            value={isCustom ? value : deviceColor}
+            aria-label={t('settings.colors.custom')}
+            onChange={(e) => isValidHex(e.target.value) && onChange(e.target.value.toUpperCase())}
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+          />
+        </label>
+      </div>
+
+      <div className="grid grid-cols-6 gap-2">
+        {ACCENT_PRESETS.map((p) => {
+          const active = !isAuto && p.hex.toLowerCase() === current;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              aria-label={t(`settings.colors.${p.id}`)}
+              title={t(`settings.colors.${p.id}`)}
+              onClick={() => onChange(p.hex)}
+              className={`state-layer relative flex h-11 w-full items-center justify-center rounded-xl transition-[transform,box-shadow] duration-200 ease-emphasized active:scale-95 sm:h-12 ${isLightColor(p.swatch) ? 'text-black/70' : 'text-white'} ${active ? ring : ''}`}
+              style={{ backgroundColor: p.swatch }}
+            >
+              {active && <Icon name="check" size={20} />}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -129,28 +120,32 @@ export default function SettingsPage() {
   const { t } = useI18n();
   const { user, logout, changePassword } = useAuth();
   const { settings, update, resetSettings } = useSettings();
-  const { transactions, categories, loading: dataLoading, getCategory, getWallet, importTransactions, importCategories } = useData();
+  const data = useData();
+  const { loading: dataLoading, importBackup } = data;
   const { canInstall, installed, promptInstall } = usePwaInstall();
   const navigate = useNavigate();
-  const reminder = useReminderSettings();
-  // Which accordions are open - remembered while the browser tab lives
-  const [openMap, setOpenMap] = useSessionState('settings.open', DEFAULT_OPEN);
-  const toggle = (key) => setOpenMap((m) => ({ ...m, [key]: !m[key] }));
 
   const [pwForm, setPwForm] = useState({ current: '', next: '', confirm: '' });
   const [pwErrors, setPwErrors] = useState({});
   const [pwSaving, setPwSaving] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
-  const [resetOpen, setResetOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [installing, setInstalling] = useState(false);
-  const [busy, setBusy] = useState(null); // 'tx-export' | 'cat-export' | 'tx-import' | 'cat-import' | 'all'
-  const txFileRef = useRef(null);
-  const catFileRef = useRef(null);
+  const [busy, setBusy] = useState(null); // 'json' | 'csv' | 'import'
+  const fileRef = useRef(null);
 
   const isGoogleUser = user?.providerData?.[0]?.providerId === 'google.com';
   const isIos = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const showInstall = !installed && (canInstall || isIos);
+
+  const accent = settings.accentColor;
+  const accentName =
+    accent === AUTO_ACCENT
+      ? t('settings.colorAutoHint')
+      : ACCENT_PRESETS.find((p) => p.hex.toLowerCase() === (accent || '').toLowerCase())
+        ? t(`settings.colors.${ACCENT_PRESETS.find((p) => p.hex.toLowerCase() === (accent || '').toLowerCase()).id}`)
+        : t('settings.colors.customShort');
 
   async function handleChangePassword(e) {
     e.preventDefault();
@@ -174,116 +169,76 @@ export default function SettingsPage() {
 
   async function handleInstallClick() {
     setInstalling(true);
-    const accepted = await promptInstall();
+    await promptInstall();
     setInstalling(false);
-    if (accepted) notify.success(t('settings.installed'));
-    else if (!canInstall) notify.info(t('settings.installUnsupported'));
   }
 
-  // Runs an async data task with a busy flag + uniform error toast.
-  async function run(key, fn, errorKey) {
-    setBusy(key);
+  async function handleExport(format) {
+    if (data.transactions.length + data.categories.length + data.wallets.length === 0) {
+      notify.warning(t('settings.exportEmpty'));
+      return;
+    }
+    setBusy(format);
     try {
-      await fn();
+      const { exportBackup } = await import('../utils/backup');
+      exportBackup(data, format);
     } catch (err) {
       console.error(err);
-      notify.error(t(errorKey));
+      notify.error(t('settings.exportError'));
     } finally {
       setBusy(null);
     }
   }
 
-  const realTx = transactions.filter((tx) => tx.type !== 'transfer');
-
-  function exportTransactions(type) {
-    if (realTx.length === 0) return notify.warning(t('settings.exportEmpty'));
-    return run('tx-export', async () => {
-      const { exportCSV, exportExcel, exportJSON } = await import('../utils/exportImport');
-      const file = 'expenser-transactions';
-      if (type === 'csv') exportCSV(realTx, getCategory, getWallet, file, t);
-      if (type === 'excel') await exportExcel(realTx, getCategory, getWallet, file, t);
-      if (type === 'json') exportJSON(realTx, getCategory, getWallet, file, t);
-      notify.success(t('settings.exported'));
-    }, 'settings.exportError');
-  }
-
-  function exportCats(type) {
-    if (categories.length === 0) return notify.warning(t('settings.catExportEmpty'));
-    return run('cat-export', async () => {
-      const { exportCategories } = await import('../utils/exportImport');
-      await exportCategories(categories, type, 'expenser-categories', t);
-      notify.success(t('settings.exported'));
-    }, 'settings.exportError');
-  }
-
-  function exportEverything() {
-    if (realTx.length === 0 && categories.length === 0) return notify.warning(t('settings.exportEmpty'));
-    return run('all', async () => {
-      const { exportAll } = await import('../utils/exportImport');
-      await exportAll({ transactions, categories, getCategory, getWallet, t });
-      notify.success(t('settings.exportAllDone'));
-    }, 'settings.exportError');
-  }
-
-  async function pickFile(e, key, work) {
+  async function handleImport(e) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    await run(key, () => work(file), 'settings.importError');
+    setBusy('import');
+    try {
+      const { parseBackupFile } = await import('../utils/backup');
+      const parsed = await parseBackupFile(file, t);
+      if (parsed.error) {
+        notify.error(parsed.error);
+        return;
+      }
+      const added = await importBackup(parsed.data);
+      const total = added.transactions + added.categories + added.wallets + added.cafeShops + added.cafeDrinks;
+      if (total > 0) notify.success(t('settings.imported', { n: total }));
+      else notify.info(t('settings.importNothing'));
+      if (parsed.errors.length) notify.warning(t('settings.importSkipped', { n: parsed.errors.length }));
+    } catch (err) {
+      console.error(err);
+      notify.error(t('settings.importError'));
+    } finally {
+      setBusy(null);
+    }
   }
 
-  const importTx = (e) =>
-    pickFile(e, 'tx-import', async (file) => {
-      const { parseImportFile } = await import('../utils/exportImport');
-      const { rows, errors } = await parseImportFile(file, t);
-      const imported = await importTransactions(rows);
-      if (imported > 0) notify.success(t('settings.imported', { n: imported }));
-      if (errors.length) notify.warning(t('settings.importSkipped', { n: errors.length }));
-      if (rows.length === 0 && errors.length === 0) notify.warning(t('settings.importEmpty'));
-    });
-
-  const importCats = (e) =>
-    pickFile(e, 'cat-import', async (file) => {
-      const { parseCategoryFile } = await import('../utils/exportImport');
-      const { rows, errors } = await parseCategoryFile(file, t);
-      const added = await importCategories(rows);
-      if (added > 0) notify.success(t('settings.catImported', { n: added }));
-      else if (errors.length === 0) notify.info(t('settings.catImportNone'));
-      if (errors.length) notify.warning(t('settings.importSkipped', { n: errors.length }));
-    });
-
-  const txFormats = [
-    { id: 'csv', label: 'CSV', icon: 'description' },
-    { id: 'excel', label: 'Excel (.xlsx)', icon: 'table_view' },
-    { id: 'json', label: 'JSON', icon: 'code' },
-  ];
-
   return (
-    <div className="mx-auto max-w-3xl space-y-3 pb-4 sm:space-y-4">
-      {!installed && (
-        <section className="relative overflow-hidden rounded-2xl border border-primary/20 bg-primary-container p-5 text-on-primary-container sm:p-6">
-          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15">
-                <Icon name="install_mobile" size={24} />
-              </span>
-              <div>
-                <h2 className="text-title-md">{t('settings.installTitle')}</h2>
-                <p className="mt-1 max-w-md text-body-md opacity-85">{isIos && !canInstall ? t('settings.installIos') : t('settings.installDesc')}</p>
-              </div>
+    <div className="mx-auto max-w-2xl space-y-3 pb-4 sm:space-y-4">
+      {showInstall && (
+        <section className="flex flex-col gap-3 rounded-3xl bg-primary-container p-4 text-on-primary-container sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/15">
+              <Icon name="install_mobile" size={22} />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-title-md">{t('settings.installTitle')}</h2>
+              <p className="mt-0.5 text-body-md opacity-85">{canInstall ? t('settings.installDesc') : t('settings.installIos')}</p>
             </div>
-            {(canInstall || !isIos) && (
-              <Button onClick={handleInstallClick} loading={installing} icon="download" className="shrink-0">
-                {t('settings.installNow')}
-              </Button>
-            )}
           </div>
+          {canInstall && (
+            <Button onClick={handleInstallClick} loading={installing} icon="download" className="shrink-0 self-stretch sm:self-auto">
+              {t('settings.installNow')}
+            </Button>
+          )}
         </section>
       )}
 
-      <Section id="account" collapsible open={!!openMap.account} onToggle={() => toggle('account')} title={t('settings.account')} icon="person" description={t('settings.accountDesc')}>
-        <div className="flex items-center gap-3">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-container text-title-lg font-bold text-on-primary-container">
+      <Section title={t('settings.account')} icon="person">
+        <div className="flex items-center gap-3 py-3.5">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-container text-title-lg font-bold text-on-primary-container">
             {user?.photoURL ? <img src={user.photoURL} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" /> : (user?.displayName || user?.email || '?')[0]?.toUpperCase()}
           </div>
           <div className="min-w-0">
@@ -293,15 +248,14 @@ export default function SettingsPage() {
         </div>
 
         {!isGoogleUser && (
-          <>
-            <Divider />
-            <Row label={t('settings.password')} hint={t('settings.passwordHint')}>
-              <Button variant="outlined" size="sm" onClick={() => setPwOpen((o) => !o)}>
+          <div>
+            <Row label={t('settings.password')}>
+              <Button variant="tonal" size="sm" onClick={() => setPwOpen((o) => !o)}>
                 {pwOpen ? t('common.close') : t('settings.changePassword')}
               </Button>
             </Row>
             {pwOpen && (
-              <form onSubmit={handleChangePassword} className="grid animate-slide-up grid-cols-1 gap-4 rounded-2xl bg-surface-container p-4" noValidate>
+              <form onSubmit={handleChangePassword} className="mb-3 grid animate-slide-up grid-cols-1 gap-3 rounded-2xl bg-surface-container p-4" noValidate>
                 <TextInput type="password" icon="lock" label={t('settings.pwCurrent')} value={pwForm.current} onChange={(e) => setPwForm((f) => ({ ...f, current: e.target.value }))} error={pwErrors.current} autoComplete="current-password" />
                 <TextInput type="password" icon="lock_reset" label={t('settings.pwNew')} hint={t('settings.pwMinHint')} value={pwForm.next} onChange={(e) => setPwForm((f) => ({ ...f, next: e.target.value }))} error={pwErrors.next} autoComplete="new-password" />
                 <TextInput type="password" icon="lock_reset" label={t('settings.pwConfirm')} value={pwForm.confirm} onChange={(e) => setPwForm((f) => ({ ...f, confirm: e.target.value }))} error={pwErrors.confirm} autoComplete="new-password" />
@@ -310,119 +264,79 @@ export default function SettingsPage() {
                 </Button>
               </form>
             )}
-          </>
+          </div>
         )}
 
-
-        <Divider />
-        <Row label={t('common.logout')} hint={t('settings.logoutHint')}>
-          <Button variant="danger" size="sm" icon="logout" onClick={() => setLogoutOpen(true)}>
+        <Row label={t('common.logout')}>
+          <Button variant="outlined-danger" size="sm" icon="logout" onClick={() => setLogoutOpen(true)}>
             {t('common.logout')}
           </Button>
         </Row>
       </Section>
 
-
-
-      <Section title={t('settings.language')} icon="translate" description={t('settings.languageDesc')}>
-        <SegmentedButton ariaLabel={t('settings.language')} value={settings.language} onChange={(language) => update({ language })} options={LANGUAGES.map((l) => ({ id: l.id, label: l.label }))} />
+      <Section title={t('settings.language')} icon="translate">
+        <div className="py-3.5">
+          <SegmentedButton
+            ariaLabel={t('settings.language')}
+            value={settings.language}
+            onChange={(language) => update({ language })}
+            options={LANGUAGE_OPTIONS.map((o) => ({ id: o.id, label: o.labelKey ? t(o.labelKey) : o.label }))}
+          />
+        </div>
       </Section>
 
-      <Section id="appearance" collapsible open={!!openMap.appearance} onToggle={() => toggle('appearance')} title={t('settings.appearance')} icon="palette" description={t('settings.appearanceDesc')}>
-        <div>
+      <Section title={t('settings.appearance')} icon="palette">
+        <div className="py-3.5">
           <p className="mb-2 text-title-sm text-on-surface">{t('settings.mode')}</p>
           <SegmentedButton ariaLabel={t('settings.mode')} value={settings.themeMode} onChange={(themeMode) => update({ themeMode })} options={THEME_MODES.map((m) => ({ id: m.id, label: t(m.labelKey), icon: m.icon }))} />
         </div>
-        <Divider />
-        <div>
+        <div className="py-3.5">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <p className="text-title-sm text-on-surface">{t('settings.color')}</p>
-              <p className="mt-0.5 text-body-sm text-on-surface-variant">{t('settings.colorHint')}</p>
+              <p className="mt-0.5 text-body-sm text-on-surface-variant">{accentName}</p>
             </div>
-            {settings.accentColor !== DEFAULT_ACCENT && (
-              <Button variant="text" size="sm" icon="restart_alt" onClick={() => update({ accentColor: DEFAULT_ACCENT })} className="shrink-0">
+            {accent !== DEFAULT_ACCENT && (
+              <Button variant="text" size="sm" onClick={() => update({ accentColor: DEFAULT_ACCENT })} className="shrink-0">
                 {t('settings.colorReset')}
               </Button>
             )}
           </div>
-          <ThemeColorPicker value={settings.accentColor} onChange={(accentColor) => update({ accentColor })} />
+          <ThemeColorPicker value={accent} onChange={(accentColor) => update({ accentColor })} />
         </div>
-        <Divider />
-        <div>
-          <p className="text-title-sm text-on-surface">{t('settings.fontFamily')}</p>
-          <p className="mb-3 mt-0.5 text-body-sm text-on-surface-variant">{t('settings.fontFamilyHint')}</p>
-          <SelectField
-            label={t('settings.fontFamily')}
-            value={settings.fontFamily}
-            onChange={(e) => update({ fontFamily: e.target.value })}
-            onOpen={preloadAllFonts}
-            options={FONT_OPTIONS.map((f) => ({ value: f.id, label: f.id === 'system' ? t('settings.fontFamily.system') : f.name, style: { fontFamily: f.stack } }))}
-          />
-        </div>
-        <Divider />
-        <div>
+        <div className="py-3.5">
           <p className="mb-2 text-title-sm text-on-surface">{t('settings.fontSize')}</p>
           <SegmentedButton ariaLabel={t('settings.fontSize')} value={settings.fontSize} onChange={(fontSize) => update({ fontSize })} options={FONT_SIZES.map((id) => ({ id, label: t(`settings.font.${id}`) }))} />
         </div>
-        <Divider />
-        <Row label={t('settings.reset')} hint={t('settings.resetHint')}>
-          <Button variant="outlined-danger" size="sm" icon="restart_alt" onClick={() => setResetOpen(true)}>
+        <Row label={t('settings.reset')}>
+          <Button variant="text-danger" size="sm" icon="restart_alt" onClick={resetSettings}>
             {t('settings.resetBtn')}
           </Button>
         </Row>
       </Section>
 
-      <Section id="data" collapsible open={!!openMap.data} onToggle={() => toggle('data')} title={t('settings.data')} icon="apps" description={t('settings.dataDesc')}>
-        <Group>{t('settings.dataTransactions')}</Group>
-        <p className="-mt-2 text-body-sm text-on-surface-variant">{t('settings.importHint')}</p>
-        <div className="grid grid-cols-2 gap-3">
-          <ExportMenu label={t('settings.export')} variant="tonal" align="left" busyId={busy === 'tx-export' ? 'x' : null} disabled={dataLoading || !!busy} onSelect={exportTransactions} formats={txFormats} />
-          <input ref={txFileRef} type="file" accept=".csv,.xlsx,.json" className="hidden" onChange={importTx} />
-          <Button variant="tonal" icon="upload_file" loading={busy === 'tx-import'} disabled={dataLoading || !!busy} onClick={() => txFileRef.current?.click()}>
-            {t('settings.import')}
-          </Button>
-        </div>
-
-        <Divider />
-        <Group>{t('settings.dataCategories')}</Group>
-        <p className="-mt-2 text-body-sm text-on-surface-variant">{t('settings.catImportHint')}</p>
-        <div className="grid grid-cols-2 gap-3">
-          <ExportMenu label={t('settings.export')} variant="tonal" align="left" busyId={busy === 'cat-export' ? 'x' : null} disabled={dataLoading || !!busy} onSelect={exportCats} formats={txFormats} />
-          <input ref={catFileRef} type="file" accept=".csv,.xlsx,.json" className="hidden" onChange={importCats} />
-          <Button variant="tonal" icon="upload_file" loading={busy === 'cat-import'} disabled={dataLoading || !!busy} onClick={() => catFileRef.current?.click()}>
-            {t('settings.import')}
-          </Button>
-        </div>
-
-        <Divider />
-        <Group>{t('settings.dataBackup')}</Group>
-        <p className="-mt-2 text-body-sm text-on-surface-variant">{t('settings.exportAllHint')}</p>
-        <Button icon="download" loading={busy === 'all'} disabled={dataLoading || !!busy} onClick={exportEverything} className="w-full">
-          {t('settings.exportAllBtn')}
-        </Button>
-      </Section>
-
-      <Section title={t('settings.about')} icon="info" description={t('settings.aboutDesc')}>
-        <Row label={t('settings.landing')} hint={t('settings.landingHint')}>
-          <a
-            href="/welcome"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="state-layer inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg bg-secondary-container px-3 text-label-lg text-on-secondary-container"
-          >
-            <Icon name="open_in_new" size={18} />
-            {t('settings.landingOpen')}
-          </a>
+      <Section title={t('settings.data')} icon="backup">
+        <Row label={t('settings.exportAll')} hint={t('settings.exportAllHint')} stack>
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="tonal" icon="download" loading={busy === 'json'} disabled={dataLoading || !!busy} onClick={() => handleExport('json')}>
+              JSON
+            </Button>
+            <Button variant="tonal" icon="download" loading={busy === 'csv'} disabled={dataLoading || !!busy} onClick={() => handleExport('csv')}>
+              CSV
+            </Button>
+          </div>
         </Row>
-        <Divider />
-        <Row label={t('settings.version')}>
-          <span className="text-body-md text-on-surface-variant">Expenser · MIT</span>
+        <Row label={t('settings.import')} hint={t('settings.importHint')} stack>
+          <input ref={fileRef} type="file" accept=".json,.csv,application/json,text/csv" className="hidden" onChange={handleImport} />
+          <Button variant="outlined" icon="upload_file" loading={busy === 'import'} disabled={dataLoading || !!busy} onClick={() => fileRef.current?.click()} className="w-full">
+            {t('settings.importBtn')}
+          </Button>
         </Row>
       </Section>
 
       {/* The only place the author / AI credit appears in the app */}
       <AuthorCredit />
+      <p className="pb-2 text-center text-body-sm text-on-surface-variant">Expenser v{__APP_VERSION__} · MIT</p>
 
       <ConfirmDialog
         open={logoutOpen}
@@ -430,7 +344,7 @@ export default function SettingsPage() {
         onConfirm={async () => {
           setLoggingOut(true);
           try {
-            navigate('/', { replace: true }); // signed-out visitors land on the intro page
+            navigate('/login', { replace: true });
             await logout();
           } finally {
             setLoggingOut(false);
@@ -441,19 +355,6 @@ export default function SettingsPage() {
         confirmText={t('common.logout')}
         confirmIcon="logout"
         message={t('settings.logoutConfirm')}
-      />
-      <ConfirmDialog
-        open={resetOpen}
-        onClose={() => setResetOpen(false)}
-        onConfirm={() => {
-          resetSettings();
-          setResetOpen(false);
-          notify.success(t('settings.resetDone'));
-        }}
-        danger={false}
-        confirmText={t('settings.resetBtn')}
-        confirmIcon="restart_alt"
-        message={t('settings.resetConfirm')}
       />
     </div>
   );

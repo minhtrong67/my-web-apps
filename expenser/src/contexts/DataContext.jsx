@@ -50,6 +50,9 @@ function settle(promise) {
   return promise;
 }
 
+const getWalletName = (wallets, id) => wallets.find((w) => w.id === id)?.name.toLowerCase() || '';
+const getCategoryName = (categories, id) => categories.find((c) => c.id === id)?.name.toLowerCase() || '';
+
 function nextOrder(list) {
   return list.reduce((m, x) => (Number.isFinite(x.order) ? Math.max(m, x.order) : m), -1) + 1;
 }
@@ -260,81 +263,123 @@ export function DataProvider({ children }) {
   );
 
   /**
-   * Bulk import. Missing categories/wallets are created first, then the
-   * transactions are written in batches (with one aggregated balance update per
-   * wallet per batch) - orders of magnitude faster than one write per row.
+   * Restores a backup (see utils/backup.js). Only adds what is missing: wallets, categories, shops and
+   * drinks are matched by name; transactions already present (same type, time, amount, category, wallet, note)
+   * are skipped. Returns how many records of each kind were added.
    */
-  const importTransactions = useCallback(
-    async (rows) => {
-      if (!uid || !rows.length) return 0;
-      const catMap = new Map(categories.map((c) => [`${c.type}:${c.name.toLowerCase()}`, c.id]));
-      const walletMap = new Map(wallets.map((w) => [w.name.toLowerCase(), w.id]));
+  const importBackup = useCallback(
+    async (data) => {
+      const added = { transactions: 0, categories: 0, wallets: 0, cafeShops: 0, cafeDrinks: 0, skipped: 0 };
+      if (!uid) return added;
 
-      const setup = writeBatch(db);
-      let needsSetup = false;
-      rows.forEach((row) => {
-        const catKey = `${row.type}:${row.categoryName.toLowerCase()}`;
-        if (!catMap.has(catKey)) {
-          const ref = doc(col(uid, 'categories'));
-          setup.set(ref, { name: row.categoryName, type: row.type, emoji: '🏷️', color: '#64748B', createdAt: serverTimestamp() });
-          catMap.set(catKey, ref.id);
-          needsSetup = true;
+      const catIds = new Map(categories.map((c) => [`${c.type}:${c.name.toLowerCase()}`, c.id]));
+      const walletIds = new Map(wallets.map((w) => [w.name.toLowerCase(), w.id]));
+      const shopIds = new Map(cafeShops.map((x) => [x.name.toLowerCase(), x.id]));
+      const drinkIds = new Map(cafeDrinks.map((x) => [x.name.toLowerCase(), x.id]));
+
+      // 1) Missing reference records, written in chunks.
+      const setup = [];
+      const queue = (ref, payload) => setup.push([ref, payload]);
+      const addMissing = (list, ids, keyOf, collectionName, build, counter) => {
+        list.forEach((rec) => {
+          const key = keyOf(rec);
+          if (ids.has(key)) return;
+          const ref = doc(col(uid, collectionName));
+          queue(ref, { ...build(rec), createdAt: serverTimestamp() });
+          ids.set(key, ref.id);
+          added[counter] += 1;
+        });
+      };
+      addMissing(data.categories, catIds, (c) => `${c.type}:${c.name.toLowerCase()}`, 'categories', (c) => ({ name: c.name, type: c.type, emoji: c.emoji, color: c.color }), 'categories');
+      addMissing(data.wallets, walletIds, (w) => w.name.toLowerCase(), 'wallets', (w) => ({ name: w.name, icon: w.icon, color: w.color, balance: w.openingBalance || 0 }), 'wallets');
+      addMissing(data.cafeShops, shopIds, (x) => x.name.toLowerCase(), 'cafeShops', (x) => ({ ...x, order: shopIds.size }), 'cafeShops');
+      addMissing(data.cafeDrinks, drinkIds, (x) => x.name.toLowerCase(), 'cafeDrinks', (x) => ({ ...x, order: drinkIds.size }), 'cafeDrinks');
+
+      // Transactions may name a category / wallet / shop / drink the file did not list: create those too.
+      const ensure = (ids, key, collectionName, payload) => {
+        if (ids.has(key)) return;
+        const ref = doc(col(uid, collectionName));
+        queue(ref, { ...payload, createdAt: serverTimestamp() });
+        ids.set(key, ref.id);
+      };
+      data.transactions.forEach((tx) => {
+        if (tx.type === 'transfer') {
+          [tx.fromWallet, tx.toWallet].forEach((n) => ensure(walletIds, n.toLowerCase(), 'wallets', { name: n, icon: 'account_balance_wallet', color: '#64748B', balance: 0 }));
+          return;
         }
-        const walletKey = row.walletName.toLowerCase();
-        if (!walletMap.has(walletKey)) {
-          const ref = doc(col(uid, 'wallets'));
-          setup.set(ref, { name: row.walletName, icon: 'account_balance_wallet', color: '#64748B', balance: 0, createdAt: serverTimestamp() });
-          walletMap.set(walletKey, ref.id);
-          needsSetup = true;
-        }
+        ensure(catIds, `${tx.type}:${tx.category.toLowerCase()}`, 'categories', { name: tx.category, type: tx.type, emoji: '🏷️', color: '#64748B' });
+        ensure(walletIds, tx.wallet.toLowerCase(), 'wallets', { name: tx.wallet, icon: 'account_balance_wallet', color: '#64748B', balance: 0 });
+        if (tx.cafe?.shop) ensure(shopIds, tx.cafe.shop.toLowerCase(), 'cafeShops', { name: tx.cafe.shop, address: '', mapUrl: '', imageUrl: '', description: '', rating: 0, order: shopIds.size });
+        if (tx.cafe?.drink) ensure(drinkIds, tx.cafe.drink.toLowerCase(), 'cafeDrinks', { name: tx.cafe.drink, imageUrl: '', description: '', order: drinkIds.size });
       });
-      if (needsSetup) await settle(setup.commit());
+      for (let i = 0; i < setup.length; i += BATCH_SIZE) {
+        const batch = writeBatch(db);
+        setup.slice(i, i + BATCH_SIZE).forEach(([ref, payload]) => batch.set(ref, payload));
+        await settle(batch.commit());
+      }
 
-      let imported = 0;
-      for (let i = 0; i < rows.length; i += BATCH_SIZE) {
-        const chunk = rows.slice(i, i + BATCH_SIZE);
+      // 2) Transactions: skip the ones already there, apply wallet balance changes per chunk.
+      const sig = (type, ms, amount, a, b, note) => [type, Math.floor(ms / 60000), amount, a, b, note].join('|');
+      const existing = new Set(
+        transactions.map((x) =>
+          x.type === 'transfer'
+            ? sig('transfer', toDate(x.date).getTime(), x.amount, getWalletName(wallets, x.fromWalletId), getWalletName(wallets, x.toWalletId), x.note || '')
+            : sig(x.type, toDate(x.date).getTime(), x.amount, getCategoryName(categories, x.categoryId), getWalletName(wallets, x.walletId), x.note || ''),
+        ),
+      );
+      const fresh = [];
+      data.transactions.forEach((tx) => {
+        const key =
+          tx.type === 'transfer'
+            ? sig('transfer', tx.date.getTime(), tx.amount, tx.fromWallet.toLowerCase(), tx.toWallet.toLowerCase(), tx.note)
+            : sig(tx.type, tx.date.getTime(), tx.amount, tx.category.toLowerCase(), tx.wallet.toLowerCase(), tx.note);
+        if (existing.has(key)) {
+          added.skipped += 1;
+          return;
+        }
+        existing.add(key);
+        fresh.push(tx);
+      });
+
+      const CHUNK = 150; // up to 2 writes per transaction (+ wallet updates) stays under the 500 limit
+      for (let i = 0; i < fresh.length; i += CHUNK) {
         const batch = writeBatch(db);
         const deltas = {};
-        chunk.forEach((row) => {
-          const walletId = walletMap.get(row.walletName.toLowerCase());
-          batch.set(doc(col(uid, 'transactions')), {
-            type: row.type,
-            amount: row.amount,
-            categoryId: catMap.get(`${row.type}:${row.categoryName.toLowerCase()}`),
+        const bump = (id, n) => {
+          deltas[id] = (deltas[id] || 0) + n;
+        };
+        fresh.slice(i, i + CHUNK).forEach((tx) => {
+          const ref = doc(col(uid, 'transactions'));
+          if (tx.type === 'transfer') {
+            const from = walletIds.get(tx.fromWallet.toLowerCase());
+            const to = walletIds.get(tx.toWallet.toLowerCase());
+            batch.set(ref, { type: 'transfer', amount: tx.amount, fromWalletId: from, toWalletId: to, date: Timestamp.fromDate(tx.date), note: tx.note, createdAt: serverTimestamp() });
+            bump(from, -tx.amount);
+            bump(to, tx.amount);
+            return;
+          }
+          const walletId = walletIds.get(tx.wallet.toLowerCase());
+          batch.set(ref, {
+            type: tx.type,
+            amount: tx.amount,
+            categoryId: catIds.get(`${tx.type}:${tx.category.toLowerCase()}`),
             walletId,
-            date: Timestamp.fromDate(row.date),
-            note: row.note || '',
+            date: Timestamp.fromDate(tx.date),
+            note: tx.note,
             createdAt: serverTimestamp(),
           });
-          deltas[walletId] = (deltas[walletId] || 0) + (row.type === 'income' ? 1 : -1) * row.amount;
+          if (tx.cafe) {
+            batch.set(doc(col(uid, 'cafeLogs'), ref.id), cafeLogData({ shopId: shopIds.get(tx.cafe.shop.toLowerCase()), drinkId: drinkIds.get(tx.cafe.drink.toLowerCase()), imageUrl: tx.cafe.imageUrl }));
+          }
+          bump(walletId, (tx.type === 'income' ? 1 : -1) * tx.amount);
         });
-        Object.entries(deltas).forEach(([walletId, delta]) => {
-          batch.update(doc(db, 'users', uid, 'wallets', walletId), { balance: increment(delta) });
-        });
+        Object.entries(deltas).forEach(([walletId, delta]) => batch.update(doc(db, 'users', uid, 'wallets', walletId), { balance: increment(delta) }));
         await settle(batch.commit());
-        imported += chunk.length;
+        added.transactions += Math.min(CHUNK, fresh.length - i);
       }
-      return imported;
+      return added;
     },
-    [uid, categories, wallets],
-  );
-
-  /** Bulk-create categories that don't exist yet (same type + name = skipped). Returns how many were added. */
-  const importCategories = useCallback(
-    async (rows) => {
-      if (!uid || !rows.length) return 0;
-      const existing = new Set(categories.map((c) => `${c.type}:${c.name.toLowerCase()}`));
-      const fresh = rows.filter((r) => !existing.has(`${r.type}:${r.name.toLowerCase()}`));
-      for (let i = 0; i < fresh.length; i += BATCH_SIZE) {
-        const batch = writeBatch(db);
-        fresh.slice(i, i + BATCH_SIZE).forEach((r) => {
-          batch.set(doc(col(uid, 'categories')), { name: r.name, type: r.type, emoji: r.emoji, color: r.color, createdAt: serverTimestamp() });
-        });
-        await settle(batch.commit());
-      }
-      return fresh.length;
-    },
-    [uid, categories],
+    [uid, categories, wallets, cafeShops, cafeDrinks, transactions],
   );
 
   // ---------- Categories ----------
@@ -626,8 +671,7 @@ export function DataProvider({ children }) {
       addTransaction,
       updateTransaction,
       deleteTransaction,
-      importTransactions,
-      importCategories,
+      importBackup,
       addCategory,
       reorderCategories,
       updateCategory,
@@ -642,7 +686,7 @@ export function DataProvider({ children }) {
       cafeShops, cafeDrinks, cafeLogs, cafeLoading, cafeLogById, cafeShopById, cafeDrinkById,
       addCafeShop, updateCafeShop, deleteCafeShop, addCafeDrink, updateCafeDrink, deleteCafeDrink,
       reorderCafeShops, reorderCafeDrinks,
-      addTransaction, updateTransaction, deleteTransaction, importTransactions, importCategories,
+      addTransaction, updateTransaction, deleteTransaction, importBackup,
       addCategory, reorderCategories, updateCategory, deleteCategory, addWallet, updateWallet, deleteWallet, transferBetweenWallets,
     ],
   );

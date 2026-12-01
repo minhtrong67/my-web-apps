@@ -17,9 +17,8 @@ export const ACCENT_PRESETS = [
   { id: 'lightBlue', hex: '#03A9F4', swatch: '#03A9F4' },
   { id: 'cyan', hex: '#00BCD4', swatch: '#00BCD4' },
   { id: 'teal', hex: '#009688', swatch: '#009688' },
-  { id: 'green', hex: '', swatch: '#4CAF50' },
+  { id: 'green', hex: '#4CAF50', swatch: '#4CAF50' },
   { id: 'lightGreen', hex: '#8BC34A', swatch: '#8BC34A' },
-  { id: 'lime', hex: '#CDDC39', swatch: '#CDDC39' },
   { id: 'yellow', hex: '#FFEB3B', swatch: '#FFEB3B' },
   { id: 'amber', hex: '#FFC107', swatch: '#FFC107' },
   { id: 'orange', hex: '#FF9800', swatch: '#FF9800' },
@@ -39,10 +38,28 @@ export function isLightColor(hex) {
   return 0.299 * r + 0.587 * g + 0.114 * b > 160;
 }
 
-export const DEFAULT_ACCENT = '';
 export const DEFAULT_SEED = '#4CAF50';
+/** Special accent value: follow the colour the user's device / OS uses as its accent. */
+export const AUTO_ACCENT = 'auto';
+/** Default: follow the device's accent colour (falls back to the built-in green when it can't be read). */
+export const DEFAULT_ACCENT = AUTO_ACCENT;
 
-const ACCENT_CACHE_KEY = 'qlct:accent';
+export const isValidAccent = (value) => value === AUTO_ACCENT || isValidHex(value);
+
+/** The device accent colour as #RRGGBB, or '' when the browser can't tell (-> default green). */
+export function getDeviceAccent() {
+  try {
+    if (!window.CSS?.supports?.('color', 'AccentColor')) return '';
+    const hex = resolveToHex('AccentColor');
+    return isValidHex(hex) ? hex.toUpperCase() : '';
+  } catch {
+    return '';
+  }
+}
+
+/** Resolves 'auto' to the device colour; any other value is returned unchanged. */
+export const resolveAccent = (accent) => (accent === AUTO_ACCENT ? getDeviceAccent() : accent);
+
 const OWNED = new Set(); // custom properties currently overridden on <html>
 
 export function isValidHex(value) {
@@ -74,16 +91,6 @@ export async function applyAccent(hex, dark, root = document.documentElement) {
     OWNED.add(name);
   });
   return true;
-}
-
-/** Stored so index.html could paint the right accent before React boots (only the seed is needed). */
-export function cacheAccent(hex) {
-  try {
-    if (!hex || !isValidHex(hex)) localStorage.removeItem(ACCENT_CACHE_KEY);
-    else localStorage.setItem(ACCENT_CACHE_KEY, JSON.stringify({ hex }));
-  } catch {
-    /* storage unavailable - React re-applies the accent anyway */
-  }
 }
 
 // ---- resolving CSS colours to hex ------------------------------------------
@@ -141,8 +148,9 @@ const CSS_VAR_COLORS = Object.fromEntries(Object.entries(COLOR_VARS).map(([key, 
 export function applyTheme(isDark, accent, root = document.documentElement, onReady) {
   root.classList.toggle('dark', isDark);
   root.classList.toggle('light', !isDark);
-  if (accent && isValidHex(accent)) {
-    applyAccent(accent, isDark, root).then(() => onReady?.(safeRead()));
+  const seed = resolveAccent(accent);
+  if (seed && isValidHex(seed)) {
+    applyAccent(seed, isDark, root).then(() => onReady?.(safeRead()));
   } else {
     clearAccent(root);
   }

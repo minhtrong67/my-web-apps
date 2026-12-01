@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Logo from '../components/ui/Logo';
 import Icon from '../components/ui/Icon';
 import { useSettings, THEME_MODES } from '../contexts/SettingsContext';
 import { useI18n } from '../i18n';
@@ -22,10 +22,10 @@ export default function AuthLayout({ children }) {
         <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-white/[0.06]" aria-hidden="true" />
         <div className="pointer-events-none absolute right-12 top-1/2 h-40 w-40 rounded-full bg-white/[0.05]" aria-hidden="true" />
 
-        <Link to="/" className="relative flex w-fit items-center gap-3 text-title-lg font-bold tracking-tight" aria-label="Expenser">
-          <img src="/icons/icon-192.png" alt="" width="36" height="36" className="h-9 w-9" />
+        <div className="relative flex w-fit items-center gap-3 text-title-lg font-bold tracking-tight">
+          <Logo size={40} inverse />
           Expenser
-        </Link>
+        </div>
 
         <div className="relative">
           <h2 className="max-w-md text-[2rem] font-bold leading-tight tracking-tight">{t('auth.heroTitle')}</h2>
@@ -40,7 +40,7 @@ export default function AuthLayout({ children }) {
             ))}
           </ul>
 
-          <div className="float-slow mt-10 w-full max-w-sm rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm">
+          <div className="mt-10 w-full max-w-sm rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm">
             <p className="text-label-md opacity-75">{t('dashboard.totalBalance')}</p>
             <p className="mt-1 text-headline-sm font-bold tabular-nums">{formatMoney(33500000)}</p>
             <div className="mt-4 flex items-center gap-4 text-body-md">
@@ -64,10 +64,10 @@ export default function AuthLayout({ children }) {
 
       <div className="relative flex min-w-0 flex-1 flex-col">
         <div className="flex items-center justify-between px-4 sm:px-6" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
-          <Link to="/" className="state-layer flex h-10 items-center gap-1.5 rounded-lg px-3 text-label-lg text-on-surface-variant">
-            <Icon name="arrow_back" size={18} />
-            {t('auth.back')}
-          </Link>
+          <div className="flex items-center gap-2.5 text-title-md font-bold text-primary lg:invisible">
+            <Logo size={32} />
+            Expenser
+          </div>
           <div className="flex items-center gap-1">
             <button onClick={toggleLanguage} aria-label={t('topbar.switchLanguage')} className="state-layer flex h-10 items-center gap-1 rounded-lg px-3 text-label-lg text-on-surface-variant">
               <Icon name="translate" size={18} />

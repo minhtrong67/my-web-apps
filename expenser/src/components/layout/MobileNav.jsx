@@ -1,42 +1,29 @@
-import { NavLink } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../ui/Icon';
 import { MOBILE_NAV_ITEMS } from './navConfig';
 import { useT } from '../../i18n';
 
+/** Phone bottom navigation: M3 Expressive navigation bar (@m3e/web) with a morphing active pill. */
 export default function MobileNav() {
   const t = useT();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const isActive = (item) => (item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`));
+
   return (
-    <>
-      <nav
-        aria-label={t('nav.menu')}
-        className="fixed inset-x-0 bottom-0 z-30 bg-surface-container pb-[env(safe-area-inset-bottom)] lg:hidden"
-      >
-        <div className="mx-auto flex h-20 max-w-xl items-stretch justify-around px-2 pb-4 pt-3">
-          {MOBILE_NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                `group flex flex-1 flex-col items-center justify-start gap-1 text-label-md ${isActive ? 'text-on-surface' : 'text-on-surface-variant'}`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <span
-                    className={`flex h-8 items-center justify-center rounded-full transition-[width,background-color] duration-300 ease-smooth group-active:scale-95 ${
-                      isActive ? 'w-16 bg-secondary-container text-on-secondary-container' : 'w-8'
-                    }`}
-                  >
-                    <Icon name={item.icon} size={24} fill={isActive} />
-                  </span>
-                  <span className={isActive ? 'font-semibold' : ''}>{t(item.labelKey)}</span>
-                </>
-              )}
-            </NavLink>
-          ))}
-        </div>
-      </nav>
-    </>
+    <nav aria-label={t('nav.menu')} className="fixed inset-x-0 bottom-0 z-30 pb-[env(safe-area-inset-bottom)] lg:hidden" style={{ background: 'var(--md-surface-container)' }}>
+      <m3e-nav-bar class="mx-auto max-w-xl">
+        {MOBILE_NAV_ITEMS.map((item) => {
+          const active = isActive(item);
+          return (
+            <m3e-nav-item key={item.to} selected={active} aria-current={active ? 'page' : undefined} onClick={() => !active && navigate(item.to)}>
+              <Icon slot="icon" name={item.icon} size={24} />
+              <Icon slot="selected-icon" name={item.icon} size={24} fill />
+              {t(item.labelKey)}
+            </m3e-nav-item>
+          );
+        })}
+      </m3e-nav-bar>
+    </nav>
   );
 }

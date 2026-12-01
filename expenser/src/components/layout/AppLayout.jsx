@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import MobileNav from './MobileNav';
 import Topbar from './Topbar';
@@ -10,12 +10,10 @@ import RouteFallback from '../ui/RouteFallback';
 import { NAV_ITEMS } from './navConfig';
 import { useT } from '../../i18n';
 import { useSeo } from '../../hooks/useSeo';
-import { useReminderRuntime } from '../../hooks/useReminder';
 
 export default function AppLayout() {
   const t = useT();
   const location = useLocation();
-  const navigate = useNavigate();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [txModalOpen, setTxModalOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -54,16 +52,6 @@ export default function AppLayout() {
     setTxModalOpen(true);
   }, []);
 
-  // Deep link from the daily reminder notification: /?add=expense | /?add=income
-  useEffect(() => {
-    const add = new URLSearchParams(location.search).get('add');
-    if (!add) return;
-    openAddTx(add);
-    navigate({ pathname: location.pathname, search: '' }, { replace: true });
-  }, [location.search, location.pathname, navigate, openAddTx]);
-
-  useReminderRuntime();
-
   const current = NAV_ITEMS.find((n) => (n.end ? location.pathname === n.to : location.pathname.startsWith(n.to)));
   const title = current ? t(current.labelKey) : 'Expenser';
   useSeo({ title: `${title} · Expenser`, noindex: true });
@@ -74,7 +62,7 @@ export default function AppLayout() {
         {t('common.skipToContent')}
       </a>
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-      <div className={`flex min-h-dvh flex-col transition-[padding] duration-[420ms] ease-smooth ${sidebarOpen ? 'lg:pl-[19rem]' : 'lg:pl-0'}`}>
+      <div className={`flex min-h-dvh flex-col transition-[padding] duration-[420ms] ease-smooth ${sidebarOpen ? 'lg:pl-[16.5rem]' : 'lg:pl-0'}`}>
         <div ref={sentinelRef} className="absolute top-0 h-px w-px" aria-hidden="true" />
         <Topbar title={title} scrolled={scrolled} onSearchClick={() => setPaletteOpen(true)} onMenuClick={() => setSidebarOpen((o) => !o)} />
         <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-40 pt-2 sm:px-6 sm:pt-4 lg:px-8 lg:pb-28">

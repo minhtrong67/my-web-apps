@@ -6,7 +6,6 @@ import { useT } from '../i18n';
 import Icon from './ui/Icon';
 import IconButton from './ui/IconButton';
 import { Stars } from './ui/RatingInput';
-import { ItemActions } from './ui/SwipeableItem';
 import CafeThumb from './CafeThumb';
 
 /** Copy button that flips to a check mark for a moment so the result is visible right on the card. */
@@ -47,7 +46,7 @@ function CopyMapButton({ url }) {
  * Cafe shop card: photo + name / rating / visits on top, address and note below,
  * and one action bar at the bottom (open map, copy link, reorder) so the text keeps the full card width.
  */
-export default function CafeShopCard({ shop, visits, canMove, isFirst, isLast, busy, onMove, onEdit, onDelete }) {
+export default function CafeShopCard({ shop, visits, onEdit }) {
   const t = useT();
   const hasMap = !!shop.mapUrl;
 
@@ -56,13 +55,12 @@ export default function CafeShopCard({ shop, visits, canMove, isFirst, isLast, b
   }
 
   return (
-    <div className="rounded-3xl bg-surface-container-low p-4 transition-colors duration-200 hover:bg-surface-container">
+    <div className="flex h-full flex-col rounded-3xl bg-surface-container-low p-4 transition-colors duration-200 hover:bg-surface-container">
       <div className="flex items-start gap-3.5">
         <CafeThumb src={shop.imageUrl} icon="storefront" size={72} zoomable title={shop.name} className="!rounded-[20px]" />
         <div className="min-w-0 flex-1">
-          <div className="flex items-start gap-2">
+          <div className="flex items-start gap-2 pr-8">
             <p className="wrap-any min-w-0 flex-1 text-title-md text-on-surface">{shop.name}</p>
-            <ItemActions onEdit={onEdit} onDelete={onDelete} />
           </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             {shop.rating > 0 && <Stars value={shop.rating} size={16} />}
@@ -74,8 +72,7 @@ export default function CafeShopCard({ shop, visits, canMove, isFirst, isLast, b
         </div>
       </div>
 
-      {(shop.address || shop.description) && (
-        <div className="mt-3 space-y-1.5">
+      <div className="mt-3 flex-1 space-y-1.5">
           {shop.address && (
             <p className="wrap-any flex items-start gap-2 text-body-md text-on-surface">
               <Icon name="location_on" size={18} className="mt-0.5 text-primary" />
@@ -83,8 +80,7 @@ export default function CafeShopCard({ shop, visits, canMove, isFirst, isLast, b
             </p>
           )}
           {shop.description && <p className="wrap-any line-clamp-2 text-body-sm text-on-surface-variant">{shop.description}</p>}
-        </div>
-      )}
+      </div>
 
       <div className="mt-3 flex items-center gap-2 border-t border-outline-variant/60 pt-3">
         {hasMap ? (
@@ -111,14 +107,6 @@ export default function CafeShopCard({ shop, visits, canMove, isFirst, isLast, b
             <Icon name="add" size={18} />
             <span className="truncate">{t('cafe.addMap')}</span>
           </button>
-        )}
-
-        {canMove && (
-          <>
-            <span className="mx-0.5 h-6 w-px shrink-0 bg-outline-variant" aria-hidden="true" />
-            <IconButton icon="expand_less" label={t('cafe.moveUp')} size={22} disabled={busy || isFirst} onClick={() => onMove(-1)} className="!h-9 !w-9" />
-            <IconButton icon="expand_more" label={t('cafe.moveDown')} size={22} disabled={busy || isLast} onClick={() => onMove(1)} className="!h-9 !w-9" />
-          </>
         )}
       </div>
     </div>

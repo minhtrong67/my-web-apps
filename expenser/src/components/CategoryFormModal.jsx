@@ -57,7 +57,7 @@ export default function CategoryFormModal({ open, onClose, editing, defaultType 
       title={editing ? t('cat.editTitle') : t('cat.addTitle')}
       variant="sheet"
       footer={
-        <div className="flex justify-end gap-2">
+        <div className="grid w-full grid-cols-2 gap-2">
           <Button type="button" variant="text" onClick={onClose} disabled={saving}>
             {t('common.cancel')}
           </Button>
@@ -75,8 +75,8 @@ export default function CategoryFormModal({ open, onClose, editing, defaultType 
             value={form.type}
             onChange={(type) => setForm((f) => ({ ...f, type }))}
             options={[
-              { id: 'expense', label: t('cat.expenseTab'), activeClass: 'bg-expense-container text-on-expense-container' },
-              { id: 'income', label: t('cat.incomeTab'), activeClass: 'bg-income-container text-on-income-container' },
+              { id: 'expense', label: t('cat.expenseTab'), tone: 'expense' },
+              { id: 'income', label: t('cat.incomeTab'), tone: 'income' },
             ]}
           />
         </div>
@@ -85,7 +85,6 @@ export default function CategoryFormModal({ open, onClose, editing, defaultType 
           label={t('cat.name')}
           required
           placeholder=" "
-          hint={t('cat.nameHint')}
           value={form.name}
           maxLength={40}
           onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}

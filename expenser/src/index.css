@@ -1,6 +1,5 @@
 /* Material 3 Expressive tokens: colour roles (generated), shape, motion, elevation. */
 @import './theme/theme.css';
-@import '@fontsource-variable/roboto-flex/index.css';
 
 @tailwind base;
 @tailwind components;
@@ -14,8 +13,7 @@
    ========================================================================== */
 :root {
   --font-scale: 1;
-  /* Overridden at runtime from Settings > Font (src/theme/fonts.js) */
-  --app-font: "Roboto Flex Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --app-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 }
 
 html {
@@ -102,8 +100,8 @@ body {
   gap: 0.75rem;
   min-height: 3.5rem;
   padding: 0 1rem;
-  border-radius: var(--shape-md);
-  background: var(--md-surface-container-lowest);
+  border-radius: 4px;
+  background: transparent;
   border: 1px solid var(--md-outline);
   transition: border-color 150ms var(--motion-effects), box-shadow 150ms var(--motion-effects);
 }
@@ -182,23 +180,6 @@ html.dark input[type='datetime-local']::-webkit-calendar-picker-indicator { filt
   animation: shimmer 1.6s infinite linear;
 }
 
-/* ---- Expressive loading indicator: a shape that morphs while it spins ----------- */
-.m3-loader {
-  width: 48px;
-  height: 48px;
-  background: var(--md-primary);
-  animation: m3-morph 2.4s var(--motion-standard) infinite, m3-spin 4.8s linear infinite;
-}
-.m3-loader-sm { width: 24px; height: 24px; }
-@keyframes m3-morph {
-  0%   { border-radius: 50%; }
-  25%  { border-radius: 28% 72% 28% 72% / 72% 28% 72% 28%; }
-  50%  { border-radius: 22%; }
-  75%  { border-radius: 72% 28% 72% 28% / 28% 72% 28% 72%; }
-  100% { border-radius: 50%; }
-}
-@keyframes m3-spin { to { transform: rotate(360deg); } }
-
 /* ---- Misc ----------------------------------------------------------------- */
 input[type='number']::-webkit-outer-spin-button,
 input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -240,28 +221,9 @@ input[type='number'] { -moz-appearance: textfield; }
   }
 }
 
-/* ==========================================================================
-   Landing page (src/pages/Landing.jsx)
-   ========================================================================== */
-.reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 500ms var(--motion-effects) var(--reveal-delay, 0ms),
-    transform 700ms var(--motion-spatial) var(--reveal-delay, 0ms);
-}
-.reveal.is-in { opacity: 1; transform: none; }
+/* ---- Drag & drop reorder: the card under a lifted one ------------------------------ */
+[data-drop-target] { outline: 2px dashed var(--md-primary); outline-offset: -2px; }
 
-@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-@keyframes grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes row-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@keyframes notif-in { from { opacity: 0; transform: translateY(-18px) scale(0.96); } to { opacity: 1; transform: none; } }
-@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-primary) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
-.float-slow { animation: float-y 6s ease-in-out infinite; }
-.float-slower { animation: float-y 8s ease-in-out -2s infinite; }
-.bar-grow { transform-origin: bottom; transform: scaleY(0); animation: grow-y 900ms var(--motion-spatial) forwards; }
-.row-in { opacity: 0; animation: row-in 600ms var(--motion-spatial) forwards; }
-.notif-in { opacity: 0; animation: notif-in 700ms var(--motion-spatial) forwards; }
-.pulse-ring { animation: pulse-ring 1.8s ease-out infinite; }
-.faq-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 300ms var(--motion-standard); }
-.faq-body[data-open='true'] { grid-template-rows: 1fr; }
-.faq-body > div { overflow: hidden; }
+/* Text fields draw their own focus state (border + label), so the global focus ring would double up. */
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
+m3e-tabs, m3e-tab { --m3e-focus-ring-thickness: 0px; }

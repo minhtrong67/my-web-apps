@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import Fab from '../components/ui/Fab';
-import SegmentedButton from '../components/ui/SegmentedButton';
+import Tabs from '../components/ui/Tabs';
 import CafeTransactionList from '../components/CafeTransactionList';
 import CafeStatsView from '../components/CafeStatsView';
 import TransactionFormModal from '../components/TransactionFormModal';
@@ -38,8 +38,7 @@ export default function CafeTransactionsPage() {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <SegmentedButton
-        className="sm:max-w-xs"
+      <Tabs
         ariaLabel={t('tx.view')}
         value={tab}
         onChange={setTab}

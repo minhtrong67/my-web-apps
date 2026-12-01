@@ -1,5 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import Icon from '../ui/Icon';
+import Logo from '../ui/Logo';
 import IconButton from '../ui/IconButton';
 import { NAV_ITEMS } from './navConfig';
 import { useAuth } from '../../contexts/AuthContext';
@@ -21,17 +22,19 @@ export default function Sidebar({ open, onClose }) {
       />
       <aside
         aria-label={t('nav.menu')}
-        className={`fixed inset-y-0 left-0 z-[46] flex w-[19rem] max-w-[85vw] flex-col rounded-r-2xl bg-surface-container-low transition-transform duration-[420ms] ease-decelerate lg:rounded-none ${
+        className={`fixed inset-y-0 left-0 z-[46] flex w-[16.5rem] max-w-[85vw] flex-col rounded-r-2xl bg-surface-container-low transition-transform duration-[420ms] ease-decelerate lg:rounded-none ${
           open ? 'translate-x-0 shadow-elev-3 lg:shadow-none' : '-translate-x-full'
         }`}
       >
-        {/* App name only - no logo, per the brand brief */}
-        <div className="flex items-center justify-between px-7 pb-4 pt-6">
-          <p className="text-headline-sm font-bold tracking-tight text-primary">Expenser</p>
+        <div className="flex items-center justify-between px-6 pb-3 pt-5">
+          <div className="flex items-center gap-2.5">
+            <Logo size={34} />
+            <p className="text-headline-sm font-bold tracking-tight text-primary">Expenser</p>
+          </div>
           <IconButton icon="close" label={t('common.close')} onClick={onClose} className="-mr-3 lg:hidden" />
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
+        <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 pb-3">
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
@@ -39,7 +42,7 @@ export default function Sidebar({ open, onClose }) {
               end={item.end}
               onClick={() => window.innerWidth < 1024 && onClose?.()}
               className={({ isActive }) =>
-                `state-layer flex h-14 items-center gap-3 rounded-full px-4 text-label-lg transition-[background-color,color] duration-300 ease-spatial ${
+                `state-layer flex h-12 items-center gap-3 rounded-full px-4 text-label-lg transition-[background-color,color] duration-300 ease-spatial ${
                   isActive ? 'bg-secondary-container font-semibold text-on-secondary-container' : 'text-on-surface-variant'
                 }`
               }

@@ -7,6 +7,42 @@
 @import "./colors.css";
 
 :root {
+  /* Bridge: @m3e/web components read --md-sys-color-*; point them at this app's generated roles */
+  --md-sys-color-background: var(--md-background);
+  --md-sys-color-error: var(--md-error);
+  --md-sys-color-error-container: var(--md-error-container);
+  --md-sys-color-inverse-on-surface: var(--md-inverse-on-surface);
+  --md-sys-color-inverse-primary: var(--md-inverse-primary);
+  --md-sys-color-inverse-surface: var(--md-inverse-surface);
+  --md-sys-color-on-background: var(--md-on-background);
+  --md-sys-color-on-error: var(--md-on-error);
+  --md-sys-color-on-error-container: var(--md-on-error-container);
+  --md-sys-color-on-primary: var(--md-on-primary);
+  --md-sys-color-on-primary-container: var(--md-on-primary-container);
+  --md-sys-color-on-secondary: var(--md-on-secondary);
+  --md-sys-color-on-secondary-container: var(--md-on-secondary-container);
+  --md-sys-color-on-surface: var(--md-on-surface);
+  --md-sys-color-on-surface-variant: var(--md-on-surface-variant);
+  --md-sys-color-on-tertiary: var(--md-on-tertiary);
+  --md-sys-color-on-tertiary-container: var(--md-on-tertiary-container);
+  --md-sys-color-outline: var(--md-outline);
+  --md-sys-color-outline-variant: var(--md-outline-variant);
+  --md-sys-color-primary: var(--md-primary);
+  --md-sys-color-primary-container: var(--md-primary-container);
+  --md-sys-color-secondary: var(--md-secondary);
+  --md-sys-color-secondary-container: var(--md-secondary-container);
+  --md-sys-color-surface: var(--md-surface);
+  --md-sys-color-surface-bright: var(--md-surface-bright);
+  --md-sys-color-surface-container: var(--md-surface-container);
+  --md-sys-color-surface-container-high: var(--md-surface-container-high);
+  --md-sys-color-surface-container-highest: var(--md-surface-container-highest);
+  --md-sys-color-surface-container-low: var(--md-surface-container-low);
+  --md-sys-color-surface-container-lowest: var(--md-surface-container-lowest);
+  --md-sys-color-surface-dim: var(--md-surface-dim);
+  --md-sys-color-surface-variant: var(--md-surface-variant);
+  --md-sys-color-tertiary: var(--md-tertiary);
+  --md-sys-color-tertiary-container: var(--md-tertiary-container);
+
   /* Fixed roles + money aliases (expense = error roles; income is generated, always green) */
   --md-shadow: #000;
   --md-scrim: #000;

@@ -115,7 +115,7 @@ function ViewerBody({ src, title, closing, onClose }) {
       <div ref={boxRef} className="relative flex min-h-0 flex-1 overflow-auto overscroll-contain p-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
         {status === 'loading' && (
           <span className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
-            <span className="m3-loader !bg-white/90" />
+            <m3e-loading-indicator variant="contained" style={{ width: 48, height: 48 }} />
           </span>
         )}
         {status === 'error' ? (

@@ -6,7 +6,6 @@ import TextInput from './ui/TextInput';
 import SelectField from './ui/SelectField';
 import ConfirmDialog from './ui/ConfirmDialog';
 import EmptyState from './ui/EmptyState';
-import IconButton from './ui/IconButton';
 import ImageViewer from './ui/ImageViewer';
 import LazyImage from './ui/LazyImage';
 import TransactionFormModal from './TransactionFormModal';

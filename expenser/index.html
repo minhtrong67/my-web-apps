@@ -8,14 +8,15 @@
   <!-- Icons -->
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 
   <!-- Primary SEO -->
   <title>Expenser — Quản lý chi tiêu cá nhân thông minh | Smart expense tracker</title>
   <meta name="description"
-    content="Expenser: ứng dụng quản lý thu chi cá nhân miễn phí, mã nguồn mở. Theo dõi nhiều ví, thống kê trực quan, xuất báo cáo PDF/Excel, giao diện Material 3 Expressive, song ngữ Việt - Anh, dùng được offline." />
+    content="Expenser: ứng dụng quản lý thu chi cá nhân miễn phí, mã nguồn mở. Theo dõi nhiều ví, thống kê trực quan, xuất báo cáo PNG/CSV, giao diện Material 3 Expressive, song ngữ Việt - Anh, dùng được offline." />
   <meta name="keywords"
-    content="quản lý chi tiêu, nhắc nhở ghi chép chi tiêu, quản lý thu chi, sổ thu chi, ứng dụng tài chính cá nhân, ghi chép chi tiêu, expense tracker, personal finance app, budget tracker, Material 3 Expressive, PWA" />
+    content="quản lý chi tiêu, quản lý thu chi, sổ thu chi, ứng dụng tài chính cá nhân, ghi chép chi tiêu, expense tracker, personal finance app, budget tracker, Material 3 Expressive, PWA" />
   <meta name="author" content="minhtrong67" />
   <meta name="application-name" content="Expenser" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -57,7 +58,7 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt"
-    content="Expenser - ứng dụng quản lý chi tiêu cá nhân: tổng quan thu chi, biểu đồ và nhắc nhở hàng ngày" />
+    content="Expenser - ứng dụng quản lý chi tiêu cá nhân: tổng quan thu chi, thống kê và báo cáo" />
   <meta property="og:locale" content="vi_VN" />
   <meta property="article:author" content="minhtrong67" />
   <meta property="og:locale:alternate" content="en_US" />
@@ -81,7 +82,7 @@
         "name": "Expenser",
         "alternateName": "Expenser - Quản lý chi tiêu cá nhân",
         "url": "https://expenser-eight.vercel.app/",
-        "description": "Free, open-source personal expense tracker with multiple wallets, statistics, PDF/Excel reports and a Material 3 Expressive interface. Ứng dụng quản lý thu chi cá nhân miễn phí, mã nguồn mở.",
+        "description": "Free, open-source personal expense tracker with multiple wallets, statistics, PNG/CSV reports and a Material 3 Expressive interface. Ứng dụng quản lý thu chi cá nhân miễn phí, mã nguồn mở.",
         "applicationCategory": "FinanceApplication",
         "operatingSystem": "Any (Web, PWA)",
         "browserRequirements": "Requires JavaScript",
@@ -120,9 +121,9 @@
     })();
   </script>
   <style>
-    html { background: #f3fcec; color-scheme: light; }
-    html.dark { background: #0e150c; color-scheme: dark; }
-    html.dark .splash-spinner { background: #00e546; }
+    html { background: var(--md-surface, #f3fcec); color-scheme: light; }
+    html.dark { background: var(--md-surface, #0e150c); color-scheme: dark; }
+    html.dark .splash-spinner { background: var(--md-primary, #00e546); }
     body { margin: 0; }
     /* Shared by this static splash and the React <SplashScreen /> (same look = no flicker on hand-over) */
     .splash {

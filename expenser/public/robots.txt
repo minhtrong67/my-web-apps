@@ -1,8 +1,10 @@
 User-agent: *
 Allow: /
-Disallow: /api/
 Disallow: /transactions
 Disallow: /categories
+Disallow: /cafe
+Disallow: /cafe-shops
+Disallow: /cafe-drinks
 Disallow: /wallets
 Disallow: /statistics
 Disallow: /settings

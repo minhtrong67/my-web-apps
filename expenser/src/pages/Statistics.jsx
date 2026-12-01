@@ -3,7 +3,7 @@ import { notify } from '../utils/notify';
 import { ResponsiveContainer, Tooltip, Legend, PieChart, Pie, Cell } from 'recharts';
 import Icon from '../components/ui/Icon';
 import IconButton from '../components/ui/IconButton';
-import Chip from '../components/ui/Chip';
+import SegmentedButton from '../components/ui/SegmentedButton';
 import ExportMenu from '../components/ui/ExportMenu';
 import EmptyState from '../components/ui/EmptyState';
 import CategoryTransactionsSheet from '../components/CategoryTransactionsSheet';
@@ -191,7 +191,6 @@ export default function StatisticsPage() {
     try {
       const { exportRangeReport } = await import('../utils/exportImport');
       await exportRangeReport({ title: periodLabel, start, end, transactions, categories, getCategory, getWallet, format, t });
-      notify.success(t('stats.exported'));
     } catch (err) {
       console.error(err);
       notify.error(t('stats.exportError'));
@@ -212,13 +211,7 @@ export default function StatisticsPage() {
   return (
     <div className="space-y-4 sm:space-y-5">
       <div className="space-y-3">
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label={t('stats.rangeLabel')}>
-          {RANGES.map((id) => (
-            <Chip key={id} selected={range === id} onClick={() => setRange(id)}>
-              {t(`stats.range.${id}`)}
-            </Chip>
-          ))}
-        </div>
+        <SegmentedButton ariaLabel={t('stats.rangeLabel')} value={range} onChange={setRange} dense options={RANGES.map((id) => ({ id, label: t(`stats.range.${id}`) }))} />
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           {hasNav && (
@@ -236,9 +229,8 @@ export default function StatisticsPage() {
             busyId={exporting}
             onSelect={handleExport}
             formats={[
-              { id: 'excel', label: 'Excel (.xlsx)', icon: 'table_view' },
-              { id: 'pdf', label: 'PDF', icon: 'picture_as_pdf' },
               { id: 'image', label: t('stats.exportImage'), icon: 'image' },
+              { id: 'csv', label: 'CSV', icon: 'table_view' },
             ]}
             className="sm:w-56"
           />

@@ -1,43 +1,39 @@
 import Icon from './Icon';
 
-// M3 Expressive buttons: fully rounded, morphing to a squarer shape while pressed.
-const VARIANTS = {
-  filled: 'bg-primary text-on-primary',
-  tonal: 'bg-secondary-container text-on-secondary-container',
-  elevated: 'bg-surface-container-low text-primary shadow-elev-1',
-  outlined: 'border border-outline text-primary',
-  text: 'text-primary',
-  danger: 'bg-error text-on-error',
-  'outlined-danger': 'border border-outline text-error',
-  'text-danger': 'text-error',
+// M3 Expressive buttons (@m3e/web): shape-morphing on press, spring motion, state layers.
+// App variants map onto the five M3E variants; the "danger" ones recolour through M3E's CSS custom properties.
+const M3E_VARIANT = {
+  filled: 'filled',
+  tonal: 'tonal',
+  elevated: 'elevated',
+  outlined: 'outlined',
+  text: 'text',
+  danger: 'filled',
+  'outlined-danger': 'outlined',
+  'text-danger': 'text',
 };
 
-const SIZES = {
-  sm: 'h-8 px-4 text-label-lg',
-  md: 'h-10 px-6 text-label-lg',
-  lg: 'h-14 px-8 text-title-md',
+const DANGER = {
+  danger: { '--m3e-button-container-color': 'var(--md-error)', '--m3e-button-label-text-color': 'var(--md-on-error)', '--m3e-button-icon-color': 'var(--md-on-error)' },
+  'outlined-danger': { '--m3e-button-label-text-color': 'var(--md-error)', '--m3e-button-icon-color': 'var(--md-error)' },
+  'text-danger': { '--m3e-button-label-text-color': 'var(--md-error)', '--m3e-button-icon-color': 'var(--md-error)' },
 };
 
-export default function Button({
-  children,
-  variant = 'filled',
-  size = 'md',
-  loading = false,
-  disabled = false,
-  icon,
-  className = '',
-  type = 'button',
-  ...rest
-}) {
+const M3E_SIZE = { sm: 'extra-small', md: 'small', lg: 'medium' };
+
+export default function Button({ children, variant = 'filled', size = 'md', loading = false, disabled = false, icon, className = '', type = 'button', style, ...rest }) {
   return (
-    <button
+    <m3e-button
       type={type}
+      variant={M3E_VARIANT[variant]}
+      size={M3E_SIZE[size]}
       disabled={disabled || loading}
-      className={`state-layer morph inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full disabled:cursor-not-allowed disabled:bg-on-surface/10 disabled:text-on-surface/40 disabled:shadow-none disabled:[border-color:transparent] ${VARIANTS[variant]} ${SIZES[size]} ${icon || loading ? '!pl-4' : ''} ${className}`}
+      class={`select-none whitespace-nowrap ${className}`}
+      style={{ ...DANGER[variant], ...style }}
       {...rest}
     >
-      {loading ? <span className="m3-loader m3-loader-sm !bg-current" /> : icon ? <Icon name={icon} size={18} /> : null}
+      {loading ? <m3e-loading-indicator slot="icon" style={{ width: 20, height: 20 }} /> : icon ? <Icon slot="icon" name={icon} size={18} /> : null}
       {children}
-    </button>
+    </m3e-button>
   );
 }

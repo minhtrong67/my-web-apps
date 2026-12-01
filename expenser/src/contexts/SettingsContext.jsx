@@ -11,21 +11,18 @@ import { flushSync } from 'react-dom';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { I18nContext, LANGUAGES, createT, detectLanguage } from '../i18n';
 import { setFormatLocale } from '../utils/format';
-import { DEFAULT_REMINDER, normalizeTime } from '../services/reminders';
 import {
+  AUTO_ACCENT,
   DEFAULT_ACCENT,
   LEGACY_ACCENTS,
   applyBrowserThemeColor,
   applyTheme,
-  cacheAccent,
-  isValidHex,
+  isValidAccent,
 } from '../theme';
-
-import { DEFAULT_FONT, FONT_IDS, applyFont, loadFont } from '../theme/fonts';
 
 const SettingsContext = createContext(null);
 
-// Appearance changes (theme mode, accent colour, font, text size) cross-fade through the browser's
+// Appearance changes (theme mode, accent colour, text size) cross-fade through the browser's
 // View Transitions API: it snapshots the old page, applies the change, and blends the snapshots on the
 // GPU. That stays smooth on big screens, unlike transitioning every element's colour on the main thread.
 // Browsers without it (or users who prefer reduced motion) simply get the instant change.
@@ -59,11 +56,11 @@ export const THEME_MODES = [
 const DEFAULT_SETTINGS = {
   themeMode: 'system', // light | dark | system
   fontSize: 'md', // sm | md | lg
-  fontFamily: DEFAULT_FONT, // system | google-sans-flex | roboto-flex | roboto | arial | inter | be-vietnam-pro
-  language: detectLanguage(), // vi | en
-  reminder: DEFAULT_REMINDER, // daily notification: { enabled, time: 'HH:MM' } - per device
-  accentColor: DEFAULT_ACCENT, // '' = the supplied theme (theme.css); or any #RRGGBB accent
+  language: 'system', // system | vi | en
+  accentColor: DEFAULT_ACCENT, // 'auto' = device accent (default) | any #RRGGBB
 };
+
+const LANGUAGE_CHOICES = ['system', ...LANGUAGES.map((l) => l.id)];
 
 function getSystemPrefersDark() {
   return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -71,36 +68,44 @@ function getSystemPrefersDark() {
 
 export function SettingsProvider({ children }) {
   const [stored, setStored] = useLocalStorage('qlct:settings', DEFAULT_SETTINGS);
-  // Old installs saved fewer fields (and a now-removed notification flag) -
-  // merge over the defaults so every field is always defined.
+  // Older installs saved extra fields (font, reminder): keep only what still exists,
+  // and merge over the defaults so every field is always defined.
   const settings = useMemo(() => {
-    // eslint-disable-next-line no-unused-vars
-    const { seedColor: legacySeed, ...merged } = { ...DEFAULT_SETTINGS, ...stored }; // seedColor = removed Material 3 setting
-    if (!LANGUAGES.some((l) => l.id === merged.language)) merged.language = DEFAULT_SETTINGS.language;
-    if (merged.accentColor && !isValidHex(merged.accentColor)) merged.accentColor = DEFAULT_ACCENT;
+    const merged = {};
+    Object.keys(DEFAULT_SETTINGS).forEach((key) => {
+      merged[key] = stored?.[key] ?? DEFAULT_SETTINGS[key];
+    });
+    if (!LANGUAGE_CHOICES.includes(merged.language)) merged.language = 'system';
+    if (!merged.accentColor || !isValidAccent(merged.accentColor)) merged.accentColor = DEFAULT_ACCENT; // '' = the old "default"
     merged.accentColor = LEGACY_ACCENTS[merged.accentColor?.toUpperCase()] || merged.accentColor;
-    merged.reminder = { enabled: !!merged.reminder?.enabled, time: normalizeTime(merged.reminder?.time) };
     if (merged.fontSize === 'xl') merged.fontSize = 'lg'; // removed size
     if (!FONT_SCALES[merged.fontSize]) merged.fontSize = 'md';
-    if (!FONT_IDS.includes(merged.fontFamily)) merged.fontFamily = DEFAULT_FONT;
     return merged;
   }, [stored]);
 
   const [systemDark, setSystemDark] = useState(getSystemPrefersDark);
+  const [systemLang, setSystemLang] = useState(detectLanguage);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = (e) => setSystemDark(e.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
+    const onScheme = (e) => setSystemDark(e.matches);
+    const onLang = () => setSystemLang(detectLanguage());
+    mq.addEventListener('change', onScheme);
+    window.addEventListener('languagechange', onLang);
+    return () => {
+      mq.removeEventListener('change', onScheme);
+      window.removeEventListener('languagechange', onLang);
+    };
   }, []);
 
   const isDark = settings.themeMode === 'system' ? systemDark : settings.themeMode === 'dark';
 
-  // ---- Theme: M3 tokens come from theme.css / colors.css, the seed colour is an optional override ----
+  // ---- Theme: M3 tokens come from theme.css / colors.css; the accent is an optional seed override ----
   const accent = settings.accentColor;
   // Resolved synchronously on the first render, so charts never paint with a stale palette.
   const [colors, setColors] = useState(() => applyTheme(isDark, accent));
+  // Bumped when the device accent may have changed (tab refocused), so "auto" follows the OS.
+  const [deviceTick, setDeviceTick] = useState(0);
 
   useLayoutEffect(() => {
     const sync = (resolved) => {
@@ -108,26 +113,25 @@ export function SettingsProvider({ children }) {
       setColors(resolved);
     };
     sync(applyTheme(isDark, accent, document.documentElement, sync)); // a custom seed re-syncs once its scheme is generated
-    cacheAccent(accent);
-  }, [isDark, accent]);
+  }, [isDark, accent, deviceTick]);
+
+  useEffect(() => {
+    if (accent !== AUTO_ACCENT) return undefined;
+    const refresh = () => document.visibilityState === 'visible' && setDeviceTick((n) => n + 1);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [accent]);
 
   useEffect(() => {
     document.documentElement.style.setProperty('--font-scale', String(FONT_SCALES[settings.fontSize] || 1));
   }, [settings.fontSize]);
 
-  // Font family: download the chosen font first, then switch, so text never flashes a fallback face.
-  useEffect(() => {
-    let cancelled = false;
-    loadFont(settings.fontFamily).then(() => {
-      if (!cancelled) applyFont(settings.fontFamily);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [settings.fontFamily]);
-
   // ---- Language ----------------------------------------------------------------
-  const lang = settings.language;
+  const lang = settings.language === 'system' ? systemLang : settings.language;
   const i18n = useMemo(() => {
     // Render-time on purpose: formatters must follow the new language before
     // any child renders with it.
@@ -143,15 +147,12 @@ export function SettingsProvider({ children }) {
 
   // ---- Actions -----------------------------------------------------------------
   const update = useCallback(
-    async (patch) => {
+    (patch) => {
       const apply = () => {
         setStored((prev) => ({ ...DEFAULT_SETTINGS, ...prev, ...patch }));
-        if (patch.fontFamily) applyFont(patch.fontFamily);
         if (patch.fontSize) document.documentElement.style.setProperty('--font-scale', String(FONT_SCALES[patch.fontSize] || 1));
       };
-      // Fetch a new font first so text never flashes a fallback face mid-transition.
-      if (patch.fontFamily) await loadFont(patch.fontFamily);
-      let animate = 'themeMode' in patch || 'fontFamily' in patch || 'fontSize' in patch;
+      let animate = 'themeMode' in patch || 'fontSize' in patch;
       if ('accentColor' in patch) {
         // A colour dragged in the native picker fires continuously - only animate the first change of a burst.
         const now = Date.now();
@@ -174,12 +175,10 @@ export function SettingsProvider({ children }) {
     );
   }, [setStored]);
 
+  // Quick switch (login screen, command palette): flips between the two languages.
   const toggleLanguage = useCallback(() => {
-    setStored((prev) => {
-      const current = { ...DEFAULT_SETTINGS, ...prev }.language;
-      return { ...DEFAULT_SETTINGS, ...prev, language: current === 'vi' ? 'en' : 'vi' };
-    });
-  }, [setStored]);
+    setStored((prev) => ({ ...DEFAULT_SETTINGS, ...prev, language: lang === 'vi' ? 'en' : 'vi' }));
+  }, [setStored, lang]);
 
   // Resets appearance only - the language is an explicit choice, so it stays.
   const resetSettings = useCallback(

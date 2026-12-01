@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { ResponsiveContainer, Tooltip, Legend, PieChart, Pie, Cell } from 'recharts';
 import Icon from './ui/Icon';
 import IconButton from './ui/IconButton';
-import Chip from './ui/Chip';
+import SegmentedButton from './ui/SegmentedButton';
 import EmptyState from './ui/EmptyState';
 import { ChartSkeleton } from './ui/Skeleton';
 import { useI18n } from '../i18n';
@@ -154,13 +154,7 @@ export default function CafeStatsView({ items, loading }) {
   return (
     <div className="space-y-4 sm:space-y-5">
       <div className="space-y-3">
-        <div className="grid grid-cols-3 gap-2 text-center" role="group" aria-label={t('stats.rangeLabel')}>
-          {RANGES.map((id) => (
-            <Chip className='text-center flex items-center justify-center' key={id} selected={range === id} onClick={() => setRange(id)}>
-              {t(`cafe.range.${id}`)}
-            </Chip>
-          ))}
-        </div>
+        <SegmentedButton ariaLabel={t('stats.rangeLabel')} value={range} onChange={setRange} size="medium" options={RANGES.map((id) => ({ id, label: t(`cafe.range.${id}`) }))} />
         <div className="flex items-center justify-between rounded-xl bg-surface-container p-1">
           <IconButton icon="chevron_left" label={t('stats.prev')} variant="tonal" onClick={() => setAnchorTs((ts) => shiftAnchor(range, ts, -1))} />
           <button onClick={() => setAnchorTs(Date.now())} disabled={isCurrent} className="state-layer flex min-w-0 flex-col items-center rounded-lg px-4 py-1 disabled:pointer-events-none">

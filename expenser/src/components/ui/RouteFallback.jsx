@@ -2,7 +2,7 @@
 export default function RouteFallback() {
   return (
     <div className="delayed-spinner flex min-h-[50vh] items-center justify-center" role="status" aria-live="polite">
-      <div className="m3-loader" />
+      <m3e-loading-indicator variant="contained" style={{ width: 56, height: 56 }} />
     </div>
   );
 }

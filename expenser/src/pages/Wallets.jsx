@@ -4,7 +4,7 @@ import Icon from '../components/ui/Icon';
 import Button from '../components/ui/Button';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import EmptyState from '../components/ui/EmptyState';
-import SwipeableItem, { ItemActions } from '../components/ui/SwipeableItem';
+import SwipeableItem from '../components/ui/SwipeableItem';
 import { CardSkeleton } from '../components/ui/Skeleton';
 import WalletFormModal from '../components/WalletFormModal';
 import TransferModal from '../components/TransferModal';
@@ -96,15 +96,14 @@ export default function WalletsPage() {
       ) : (
         <>
           <p className="px-1 text-body-sm text-on-surface-variant">{t('common.swipeHint')}</p>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {wallets.map((w, idx) => (
               <SwipeableItem key={w.id} className="animate-slide-up" style={{ animationDelay: `${Math.min(idx * 30, 300)}ms` }} onEdit={() => openForm(w)} onDelete={() => setDeleteTarget(w)}>
-                <div className="rounded-2xl bg-surface-container-low p-5 transition-colors duration-200 hover:bg-surface-container">
+                <div className="h-full rounded-2xl bg-surface-container-low p-5 transition-colors duration-200 hover:bg-surface-container">
                   <div className="mb-4 flex items-start justify-between">
                     <span className="flex h-12 w-12 items-center justify-center rounded-2xl" style={{ backgroundColor: `${w.color}26`, color: w.color }}>
                       <Icon name={w.icon} size={24} />
                     </span>
-                    <ItemActions onEdit={() => openForm(w)} onDelete={() => setDeleteTarget(w)} />
                   </div>
                   <p className="text-title-sm text-on-surface-variant">{w.name}</p>
                   <p className="mt-1 text-title-lg font-bold tabular-nums text-on-surface">{formatMoney(w.balance)}</p>
