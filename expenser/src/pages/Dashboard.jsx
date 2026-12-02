@@ -9,6 +9,7 @@ import { useData } from '../contexts/DataContext';
 import { useI18n } from '../i18n';
 import { useChartTheme } from '../hooks/useChartTheme';
 import { getCategoryEmoji } from '../utils/categoryEmoji';
+import ProgressBar from '../components/ui/ProgressBar';
 import { formatMoney, formatDateShort, formatTime } from '../utils/format';
 
 function ChangeBadge({ current, previous }) {
@@ -148,13 +149,16 @@ export default function Dashboard() {
               </div>
               <ul className="mt-3 space-y-2">
                 {incomeExpense.map((x) => (
-                  <li key={x.key} className="flex items-center justify-between gap-3 text-body-md">
-                    <span className="flex min-w-0 items-center gap-2 text-on-surface-variant">
-                      <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: x.color }} />
-                      <span className="wrap-any">{x.name}</span>
-                      <span className="text-label-md">({x.pct}%)</span>
-                    </span>
-                    <span className="font-medium tabular-nums text-on-surface">{formatMoney(x.value)}</span>
+                  <li key={x.key}>
+                    <div className="mb-1 flex items-center justify-between gap-3 text-body-md">
+                      <span className="flex min-w-0 items-center gap-2 text-on-surface-variant">
+                        <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: x.color }} />
+                        <span className="wrap-any">{x.name}</span>
+                        <span className="text-label-md">({x.pct}%)</span>
+                      </span>
+                      <span className="font-medium tabular-nums text-on-surface">{formatMoney(x.value)}</span>
+                    </div>
+                    <ProgressBar value={x.pct} color={x.color} label={x.name} />
                   </li>
                 ))}
               </ul>
@@ -179,12 +183,15 @@ export default function Dashboard() {
               </ResponsiveContainer>
               <ul className="mt-3 space-y-2">
                 {categoryBreakdown.map((c) => (
-                  <li key={c.name} className="flex items-center justify-between text-body-sm">
-                    <span className="flex min-w-0 items-center gap-2 text-on-surface-variant">
-                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: c.color }} />
-                      <span className="wrap-any">{c.name}</span>
-                    </span>
-                    <span className="font-medium tabular-nums text-on-surface">{formatMoney(c.value)}</span>
+                  <li key={c.name}>
+                    <div className="mb-1 flex items-center justify-between text-body-sm">
+                      <span className="flex min-w-0 items-center gap-2 text-on-surface-variant">
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: c.color }} />
+                        <span className="wrap-any">{c.name}</span>
+                      </span>
+                      <span className="font-medium tabular-nums text-on-surface">{formatMoney(c.value)}</span>
+                    </div>
+                    <ProgressBar value={c.value} max={categoryBreakdown.reduce((sum, x) => sum + x.value, 0) || 1} color={c.color} label={c.name} />
                   </li>
                 ))}
               </ul>

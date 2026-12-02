@@ -1,5 +1,6 @@
+/** Loading placeholder (@m3e/web `m3e-skeleton`, shimmering wave). Size it with Tailwind classes. */
 export function Skeleton({ className = '' }) {
-  return <div className={`skeleton rounded-md ${className}`} />;
+  return <m3e-skeleton shape={className.includes('rounded-full') ? 'circular' : 'rounded'} class={`block ${className}`} />;
 }
 
 export function CardSkeleton() {

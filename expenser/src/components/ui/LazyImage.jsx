@@ -1,3 +1,4 @@
+import { Skeleton } from './Skeleton';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../../i18n';
 import Icon from './Icon';
@@ -25,7 +26,7 @@ export default function LazyImage({ src, alt = '', className = '', imgClassName 
     <span className={`relative block overflow-hidden bg-surface-container ${className}`}>
       {status === 'loading' && (
         <span className="absolute inset-0" aria-hidden="true">
-          <span className="skeleton block h-full w-full" />
+          <Skeleton className="h-full w-full" />
         </span>
       )}
       {status === 'error' ? (

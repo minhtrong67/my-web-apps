@@ -170,16 +170,6 @@ html.dark input[type='datetime-local']::-webkit-calendar-picker-indicator { filt
 }
 
 /* ---- Skeleton ------------------------------------------------------------- */
-.skeleton { position: relative; overflow: hidden; background: var(--md-surface-container-high); }
-.skeleton::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--md-surface-container-lowest) 60%, transparent), transparent);
-  background-size: 400px 100%;
-  animation: shimmer 1.6s infinite linear;
-}
-
 /* ---- Misc ----------------------------------------------------------------- */
 input[type='number']::-webkit-outer-spin-button,
 input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -222,8 +212,61 @@ input[type='number'] { -moz-appearance: textfield; }
 }
 
 /* ---- Drag & drop reorder: the card under a lifted one ------------------------------ */
-[data-drop-target] { outline: 2px dashed var(--md-primary); outline-offset: -2px; }
+/* The card under a lifted one: dashed frame + tint + a gentle breathing, so the landing slot is obvious. */
+[data-drop-target] {
+  transform: scale(0.97);
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+  animation: drop-breathe 1100ms ease-in-out infinite alternate;
+}
+[data-drop-target]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border: 3px dashed var(--md-primary);
+  border-radius: inherit;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--md-primary) 16%, transparent);
+}
+@keyframes drop-breathe { from { transform: scale(0.97); } to { transform: scale(0.985); } }
+
+/* While a card is lifted, the rest of the list steps back. */
+body[data-reordering] [data-reorder-id]:not([data-lifted]):not([data-drop-target]) {
+  opacity: 0.62;
+  transition: opacity 200ms ease;
+}
 
 /* Text fields draw their own focus state (border + label), so the global focus ring would double up. */
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
 m3e-tabs, m3e-tab { --m3e-focus-ring-thickness: 0px; }
+
+/* Dialog / sheet panels take programmatic focus (focus trap) but must not show a focus ring. */
+[data-modal]:focus, [data-modal]:focus-visible { outline: none; }
+
+/* ---- Sign-in screen motion (M3 Expressive: spring overshoot, morphing shapes) ------------- */
+.auth-rise { animation: auth-rise 720ms cubic-bezier(0.2, 0, 0, 1) both; animation-delay: var(--d, 0ms); }
+.auth-pop { animation: auth-pop 760ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: var(--d, 0ms); }
+.auth-bar { transform-origin: bottom; animation: auth-bar 900ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: var(--d, 0ms); }
+.auth-logo { animation: auth-logo 900ms cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: var(--d, 0ms); transition: transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.auth-logo:hover { transform: rotate(24deg) scale(1.08); }
+.auth-spin { animation: auth-spin 120s linear infinite; }
+.auth-shape { animation: auth-morph 11s ease-in-out infinite alternate, auth-drift 17s ease-in-out infinite alternate; animation-delay: var(--d, 0ms); }
+
+@keyframes auth-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes auth-pop { from { opacity: 0; transform: scale(0.86) translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes auth-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes auth-logo { from { opacity: 0; transform: rotate(-70deg) scale(0.3); } to { opacity: 1; transform: none; } }
+@keyframes auth-spin { to { transform: rotate(360deg); } }
+@keyframes auth-morph {
+  0% { border-radius: 62% 38% 55% 45% / 55% 45% 62% 38%; }
+  50% { border-radius: 38% 62% 45% 55% / 45% 62% 38% 55%; }
+  100% { border-radius: 55% 45% 38% 62% / 62% 38% 55% 45%; }
+}
+@keyframes auth-drift {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  100% { transform: translate(18px, -26px) rotate(40deg) scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-rise, .auth-pop, .auth-bar, .auth-logo, .auth-spin, .auth-shape { animation: none !important; }
+}

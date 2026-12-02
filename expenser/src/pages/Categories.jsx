@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { notify } from '../utils/notify';
 import { reorderIds } from '../utils/reorder';
+import { useFlip } from '../hooks/useFlip';
 import Emoji from '../components/ui/Emoji';
 import TextInput from '../components/ui/TextInput';
 import Tabs from '../components/ui/Tabs';
@@ -26,9 +27,12 @@ export default function CategoriesPage() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [moving, setMoving] = useState(false);
+  const gridRef = useRef(null);
 
   // Every category of the current tab, in the saved order (the same order the form dropdowns use).
   const tabCategories = useMemo(() => categories.filter((c) => c.type === tab), [categories, tab]);
+
+  useFlip(gridRef, tabCategories.map((x) => x.id).join());
 
   const list = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -107,10 +111,10 @@ export default function CategoriesPage() {
       ) : (
         <>
           <p className="px-1 text-body-sm text-on-surface-variant">{t('common.swipeReorderHint')}</p>
-          <div className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div ref={gridRef} className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((c, idx) => (
               <SwipeableItem key={c.id} reorderId={c.id} onReorder={canMove && list.length > 1 ? moveTo : undefined} className="animate-slide-up" style={{ animationDelay: `${Math.min(idx * 30, 300)}ms` }} onEdit={() => openForm(c)} onDelete={() => setDeleteTarget(c)}>
-                <div className="flex h-full items-center gap-3 rounded-2xl bg-surface-container-low p-3 pr-12 transition-colors duration-200 hover:bg-surface-container">
+                <div className="flex h-full items-center gap-3 rounded-2xl bg-surface-container-low p-3 transition-colors duration-200 hover:bg-surface-container">
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: `${c.color}26`, color: c.color }}>
                     <Emoji size={24}>{getCategoryEmoji(c)}</Emoji>
                   </span>

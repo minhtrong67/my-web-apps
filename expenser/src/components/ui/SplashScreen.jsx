@@ -1,4 +1,5 @@
 import { useT } from '../../i18n';
+import Logo from './Logo';
 
 /**
  * The one full-screen loading state (auth gate + top-level Suspense).
@@ -11,7 +12,7 @@ export default function SplashScreen() {
 
   return (
     <div className="splash" role="status" aria-live="polite">
-      <img className="splash-logo" src="/icons/icon-192.png" width="96" height="96" alt="" draggable="false" />
+      <Logo size={96} className="splash-logo" />
       <div className="splash-spinner" />
       <span className="sr-only">{t('common.loading')}</span>
     </div>

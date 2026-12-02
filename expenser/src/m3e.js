@@ -7,5 +7,7 @@ import '@m3e/web/fab';
 import '@m3e/web/loading-indicator';
 import '@m3e/web/nav-bar';
 import '@m3e/web/tabs';
-import '@m3e/web/dialog';
 import '@m3e/web/form-field';
+import '@m3e/web/progress-indicator';
+import '@m3e/web/chips';
+import '@m3e/web/skeleton';

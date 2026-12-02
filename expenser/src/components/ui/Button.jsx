@@ -1,4 +1,5 @@
 import Icon from './Icon';
+import { m3eContent } from '../../utils/m3eVars';
 
 // M3 Expressive buttons (@m3e/web): shape-morphing on press, spring motion, state layers.
 // App variants map onto the five M3E variants; the "danger" ones recolour through M3E's CSS custom properties.
@@ -14,9 +15,9 @@ const M3E_VARIANT = {
 };
 
 const DANGER = {
-  danger: { '--m3e-button-container-color': 'var(--md-error)', '--m3e-button-label-text-color': 'var(--md-on-error)', '--m3e-button-icon-color': 'var(--md-on-error)' },
-  'outlined-danger': { '--m3e-button-label-text-color': 'var(--md-error)', '--m3e-button-icon-color': 'var(--md-error)' },
-  'text-danger': { '--m3e-button-label-text-color': 'var(--md-error)', '--m3e-button-icon-color': 'var(--md-error)' },
+  danger: { '--m3e-button-container-color': 'var(--md-error)', ...m3eContent('var(--md-on-error)') },
+  'outlined-danger': m3eContent('var(--md-error)'),
+  'text-danger': m3eContent('var(--md-error)'),
 };
 
 const M3E_SIZE = { sm: 'extra-small', md: 'small', lg: 'medium' };

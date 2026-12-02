@@ -113,17 +113,19 @@
         var dark = m === 'dark' || (m === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
         var el = document.documentElement;
         if (dark) el.classList.add('dark');
+        // Last applied palette (custom / device accent), so the splash is already in the right colours
+        var paint = JSON.parse(localStorage.getItem('qlct:paint') || 'null');
+        if (paint && paint.dark === dark && paint.css) el.style.cssText += paint.css;
         var meta = document.createElement('meta');
         meta.name = 'theme-color';
-        meta.content = dark ? '#0e150c' : '#f3fcec';
+        meta.content = dark ? '#10140f' : '#f7fbf1';
         document.head.appendChild(meta);
       } catch (e) { /* storage unavailable */ }
     })();
   </script>
   <style>
-    html { background: var(--md-surface, #f3fcec); color-scheme: light; }
-    html.dark { background: var(--md-surface, #0e150c); color-scheme: dark; }
-    html.dark .splash-spinner { background: var(--md-primary, #00e546); }
+    html { background: var(--md-surface, #f7fbf1); color-scheme: light; }
+    html.dark { background: var(--md-surface, #10140f); color-scheme: dark; }
     body { margin: 0; }
     /* Shared by this static splash and the React <SplashScreen /> (same look = no flicker on hand-over) */
     .splash {
@@ -132,9 +134,9 @@
       min-height: 100dvh;
       padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     }
-    .splash-logo { width: 96px; height: 96px; border-radius: 28px; user-select: none; -webkit-user-drag: none; animation: splash-in 400ms cubic-bezier(0.2, 0, 0, 1) both; }
+    .splash-logo { width: 96px; height: 96px; user-select: none; -webkit-user-drag: none; animation: splash-in 400ms cubic-bezier(0.2, 0, 0, 1) both; }
     .splash-spinner {
-      width: 48px; height: 48px; background: #006e1c;
+      width: 48px; height: 48px; background: var(--md-primary, #3b6939);
       animation: splash-morph 2.4s cubic-bezier(0.2, 0, 0, 1) infinite, splash-spin 4.8s linear infinite;
     }
     @keyframes splash-spin { to { transform: rotate(360deg); } }
@@ -148,7 +150,7 @@
   <div id="root">
     <!-- Replaced automatically when React renders -->
     <div class="splash" role="status" aria-label="Loading">
-      <img class="splash-logo" src="/icons/icon-192.png" width="96" height="96" alt="" draggable="false" />
+      <svg class="splash-logo" viewBox="0 0 512 512" width="96" height="96" aria-hidden="true"><path d="M488.0,256.0 L487.7,260.0 L487.0,264.1 L485.8,268.0 L484.1,272.0 L482.1,275.8 L479.9,279.5 L477.4,283.2 L474.8,286.8 L472.2,290.2 L469.7,293.7 L467.4,297.1 L465.3,300.5 L463.4,303.9 L461.9,307.3 L460.8,310.9 L460.0,314.5 L459.6,318.2 L459.5,322.1 L459.6,326.1 L459.9,330.2 L460.4,334.5 L460.9,338.8 L461.3,343.2 L461.6,347.6 L461.7,351.9 L461.5,356.3 L461.0,360.5 L460.1,364.5 L458.7,368.4 L456.9,372.0 L454.7,375.4 L452.0,378.5 L449.0,381.3 L445.6,383.9 L442.0,386.2 L438.1,388.3 L434.1,390.2 L430.1,392.0 L426.1,393.8 L422.2,395.5 L418.5,397.3 L415.0,399.1 L411.7,401.2 L408.7,403.4 L405.9,405.9 L403.4,408.7 L401.2,411.7 L399.1,415.0 L397.3,418.5 L395.5,422.2 L393.8,426.1 L392.0,430.1 L390.2,434.1 L388.3,438.1 L386.2,442.0 L383.9,445.6 L381.3,449.0 L378.5,452.0 L375.4,454.7 L372.0,456.9 L368.4,458.7 L364.5,460.1 L360.5,461.0 L356.3,461.5 L351.9,461.7 L347.6,461.6 L343.2,461.3 L338.8,460.9 L334.5,460.4 L330.2,459.9 L326.1,459.6 L322.1,459.5 L318.2,459.6 L314.5,460.0 L310.9,460.8 L307.3,461.9 L303.9,463.4 L300.5,465.3 L297.1,467.4 L293.7,469.7 L290.2,472.2 L286.8,474.8 L283.2,477.4 L279.5,479.9 L275.8,482.1 L272.0,484.1 L268.0,485.8 L264.1,487.0 L260.0,487.7 L256.0,488.0 L252.0,487.7 L247.9,487.0 L244.0,485.8 L240.0,484.1 L236.2,482.1 L232.5,479.9 L228.8,477.4 L225.2,474.8 L221.8,472.2 L218.3,469.7 L214.9,467.4 L211.5,465.3 L208.1,463.4 L204.7,461.9 L201.1,460.8 L197.5,460.0 L193.8,459.6 L189.9,459.5 L185.9,459.6 L181.8,459.9 L177.5,460.4 L173.2,460.9 L168.8,461.3 L164.4,461.6 L160.1,461.7 L155.7,461.5 L151.5,461.0 L147.5,460.1 L143.6,458.7 L140.0,456.9 L136.6,454.7 L133.5,452.0 L130.7,449.0 L128.1,445.6 L125.8,442.0 L123.7,438.1 L121.8,434.1 L120.0,430.1 L118.2,426.1 L116.5,422.2 L114.7,418.5 L112.9,415.0 L110.8,411.7 L108.6,408.7 L106.1,405.9 L103.3,403.4 L100.3,401.2 L97.0,399.1 L93.5,397.3 L89.8,395.5 L85.9,393.8 L81.9,392.0 L77.9,390.2 L73.9,388.3 L70.0,386.2 L66.4,383.9 L63.0,381.3 L60.0,378.5 L57.3,375.4 L55.1,372.0 L53.3,368.4 L51.9,364.5 L51.0,360.5 L50.5,356.3 L50.3,351.9 L50.4,347.6 L50.7,343.2 L51.1,338.8 L51.6,334.5 L52.1,330.2 L52.4,326.1 L52.5,322.1 L52.4,318.2 L52.0,314.5 L51.2,310.9 L50.1,307.3 L48.6,303.9 L46.7,300.5 L44.6,297.1 L42.3,293.7 L39.8,290.2 L37.2,286.8 L34.6,283.2 L32.1,279.5 L29.9,275.8 L27.9,272.0 L26.2,268.0 L25.0,264.1 L24.3,260.0 L24.0,256.0 L24.3,252.0 L25.0,247.9 L26.2,244.0 L27.9,240.0 L29.9,236.2 L32.1,232.5 L34.6,228.8 L37.2,225.2 L39.8,221.8 L42.3,218.3 L44.6,214.9 L46.7,211.5 L48.6,208.1 L50.1,204.7 L51.2,201.1 L52.0,197.5 L52.4,193.8 L52.5,189.9 L52.4,185.9 L52.1,181.8 L51.6,177.5 L51.1,173.2 L50.7,168.8 L50.4,164.4 L50.3,160.1 L50.5,155.7 L51.0,151.5 L51.9,147.5 L53.3,143.6 L55.1,140.0 L57.3,136.6 L60.0,133.5 L63.0,130.7 L66.4,128.1 L70.0,125.8 L73.9,123.7 L77.9,121.8 L81.9,120.0 L85.9,118.2 L89.8,116.5 L93.5,114.7 L97.0,112.9 L100.3,110.8 L103.3,108.6 L106.1,106.1 L108.6,103.3 L110.8,100.3 L112.9,97.0 L114.7,93.5 L116.5,89.8 L118.2,85.9 L120.0,81.9 L121.8,77.9 L123.7,73.9 L125.8,70.0 L128.1,66.4 L130.7,63.0 L133.5,60.0 L136.6,57.3 L140.0,55.1 L143.6,53.3 L147.5,51.9 L151.5,51.0 L155.7,50.5 L160.1,50.3 L164.4,50.4 L168.8,50.7 L173.2,51.1 L177.5,51.6 L181.8,52.1 L185.9,52.4 L189.9,52.5 L193.8,52.4 L197.5,52.0 L201.1,51.2 L204.7,50.1 L208.1,48.6 L211.5,46.7 L214.9,44.6 L218.3,42.3 L221.8,39.8 L225.2,37.2 L228.8,34.6 L232.5,32.1 L236.2,29.9 L240.0,27.9 L244.0,26.2 L247.9,25.0 L252.0,24.3 L256.0,24.0 L260.0,24.3 L264.1,25.0 L268.0,26.2 L272.0,27.9 L275.8,29.9 L279.5,32.1 L283.2,34.6 L286.8,37.2 L290.2,39.8 L293.7,42.3 L297.1,44.6 L300.5,46.7 L303.9,48.6 L307.3,50.1 L310.9,51.2 L314.5,52.0 L318.2,52.4 L322.1,52.5 L326.1,52.4 L330.2,52.1 L334.5,51.6 L338.8,51.1 L343.2,50.7 L347.6,50.4 L351.9,50.3 L356.3,50.5 L360.5,51.0 L364.5,51.9 L368.4,53.3 L372.0,55.1 L375.4,57.3 L378.5,60.0 L381.3,63.0 L383.9,66.4 L386.2,70.0 L388.3,73.9 L390.2,77.9 L392.0,81.9 L393.8,85.9 L395.5,89.8 L397.3,93.5 L399.1,97.0 L401.2,100.3 L403.4,103.3 L405.9,106.1 L408.7,108.6 L411.7,110.8 L415.0,112.9 L418.5,114.7 L422.2,116.5 L426.1,118.2 L430.1,120.0 L434.1,121.8 L438.1,123.7 L442.0,125.8 L445.6,128.1 L449.0,130.7 L452.0,133.5 L454.7,136.6 L456.9,140.0 L458.7,143.6 L460.1,147.5 L461.0,151.5 L461.5,155.7 L461.7,160.1 L461.6,164.4 L461.3,168.8 L460.9,173.2 L460.4,177.5 L459.9,181.8 L459.6,185.9 L459.5,189.9 L459.6,193.8 L460.0,197.5 L460.8,201.1 L461.9,204.7 L463.4,208.1 L465.3,211.5 L467.4,214.9 L469.7,218.3 L472.2,221.8 L474.8,225.2 L477.4,228.8 L479.9,232.5 L482.1,236.2 L484.1,240.0 L485.8,244.0 L487.0,247.9 L487.7,252.0 L488.0,256.0Z" fill="var(--md-primary, #3b6939)"/><path d="M150 190h196a26 26 0 0 1 26 26v8H150a14 14 0 0 1 0-28z" fill="var(--md-on-primary, #fff)" opacity=".55"/><rect x="136" y="204" width="240" height="152" rx="34" fill="var(--md-on-primary, #fff)"/><path d="M376 262h-62a30 30 0 0 0 0 60h62z" fill="var(--md-primary, #3b6939)"/><circle cx="316" cy="292" r="11" fill="var(--md-on-primary, #fff)"/></svg>
       <div class="splash-spinner"></div>
     </div>
   </div>

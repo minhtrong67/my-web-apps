@@ -10,11 +10,11 @@ const COOKIE = (() => {
   return `M${pts.join(' L')}Z`;
 })();
 
-export default function Logo({ size = 32, className = '', inverse = false }) {
+export default function Logo({ size = 32, className = '', inverse = false, style }) {
   const base = inverse ? 'var(--md-on-primary)' : 'var(--md-primary)';
   const glyph = inverse ? 'var(--md-primary)' : 'var(--md-on-primary)';
   return (
-    <svg viewBox="0 0 512 512" width={size} height={size} aria-hidden="true" className={`shrink-0 ${className}`}>
+    <svg viewBox="0 0 512 512" width={size} height={size} aria-hidden="true" className={`shrink-0 ${className}`} style={style}>
       <path d={COOKIE} fill={base} />
       <path d="M150 190h196a26 26 0 0 1 26 26v8H150a14 14 0 0 1 0-28z" fill={glyph} opacity=".55" />
       <rect x="136" y="204" width="240" height="152" rx="34" fill={glyph} />

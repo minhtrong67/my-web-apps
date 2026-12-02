@@ -3,6 +3,7 @@ import { notify } from '../../utils/notify';
 import { useT } from '../../i18n';
 import { uploadImage, ImageUploadError, MAX_IMAGE_BYTES } from '../../utils/imgbb';
 import Icon from './Icon';
+import ProgressBar from './ProgressBar';
 import Field from './Field';
 import LazyImage from './LazyImage';
 import ImageViewer from './ImageViewer';
@@ -28,7 +29,7 @@ export default function ImageUpload({ label, value, onChange, hint, error, disab
   const [dragOver, setDragOver] = useState(false);
   const [zoom, setZoom] = useState(false);
   // 'video' = 16:9 banner (shops, recaps), 'square' = 1:1 (drinks)
-  const frame = ratio === 'square' ? 'aspect-square w-full max-w-60' : 'aspect-video w-full';
+  const frame = ratio === 'square' ? 'mx-auto aspect-square w-full max-w-60' : 'aspect-video w-full';
 
   useEffect(() => {
     busyRef.current = onBusyChange;
@@ -153,8 +154,8 @@ export default function ImageUpload({ label, value, onChange, hint, error, disab
                   </>
                 ) : (
                   <>
-                    <div className="h-1.5 w-full max-w-48 overflow-hidden rounded-full bg-white/30" aria-hidden="true">
-                      <div className="h-full rounded-full bg-white transition-[width] duration-200 ease-out" style={{ width: `${pct}%` }} />
+                    <div className="w-full max-w-52">
+                      <ProgressBar value={pct} color="#fff" label={t('image.uploadingPct', { n: pct })} />
                     </div>
                     <span className="text-label-lg tabular-nums">{t('image.uploadingPct', { n: pct })}</span>
                   </>

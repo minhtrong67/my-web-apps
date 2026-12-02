@@ -1,3 +1,4 @@
+import { Skeleton } from './ui/Skeleton';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { notify } from '../utils/notify';
 import Icon from './ui/Icon';
@@ -185,10 +186,10 @@ export default function CafeTransactionList({ items, loading, cafeCategoryId, on
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
             <div key={i} className="overflow-hidden rounded-2xl bg-surface-container-low">
-              <div className="skeleton aspect-video w-full" />
+              <Skeleton className="aspect-video w-full" />
               <div className="space-y-2 p-4">
-                <div className="skeleton h-4 w-2/3 rounded-md" />
-                <div className="skeleton h-3 w-1/2 rounded-md" />
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-3 w-1/2" />
               </div>
             </div>
           ))}

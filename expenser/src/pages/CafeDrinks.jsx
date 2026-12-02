@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { notify } from '../utils/notify';
 import { reorderIds } from '../utils/reorder';
+import { useFlip } from '../hooks/useFlip';
 import TextInput from '../components/ui/TextInput';
 import Fab from '../components/ui/Fab';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
@@ -19,6 +20,8 @@ export default function CafeDrinksPage() {
   const { cafeDrinks, reorderCafeDrinks, cafeLogs, deleteCafeDrink, cafeLoading } = useData();
   const [search, setSearch] = useSessionState('cafeDrinks.search', '');
   const [moving, setMoving] = useState(false);
+  const gridRef = useRef(null);
+  useFlip(gridRef, cafeDrinks.map((x) => x.id).join());
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -90,10 +93,10 @@ export default function CafeDrinksPage() {
       ) : (
         <>
           <p className="px-1 text-body-sm text-on-surface-variant">{t('common.swipeReorderHint')}</p>
-          <div className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div ref={gridRef} className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((d, idx) => (
               <SwipeableItem key={d.id} reorderId={d.id} onReorder={canMove && list.length > 1 ? moveTo : undefined} className="animate-slide-up" style={{ animationDelay: `${Math.min(idx * 30, 300)}ms` }} onEdit={() => openForm(d)} onDelete={() => setDeleteTarget(d)}>
-                <div className="flex h-full items-start gap-3 rounded-2xl bg-surface-container-low p-4 pr-12 transition-colors duration-200 hover:bg-surface-container">
+                <div className="flex h-full items-start gap-3 rounded-2xl bg-surface-container-low p-4 transition-colors duration-200 hover:bg-surface-container">
                   <CafeThumb src={d.imageUrl} icon="local_cafe" size={64} zoomable title={d.name} />
                   <div className="min-w-0 flex-1">
                     <p className="wrap-any text-title-sm text-on-surface">{d.name}</p>

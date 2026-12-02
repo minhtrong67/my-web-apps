@@ -2,7 +2,7 @@
 // The default green scheme is baked into colors.css by scripts/gen-theme.mjs; this module is
 // only dynamically imported at runtime when the user picks a custom seed colour.
 import {
-  argbFromHex, hexFromArgb, Hct, SchemeVibrant, MaterialDynamicColors as M, customColor,
+  argbFromHex, hexFromArgb, Hct, SchemeTonalSpot, MaterialDynamicColors as M, customColor,
 } from '@material/material-color-utilities';
 
 export const SEED = '#4CAF50'; // Material green 500
@@ -20,6 +20,12 @@ const ROLES = {
   surfaceContainerHigh: M.surfaceContainerHigh, surfaceContainerHighest: M.surfaceContainerHighest,
 };
 
+// Blend two #RRGGBB colours (t = share of `b`).
+function mix(a, b, t) {
+  const ch = (hex, i) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+  return `#${[0, 1, 2].map((i) => Math.round(ch(a, i) * (1 - t) + ch(b, i) * t).toString(16).padStart(2, '0')).join('')}`;
+}
+
 const kebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
 /** seed hex -> { light: {role: hex}, dark: {...} }. Income is always green, whatever the seed. */
@@ -27,13 +33,18 @@ export function generateScheme(seedHex) {
   const source = argbFromHex(seedHex);
   const out = {};
   [false, true].forEach((dark) => {
-    const scheme = new SchemeVibrant(Hct.fromInt(source), dark, 0);
+    const scheme = new SchemeTonalSpot(Hct.fromInt(source), dark, 0);
     const roles = {};
     Object.entries(ROLES).forEach(([k, dc]) => { roles[k] = hexFromArgb(dc.getArgb(scheme)); });
     const inc = customColor(argbFromHex(SEED), { name: 'income', value: argbFromHex('#2E9E5B'), blend: false });
     const v = dark ? inc.dark : inc.light;
     roles.income = hexFromArgb(v.color); roles.onIncome = hexFromArgb(v.onColor);
     roles.incomeContainer = hexFromArgb(v.colorContainer); roles.onIncomeContainer = hexFromArgb(v.onColorContainer);
+    if (dark) {
+      // Saturated containers glare on dark surfaces (summary cards, error states): tone them down.
+      roles.incomeContainer = mix(roles.incomeContainer, roles.surfaceContainerLow, 0.4);
+      roles.errorContainer = mix(roles.errorContainer, roles.surfaceContainerLow, 0.4);
+    }
     out[dark ? 'dark' : 'light'] = roles;
   });
   return out;

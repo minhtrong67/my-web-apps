@@ -117,7 +117,7 @@ function SheetModal({ open, onClose, title, children, size = 'md', variant = 'di
 
   return createPortal(
     <div className={`fixed inset-0 z-50 flex ${wrapperClass} ${closing ? 'pointer-events-none' : ''}`}>
-      <div className={`absolute inset-0 bg-scrim/50 backdrop-blur-sm ${closing ? 'animate-fade-out' : 'animate-fade-in'}`} onClick={onClose} aria-hidden="true" />
+      <div className={`absolute inset-0 bg-scrim/60 ${closing ? 'animate-fade-out' : 'animate-fade-in'}`} onClick={onClose} aria-hidden="true" />
       <div
         ref={panelRef}
         data-modal={closing ? undefined : ''}
@@ -155,39 +155,4 @@ function SheetModal({ open, onClose, title, children, size = 'md', variant = 'di
   );
 }
 
-/** Centred dialog: M3 Expressive `m3e-dialog` (native top layer, focus trap, Esc / scrim to dismiss). */
-function DialogModal({ open, onClose, title, children, footer }) {
-  const t = useT();
-  const ref = useRef(null);
-  const openRef = useRef(open);
-  const closeRef = useRef(onClose);
-  useEffect(() => {
-    openRef.current = open;
-    closeRef.current = onClose;
-  }, [open, onClose]);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    // The dialog closed itself (Esc, scrim, close button): tell the parent so its state follows.
-    const onClosed = () => openRef.current && closeRef.current?.();
-    el.addEventListener('closed', onClosed);
-    return () => el.removeEventListener('closed', onClosed);
-  }, []);
-
-  return (
-    <m3e-dialog ref={ref} open={open} dismissible close-label={t('common.close')} style={{ '--m3e-dialog-min-width': 'min(92vw, 28rem)', '--m3e-dialog-max-width': 'min(92vw, 32rem)' }}>
-      <span slot="header">{title}</span>
-      <div className="wrap-any">{children}</div>
-      {footer && <div slot="actions" className="w-full">{footer}</div>}
-    </m3e-dialog>
-  );
-}
-
-/**
- * Overlay: `dialog` (default) uses M3E's dialog; `sheet` / `drawer` are the app's own side / bottom sheets
- * (forms and long lists need the full-height layout and drag-to-dismiss).
- */
-export default function Modal(props) {
-  return props.variant && props.variant !== 'dialog' ? <SheetModal {...props} /> : <DialogModal {...props} />;
-}
+export default SheetModal;

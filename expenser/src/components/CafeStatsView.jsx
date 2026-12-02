@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { ResponsiveContainer, Tooltip, Legend, PieChart, Pie, Cell } from 'recharts';
+import ProgressBar from './ui/ProgressBar';
 import Icon from './ui/Icon';
 import IconButton from './ui/IconButton';
 import SegmentedButton from './ui/SegmentedButton';
@@ -70,9 +71,7 @@ function PieWithBars({ rows, valueKey, chart, t }) {
                 {valueKey === 'amount' ? formatMoney(d.amount) : t('cafe.visits', { n: d.visits })} · {d.pct}%
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-surface-container-highest" role="progressbar" aria-label={d.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={d.pct}>
-              <div className="h-full rounded-full transition-[width] duration-500 ease-emphasized" style={{ width: `${d.pct}%`, backgroundColor: d.color }} />
-            </div>
+            <ProgressBar value={d.pct} color={d.color} label={d.name} />
           </li>
         ))}
       </ul>

@@ -80,7 +80,7 @@ export default function WalletsPage() {
           <p className="mt-1 text-headline-sm font-bold tabular-nums sm:text-headline-md">{formatMoney(total)}</p>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex">
-          <Button variant="outlined" icon="sync_alt" className="!border-on-primary-container/40 !text-on-primary-container" onClick={() => setTransferOpen(true)} disabled={wallets.length < 2}>
+          <Button variant="elevated" icon="sync_alt" onClick={() => setTransferOpen(true)} disabled={wallets.length < 2}>
             {t('wallet.transfer')}
           </Button>
           <Button icon="add" onClick={() => openForm()}>

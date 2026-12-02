@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
-import { useT } from '../../i18n';
+import { releaseRects } from '../../utils/reorderFx';
 
 const THRESHOLD = 72; // px drag distance that arms an action
 const SOFT_MAX = 96; // rubber-band starts here
 const HARD_MAX = 130;
-const HOLD_MS = 280; // press-and-hold time that turns a drag into "reorder"
+const MOVE_SLOP = 6; // px a card in reorder mode must travel before it lifts
 const EDGE = 90; // px from the viewport edge where dragging auto-scrolls
 
 function withResistance(dx) {
@@ -30,27 +30,31 @@ function vibrate(ms = 8) {
   }
 }
 
+const INTERACTIVE = 'button, a, input, textarea, select, label, [role="button"], m3e-button, m3e-icon-button, m3e-fab, m3e-filter-chip';
+
 /**
  * Swipe right = edit, swipe left = delete (touch + mouse via Pointer Events).
- * Press and hold, then drag = reorder (pass `reorderId` + `onReorder(fromId, toId)`): the card lifts and is
- * dropped onto another card to take its place.
+ * Tap a card (pass `reorderId` + `onReorder(fromId, toId)`) to switch it into reorder mode: swiping is off,
+ * the card is highlighted, and dragging it lifts it so it can be dropped onto another card to take its place.
+ * Tap it again, tap elsewhere, or press Esc to leave reorder mode.
  * Vertical scrolling is untouched until a horizontal drag is clearly detected,
  * and pointer capture only starts then - so inner buttons stay clickable.
  */
-export default function SwipeableItem({ onEdit, onDelete, children, className = '', style, rounded = 'rounded-2xl', disabled = false, reorderId, onReorder, handle = 'center' }) {
-  const t = useT();
+export default function SwipeableItem({ onEdit, onDelete, children, className = '', style, rounded = 'rounded-2xl', disabled = false, reorderId, onReorder }) {
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [armed, setArmed] = useState(null);
   const [lifted, setLifted] = useState(false);
+  const [mode, setMode] = useState(false); // reorder mode (card selected for dragging)
+  const pending = useRef(false);
   const start = useRef({ x: 0, y: 0 });
   const axis = useRef(null);
   const dragRef = useRef(0);
   const outerRef = useRef(null);
   const innerRef = useRef(null);
-  const holdTimer = useRef(0);
   const reorder = useRef({ active: false, x: 0, y: 0, scroll: 0, scroller: null, target: null, last: null, raf: 0, swallowClick: false });
   const canReorder = !!(reorderId && onReorder && !disabled);
+  const modeOn = mode && canReorder;
 
   // While a card is lifted the page must not scroll under the finger (touch).
   useEffect(() => {
@@ -62,16 +66,35 @@ export default function SwipeableItem({ onEdit, onDelete, children, className = 
   }, []);
 
   useEffect(() => () => {
-    clearTimeout(holdTimer.current);
     cancelAnimationFrame(reorder.current.raf);
   }, []);
+
+  // Only one card is in reorder mode at a time.
+  useEffect(() => {
+    const other = (e) => String(e.detail) !== String(reorderId) && setMode(false);
+    window.addEventListener('expenser:reorder', other);
+    return () => window.removeEventListener('expenser:reorder', other);
+  }, [reorderId]);
+
+  // Leave reorder mode on an outside press or Esc.
+  useEffect(() => {
+    if (!modeOn) return undefined;
+    const down = (e) => !outerRef.current?.contains(e.target) && setMode(false);
+    const key = (e) => e.key === 'Escape' && setMode(false);
+    document.addEventListener('pointerdown', down, true);
+    document.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('pointerdown', down, true);
+      document.removeEventListener('keydown', key);
+    };
+  }, [modeOn]);
 
   function applyLift(clientX, clientY) {
     const r = reorder.current;
     const outer = outerRef.current;
     if (!outer) return;
     const scrollDelta = r.scroller ? r.scroller.scrollTop - r.scroll : 0;
-    outer.style.transform = `translate(${clientX - r.x}px, ${clientY - r.y + scrollDelta}px) scale(1.03)`;
+    outer.style.transform = `translate(${clientX - r.x}px, ${clientY - r.y + scrollDelta}px) scale(1.045) rotate(${Math.max(-2.5, Math.min(2.5, (clientX - (r.last?.clientX ?? clientX)) * 0.12))}deg)`;
     // Which card is under the pointer? (the lifted one ignores the pointer meanwhile)
     outer.style.pointerEvents = 'none';
     const hit = document.elementFromPoint(clientX, clientY)?.closest('[data-reorder-id]');
@@ -105,10 +128,18 @@ export default function SwipeableItem({ onEdit, onDelete, children, className = 
     r.scroller = getScroller(outerRef.current);
     r.scroll = r.scroller?.scrollTop || 0;
     r.last = { clientX: e.clientX, clientY: e.clientY };
+    if (outerRef.current) {
+      outerRef.current.style.transition = 'transform 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms';
+      outerRef.current.style.willChange = 'transform';
+      setTimeout(() => {
+        if (reorder.current.active && outerRef.current) outerRef.current.style.transition = 'transform 70ms linear';
+      }, 190);
+    }
     innerRef.current?.setPointerCapture?.(e.pointerId);
     setDragging(false);
     setDragX(0);
     setLifted(true);
+    document.body.setAttribute('data-reordering', '');
     vibrate(14);
     r.raf = requestAnimationFrame(autoScroll);
   }
@@ -121,16 +152,26 @@ export default function SwipeableItem({ onEdit, onDelete, children, className = 
     r.target?.removeAttribute('data-drop-target');
     r.target = null;
     r.active = false;
+    document.body.removeAttribute('data-reordering');
     r.swallowClick = true;
     setTimeout(() => {
       r.swallowClick = false;
     }, 0);
     if (outer) {
-      outer.style.transition = 'transform 260ms cubic-bezier(0.2, 0, 0, 1)';
-      outer.style.transform = '';
-      setTimeout(() => {
-        if (outerRef.current) outerRef.current.style.transition = '';
-      }, 280);
+      const willMove = commit && targetId && targetId !== String(reorderId);
+      outer.style.willChange = '';
+      if (willMove) {
+        // The list is about to re-order: remember where the card was let go so it can glide into its new slot.
+        releaseRects.set(String(reorderId), outer.getBoundingClientRect());
+        outer.style.transition = '';
+        outer.style.transform = '';
+      } else {
+        outer.style.transition = 'transform 280ms cubic-bezier(0.2, 0, 0, 1)';
+        outer.style.transform = '';
+        setTimeout(() => {
+          if (outerRef.current) outerRef.current.style.transition = '';
+        }, 300);
+      }
     }
     setLifted(false);
     if (commit && targetId && targetId !== String(reorderId)) onReorder(reorderId, targetId);
@@ -140,23 +181,13 @@ export default function SwipeableItem({ onEdit, onDelete, children, className = 
     if (disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
     start.current = { x: e.clientX, y: e.clientY };
     axis.current = null;
-    setDragging(true);
-    if (canReorder) {
-      const pointer = { clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId };
-      clearTimeout(holdTimer.current);
-      holdTimer.current = setTimeout(() => {
-        if (axis.current === null) startReorder(pointer);
-      }, HOLD_MS);
+    if (modeOn) {
+      // Reorder mode: no swiping - the next move lifts the card, a plain tap leaves the mode.
+      pending.current = true;
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      return;
     }
-  }
-
-  // The grip: pressing it lifts the card straight away (no hold needed).
-  function onHandleDown(e) {
-    e.stopPropagation();
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    start.current = { x: e.clientX, y: e.clientY };
-    axis.current = null;
-    startReorder({ clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId });
+    setDragging(true);
   }
 
   function onPointerMove(e) {
@@ -166,11 +197,18 @@ export default function SwipeableItem({ onEdit, onDelete, children, className = 
       applyLift(e.clientX, e.clientY);
       return;
     }
+    if (pending.current) {
+      if (Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) > MOVE_SLOP) {
+        pending.current = false;
+        startReorder({ clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId });
+        applyLift(e.clientX, e.clientY);
+      }
+      return;
+    }
     if (!dragging || disabled) return;
     const dx = e.clientX - start.current.x;
     const dy = e.clientY - start.current.y;
     if (axis.current === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
-      clearTimeout(holdTimer.current);
       axis.current = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
       if (axis.current === 'x') e.currentTarget.setPointerCapture?.(e.pointerId);
     }
@@ -189,16 +227,27 @@ export default function SwipeableItem({ onEdit, onDelete, children, className = 
   }
 
   function onPointerUp(e) {
-    clearTimeout(holdTimer.current);
     if (reorder.current.active) {
       finishReorder(e.type === 'pointerup');
+      setMode(false);
+      return;
+    }
+    if (pending.current) {
+      // Tapped the selected card again: leave reorder mode.
+      pending.current = false;
+      setMode(false);
       return;
     }
     if (!dragging) return;
     setDragging(false);
+    const tap = axis.current === null && e.type === 'pointerup' && Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) < 8;
     if (axis.current === 'x') {
       if (dragRef.current >= THRESHOLD && onEdit) onEdit();
       else if (dragRef.current <= -THRESHOLD && onDelete) onDelete();
+    } else if (tap && canReorder && !e.target.closest?.(INTERACTIVE)) {
+      setMode(true);
+      window.dispatchEvent(new CustomEvent('expenser:reorder', { detail: reorderId }));
+      vibrate(10);
     }
     dragRef.current = 0;
     setDragX(0);
@@ -214,7 +263,8 @@ export default function SwipeableItem({ onEdit, onDelete, children, className = 
     <div
       ref={outerRef}
       data-reorder-id={canReorder ? reorderId : undefined}
-      className={`relative h-full ${lifted ? 'z-30 shadow-elev-3' : 'overflow-hidden'} ${rounded} ${className}`}
+      data-lifted={lifted ? '' : undefined}
+      className={`relative h-full ${lifted ? 'z-30 shadow-[0_18px_40px_rgba(0,0,0,0.35)]' : 'overflow-hidden'} ${modeOn && !lifted ? 'z-10 scale-[1.02] shadow-elev-3 ring-2 ring-primary' : ''} transition-[transform,box-shadow] duration-200 ${rounded} ${className}`}
       style={style}
     >
       {onEdit && (
@@ -248,21 +298,9 @@ export default function SwipeableItem({ onEdit, onDelete, children, className = 
           transition: dragging ? 'none' : 'transform 350ms cubic-bezier(0.2, 0, 0, 1)',
           willChange: dragging ? 'transform' : 'auto',
         }}
-        className={`group relative h-full touch-pan-y select-none ${canReorder ? (lifted ? 'cursor-grabbing' : 'cursor-grab') : ''} ${lifted ? 'opacity-95' : ''}`}
+        className={`group relative h-full select-none ${modeOn ? 'touch-none' : 'touch-pan-y'} ${canReorder ? (lifted ? 'cursor-grabbing' : modeOn ? 'cursor-grab' : 'cursor-pointer') : ''}`}
       >
         {children}
-        {canReorder && (
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-label={t('common.dragHandle')}
-            title={t('common.dragHandle')}
-            onPointerDown={onHandleDown}
-            className={`state-layer absolute right-1.5 z-10 flex h-9 w-9 touch-none cursor-grab items-center justify-center rounded-full text-on-surface-variant active:cursor-grabbing ${handle === 'top' ? 'top-1.5' : 'top-1/2 -translate-y-1/2'}`}
-          >
-            <Icon name="drag_indicator" size={22} />
-          </button>
-        )}
       </div>
     </div>
   );

@@ -46,7 +46,7 @@ function CopyMapButton({ url }) {
  * Cafe shop card: photo + name / rating / visits on top, address and note below,
  * and one action bar at the bottom (open map, copy link, reorder) so the text keeps the full card width.
  */
-export default function CafeShopCard({ shop, visits, onEdit }) {
+export default function CafeShopCard({ shop, visits, onEdit, layout = 'card' }) {
   const t = useT();
   const hasMap = !!shop.mapUrl;
 
@@ -54,12 +54,41 @@ export default function CafeShopCard({ shop, visits, onEdit }) {
     window.open(normalizeUrl(shop.mapUrl), '_blank', 'noopener,noreferrer');
   }
 
+  if (layout === 'row') {
+    return (
+      <div className="flex h-full items-center gap-3 rounded-2xl bg-surface-container-low p-3 transition-colors duration-200 hover:bg-surface-container">
+        <CafeThumb src={shop.imageUrl} icon="storefront" size={56} zoomable title={shop.name} className="!rounded-2xl" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-title-sm text-on-surface">{shop.name}</p>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            {shop.rating > 0 && <Stars value={shop.rating} size={14} />}
+            <span className="inline-flex items-center gap-1 text-label-md text-on-surface-variant">
+              <Icon name="local_cafe" size={14} />
+              {t('cafe.visits', { n: visits })}
+            </span>
+          </div>
+          {shop.address && <p className="mt-0.5 truncate text-body-sm text-on-surface-variant">{shop.address}</p>}
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          {hasMap ? (
+            <>
+              <IconButton icon="map" label={t('cafe.openMapAria')} variant="tonal" onClick={openMap} />
+              <CopyMapButton url={shop.mapUrl} />
+            </>
+          ) : (
+            <IconButton icon="add" label={t('cafe.addMap')} variant="outlined" onClick={onEdit} />
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-full flex-col rounded-3xl bg-surface-container-low p-4 transition-colors duration-200 hover:bg-surface-container">
       <div className="flex items-start gap-3.5">
         <CafeThumb src={shop.imageUrl} icon="storefront" size={72} zoomable title={shop.name} className="!rounded-[20px]" />
         <div className="min-w-0 flex-1">
-          <div className="flex items-start gap-2 pr-8">
+          <div className="flex items-start gap-2">
             <p className="wrap-any min-w-0 flex-1 text-title-md text-on-surface">{shop.name}</p>
           </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">

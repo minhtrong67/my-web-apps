@@ -9,6 +9,7 @@ export default function ConfirmDialog({ open, onClose, onConfirm, title, message
     <Modal
       open={open}
       onClose={onClose}
+      size="lg"
       title={title || t('common.confirm')}
       footer={
         <div className="grid w-full grid-cols-2 gap-3">

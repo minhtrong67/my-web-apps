@@ -43,6 +43,17 @@ function runWithTransition(apply) {
 }
 let lastAccentChange = 0;
 
+// Remembers the applied palette so index.html can paint the splash in the user's colours before JS runs.
+function cachePaint(dark) {
+  try {
+    const style = document.documentElement.style;
+    const css = [...style].filter((n) => n.startsWith('--md-')).map((n) => `${n}:${style.getPropertyValue(n)};`).join('');
+    localStorage.setItem('qlct:paint', JSON.stringify({ dark, css }));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 const FONT_SCALES = { sm: 0.92, md: 1, lg: 1.1 };
 
 // Shared metadata for the 3 theme modes so any component (Topbar quick
@@ -111,6 +122,7 @@ export function SettingsProvider({ children }) {
     const sync = (resolved) => {
       applyBrowserThemeColor(resolved.surface); // status bar / browser chrome follows the page surface
       setColors(resolved);
+      cachePaint(isDark);
     };
     sync(applyTheme(isDark, accent, document.documentElement, sync)); // a custom seed re-syncs once its scheme is generated
   }, [isDark, accent, deviceTick]);

@@ -1,15 +1,13 @@
 import Icon from './Icon';
+import { m3eSelected } from '../../utils/m3eVars';
 
 /**
  * M3 Expressive connected button group (@m3e/web): the selected segment is a filled pill, the others
  * have squarer inner corners and morph when the selection moves.
  * options: [{ id, label, icon?, tone? }]  - `tone` ('expense' | 'income') gives the selected segment semantic colours.
  */
-// Selected segment = primary pill; tighter side padding so three labels fit on a phone.
+// Selected segment = secondary container (M3 spec); tighter side padding so three labels fit on a phone.
 const SEGMENT_STYLE = {
-  '--m3e-button-selected-container-color': 'var(--md-primary)',
-  '--m3e-button-selected-label-text-color': 'var(--md-on-primary)',
-  '--m3e-button-selected-icon-color': 'var(--md-on-primary)',
   '--m3e-button-small-leading-space': '0.75rem',
   '--m3e-button-small-trailing-space': '0.75rem',
   '--m3e-button-medium-leading-space': '1rem',
@@ -18,11 +16,7 @@ const SEGMENT_STYLE = {
 
 const DENSE = { '--m3e-button-small-leading-space': '0.25rem', '--m3e-button-small-trailing-space': '0.25rem' };
 
-const toneStyle = (tone) => ({
-  '--m3e-button-selected-container-color': `var(--md-${tone}-container)`,
-  '--m3e-button-selected-label-text-color': `var(--md-on-${tone}-container)`,
-  '--m3e-button-selected-icon-color': `var(--md-on-${tone}-container)`,
-});
+const toneStyle = (tone) => m3eSelected(`var(--md-${tone}-container)`, `var(--md-on-${tone}-container)`);
 
 export default function SegmentedButton({ options, value, onChange, className = '', ariaLabel, size = 'small', dense = false }) {
   return (

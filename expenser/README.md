@@ -51,15 +51,16 @@ Expenser records income and expenses in a few taps, tracks multiple wallets, vis
 | --- | --- |
 | **Overview** | Balance, monthly income and expenses vs. last month, spending by category, recent transactions, wallet balances. |
 | **Transactions** | List grouped by day or a monthly calendar; search, filter, sort; swipe right to edit, left to delete (no edit/delete icons on cards). |
-| **Categories & wallets** | Custom emoji and colour; hold and drag cards to reorder (categories, cafe shops, drinks); transfers between wallets; balances update automatically. |
+| **Categories & wallets** | Custom emoji and colour; tap a card, then drag it to reorder (categories, cafe shops, drinks); transfers between wallets; balances update automatically. |
 | **Statistics** | Today / week / month / year / all time, income vs. expense, category breakdown; export the period report as a PNG image or CSV. |
+| **Cafe shops** | Grid or list view; filters (rating, has map link, has photo); sort by your own order, name, visits or rating. |
 | **Cafe recap** | Log cafe visits with shop, drink and photo; stats by time of day, drink and shop; Google Maps links. |
 | **Settings** | Language (English / Tiếng Việt / System), light / dark / system mode, theme colour (preset, custom or **Auto** from your device), text size, full data export and import. |
 | **Backup** | Export **all** data as one JSON or CSV file. Import JSON or CSV; existing data is kept and duplicates are skipped. Statistics can also export a PNG report. |
 
 ## Tech stack
 
-React 19 · Vite 8 · Tailwind CSS 3 · React Router 7 · Firebase Auth + Firestore · Recharts · [`@m3e/web`](https://github.com/matraic/m3e) (Material 3 Expressive web components: buttons, FAB, button groups, tabs, filter chips, dialog, form fields, navigation bar, loading indicator) · vite-plugin-pwa · system UI font · Material 3 tokens generated with `@material/material-color-utilities`.
+React 19 · Vite 8 · Tailwind CSS 3 · React Router 7 · Firebase Auth + Firestore · Recharts · [`@m3e/web`](https://github.com/matraic/m3e) (Material 3 Expressive web components: buttons, FAB, button groups, tabs, filter chips, dialog, form fields, navigation bar, wavy progress, loading indicator) · vite-plugin-pwa · system UI font · Material 3 tokens generated with `@material/material-color-utilities`.
 
 ## Getting started
 

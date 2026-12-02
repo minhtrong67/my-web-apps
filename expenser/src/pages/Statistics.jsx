@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { notify } from '../utils/notify';
 import { ResponsiveContainer, Tooltip, Legend, PieChart, Pie, Cell } from 'recharts';
+import ProgressBar from '../components/ui/ProgressBar';
 import Icon from '../components/ui/Icon';
 import IconButton from '../components/ui/IconButton';
 import SegmentedButton from '../components/ui/SegmentedButton';
@@ -78,16 +79,7 @@ function ProgressRow({ name, color, value, pct, onClick, hint }) {
           {onClick && <Icon name="chevron_right" size={16} />}
         </span>
       </div>
-      <div
-        className="h-2 w-full overflow-hidden rounded-full bg-surface-container-highest"
-        role="progressbar"
-        aria-label={name}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={pct}
-      >
-        <div className="h-full rounded-full transition-[width] duration-500 ease-emphasized" style={{ width: `${pct}%`, backgroundColor: color }} />
-      </div>
+      <ProgressBar value={pct} color={color} label={name} />
     </>
   );
   return (
@@ -320,6 +312,13 @@ export default function StatisticsPage() {
                     <Legend wrapperStyle={{ fontSize: 11 }} />
                   </PieChart>
                 </ResponsiveContainer>
+              )}
+              {categoryData.length > 0 && (
+                <ul className="mt-4 space-y-3 border-t border-outline-variant pt-4">
+                  {categoryData.slice(0, 5).map((c) => (
+                    <ProgressRow key={c.id} name={c.name} color={c.color} value={c.value} pct={c.pct} hint={t('stats.viewCategory', { name: c.name })} onClick={() => setSheetCategory(c)} />
+                  ))}
+                </ul>
               )}
             </ChartCard>
           </div>
