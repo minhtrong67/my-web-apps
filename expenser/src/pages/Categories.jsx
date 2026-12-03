@@ -91,8 +91,8 @@ export default function CategoriesPage() {
           value={tab}
           onChange={setTab}
           options={[
-            { id: 'expense', label: t('cat.expenseTab'), icon: 'arrow_downward' },
-            { id: 'income', label: t('cat.incomeTab'), icon: 'arrow_upward' },
+            { id: 'expense', label: t('cat.expenseTab'), icon: 'arrow_downward', tone: 'expense' },
+            { id: 'income', label: t('cat.incomeTab'), icon: 'arrow_upward', tone: 'income' },
           ]}
         />
 

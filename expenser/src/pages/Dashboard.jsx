@@ -84,7 +84,7 @@ export default function Dashboard() {
   if (loading) {
     return (
       <div className="space-y-4 sm:space-y-5">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 min-[1280px]:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <CardSkeleton key={i} />
           ))}
@@ -106,7 +106,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 min-[1280px]:grid-cols-4">
         <SummaryCard icon="account_balance_wallet" label={t('dashboard.totalBalance')} value={formatMoney(stats.totalBalance)} tone="bg-primary-container text-on-primary-container" />
         <SummaryCard
           icon="arrow_upward"
@@ -125,7 +125,7 @@ export default function Dashboard() {
         <SummaryCard icon="savings" label={t('dashboard.remaining')} value={formatMoney(remaining)} tone="bg-tertiary-container text-on-tertiary-container" valueClass={remaining < 0 ? 'text-expense' : ''} />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 min-[1100px]:grid-cols-2">
         <Card title={t('dashboard.incomeExpense')}>
           {stats.monthIncome + stats.monthExpense === 0 ? (
             <EmptyState icon="donut_large" text={t('dashboard.noMonthTx')} />
@@ -200,7 +200,7 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 min-[1200px]:grid-cols-3">
         <section className="overflow-hidden rounded-2xl bg-surface-container-low lg:col-span-2">
           <div className="flex items-center justify-between px-5 pb-2 pt-5">
             <h3 className="text-title-md text-on-surface">{t('dashboard.recent')}</h3>

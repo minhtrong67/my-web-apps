@@ -11,8 +11,8 @@ export default function MobileNav() {
   const isActive = (item) => (item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`));
 
   return (
-    <nav aria-label={t('nav.menu')} className="fixed inset-x-0 bottom-0 z-30 pb-[env(safe-area-inset-bottom)] lg:hidden" style={{ background: 'var(--md-surface-container)' }}>
-      <m3e-nav-bar class="mx-auto max-w-xl">
+    <nav aria-label={t('nav.menu')} className="fixed inset-x-0 bottom-0 z-30 pb-[env(safe-area-inset-bottom)] min-[600px]:hidden" style={{ background: 'var(--md-surface-container)' }}>
+      <m3e-nav-bar class="block w-full" style={{ '--m3e-nav-bar-vertical-item-width': `calc(100vw / ${MOBILE_NAV_ITEMS.length})` }}>
         {MOBILE_NAV_ITEMS.map((item) => {
           const active = isActive(item);
           return (

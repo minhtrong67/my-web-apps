@@ -270,3 +270,33 @@ m3e-tabs, m3e-tab { --m3e-focus-ring-thickness: 0px; }
 @media (prefers-reduced-motion: reduce) {
   .auth-rise, .auth-pop, .auth-bar, .auth-logo, .auth-spin, .auth-shape { animation: none !important; }
 }
+
+/* ---- Adaptive tuning for @m3e/web ------------------------------------------------------ */
+/* The library draws its own focus ring; the global outline would double it on the host element. */
+:is(m3e-nav-item, m3e-tab, m3e-button, m3e-icon-button, m3e-fab, m3e-filter-chip, m3e-form-field):focus-visible { outline: none; }
+
+/* Tabs: compact bar, no big tinted block behind the active tab. */
+m3e-tabs, m3e-tab {
+  --m3e-tab-selected-container-focus-color: transparent;
+  --m3e-tab-unselected-container-focus-color: transparent;
+  --m3e-tab-font-size: 0.875rem;
+  --m3e-tab-line-height: 1.25rem;
+}
+
+/* Narrow screens: segmented groups keep the labels, drop the leading icons so nothing truncates. */
+@media (max-width: 440px) {
+  m3e-button-group m3e-button > [slot="icon"] { display: none; }
+}
+
+/* Touch screens have no hover: don't leave a tinted block on the last tapped tab. */
+@media (hover: none) {
+  m3e-tabs, m3e-tab {
+    --m3e-tab-selected-container-hover-color: transparent;
+    --m3e-tab-unselected-container-hover-color: transparent;
+  }
+}
+m3e-nav-rail m3e-nav-item {
+  margin-block: 6px;
+  --m3e-nav-item-label-text-font-size: 0.6875rem;
+  --m3e-nav-item-label-text-tracking: 0;
+}

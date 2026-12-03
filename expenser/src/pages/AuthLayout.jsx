@@ -18,8 +18,20 @@ export default function AuthLayout({ children }) {
   const expense = useCountUp(9395000, 1500, 900);
   useSeo({ title: t('meta.title'), description: t('meta.description'), locale: lang });
 
+  const controls = (
+    <div className="flex items-center gap-1">
+      <button onClick={toggleLanguage} aria-label={t('topbar.switchLanguage')} className="state-layer flex h-12 items-center gap-1 rounded-full px-3 text-label-lg">
+        <Icon name="translate" size={18} />
+        {lang.toUpperCase()}
+      </button>
+      <button onClick={cycleThemeMode} aria-label={`${t('topbar.themeMode')}: ${t(mode.labelKey)}`} className="state-layer flex h-12 w-12 items-center justify-center rounded-full">
+        <Icon name={mode.icon} size={22} />
+      </button>
+    </div>
+  );
+
   return (
-    <div className="flex min-h-dvh bg-background">
+    <div className="flex h-dvh overflow-hidden bg-background lg:h-auto lg:min-h-dvh lg:overflow-visible">
       {/* Brand panel (large screens) */}
       <aside className="relative hidden w-[46%] max-w-[44rem] shrink-0 flex-col justify-between overflow-hidden bg-primary-container p-12 text-on-primary-container lg:flex">
         {/* Big, faint mark as the backdrop */}
@@ -70,27 +82,41 @@ export default function AuthLayout({ children }) {
       </aside>
 
       <div className="relative flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center justify-between px-4 sm:px-6" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
-          <div className="flex items-center gap-2.5 text-title-md font-bold text-primary lg:invisible">
-            <Logo size={32} />
-            Expenser
+        {/* Phones / tablets: animated hero in place of the brand panel */}
+        <div className="relative overflow-hidden rounded-b-[2.5rem] bg-primary-container pb-16 text-on-primary-container lg:hidden" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
+          <Logo size={300} className="auth-spin pointer-events-none absolute -bottom-24 -right-20 opacity-[0.12]" />
+          <span className="auth-shape pointer-events-none absolute -left-10 top-16 h-32 w-32 bg-primary/25" aria-hidden="true" />
+          <span className="auth-shape pointer-events-none absolute right-6 top-6 h-20 w-20 bg-tertiary/30" style={{ '--d': '-5s' }} aria-hidden="true" />
+          <span className="auth-shape pointer-events-none absolute bottom-6 left-1/2 h-24 w-24 bg-secondary/30" style={{ '--d': '-9s' }} aria-hidden="true" />
+          <div className="relative flex items-center justify-between px-4 sm:px-6">
+            <div className="auth-rise flex items-center gap-2.5 text-title-md font-bold">
+              <Logo size={36} className="auth-logo" />
+              Expenser
+            </div>
+            {controls}
           </div>
-          <div className="flex items-center gap-1">
-            <button onClick={toggleLanguage} aria-label={t('topbar.switchLanguage')} className="state-layer flex h-10 items-center gap-1 rounded-lg px-3 text-label-lg text-on-surface-variant">
-              <Icon name="translate" size={18} />
-              {lang.toUpperCase()}
-            </button>
-            <button onClick={cycleThemeMode} aria-label={`${t('topbar.themeMode')}: ${t(mode.labelKey)}`} className="state-layer flex h-10 w-10 items-center justify-center rounded-lg text-on-surface-variant">
-              <Icon name={mode.icon} size={20} />
-            </button>
+          <div className="relative px-6 pt-5 sm:px-10 sm:pt-7">
+            <h2 className="auth-rise max-w-md text-headline-sm font-bold leading-tight tracking-tight sm:text-headline-md" style={{ '--d': '120ms' }}>{t('auth.heroTitle')}</h2>
+            <div className="mt-3 flex flex-wrap gap-2 [@media(max-height:700px)]:hidden">
+              {POINTS.slice(0, 2).map((p, i) => (
+                <span key={p} className="auth-pop inline-flex items-center gap-1.5 rounded-full bg-surface/60 px-3 py-1.5 text-label-md text-on-surface backdrop-blur-sm" style={{ '--d': `${300 + i * 110}ms` }}>
+                  <Icon name="check" size={14} className="text-primary" />
+                  {t(p)}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-1 items-center justify-center px-5 py-8 sm:px-10">
+        <div className="hidden items-center justify-end px-6 lg:flex" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
+          {controls}
+        </div>
+
+        <div className="relative z-10 -mt-10 flex min-h-0 flex-1 items-center justify-center px-5 pb-4 sm:px-10 lg:mt-0 lg:py-8">
           <div className="auth-pop w-full max-w-[26rem]" style={{ '--d': '150ms' }}>{children}</div>
         </div>
 
-        <p className="px-6 pb-6 text-center text-body-sm text-on-surface-variant" style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
+        <p className="hidden px-6 pb-6 text-center text-body-sm text-on-surface-variant lg:block" style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
           © 2026 Expenser · MIT
         </p>
       </div>
@@ -99,5 +125,5 @@ export default function AuthLayout({ children }) {
 }
 
 export function AuthCard({ children }) {
-  return <div className="rounded-[28px] bg-surface-container-low p-7 shadow-elev-1 sm:p-9">{children}</div>;
+  return <div className="rounded-[28px] bg-surface-container-low p-6 shadow-elev-1 sm:p-9">{children}</div>;
 }

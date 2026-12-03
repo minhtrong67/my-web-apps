@@ -14,7 +14,7 @@ export default function Topbar({ title, scrolled, onSearchClick, onMenuClick }) 
         }`}
       style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
     >
-      <IconButton icon="menu" label={t('nav.toggleMenu')} onClick={onMenuClick} />
+      <IconButton icon="menu" label={t('nav.toggleMenu')} onClick={onMenuClick} className="min-[600px]:max-lg:hidden" />
       <h1 className="min-w-0 flex-1 wrap-any text-title-lg text-on-surface sm:text-headline-sm">{title}</h1>
 
       <button

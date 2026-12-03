@@ -81,13 +81,13 @@ export default function CalendarView() {
         </div>
       </div>
 
-      <div className="rounded-2xl bg-surface-container-low p-3 sm:p-5">
+      <div className="rounded-2xl bg-surface-container-low p-2 sm:p-5">
         <div className="mb-2 grid grid-cols-7 gap-1 text-center text-label-md text-on-surface-variant">
           {weekdays.map((w) => (
             <div key={w}>{w}</div>
           ))}
         </div>
-        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
+        <div className="grid grid-cols-7 gap-0.5 sm:gap-1.5">
           {cells.map((day, i) => {
             if (day === null) return <div key={`empty-${i}`} />;
             const data = dayMap[day];
@@ -99,13 +99,21 @@ export default function CalendarView() {
                 onClick={() => data && setSelectedDay(day)}
                 disabled={!data}
                 aria-label={`${day}`}
-                className={`state-layer flex aspect-square flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-center transition-colors disabled:cursor-default ${tone} ${
+                className={`state-layer flex min-h-[3.6rem] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-center sm:aspect-square transition-colors disabled:cursor-default ${tone} ${
                   isToday ? 'ring-2 ring-primary' : ''
                 }`}
               >
                 <span className={`text-label-md ${isToday ? 'font-bold text-primary' : data ? '' : 'text-on-surface-variant'}`}>{day}</span>
-                {data?.income > 0 && <span className="text-[9px] font-bold leading-none sm:text-[10px]">+{formatCompactMoney(data.income)}</span>}
-                {data?.expense > 0 && <span className="text-[9px] font-bold leading-none sm:text-[10px]">-{formatCompactMoney(data.expense)}</span>}
+                {data && (
+                  <span className="text-[10px] font-bold leading-none tabular-nums sm:hidden">
+                    {data.income - data.expense >= 0 ? '+' : '-'}
+                    {formatCompactMoney(Math.abs(data.income - data.expense))}
+                  </span>
+                )}
+                <span className="hidden flex-col items-center gap-0.5 sm:flex">
+                  {data?.income > 0 && <span className="text-[10px] font-bold leading-none">+{formatCompactMoney(data.income)}</span>}
+                  {data?.expense > 0 && <span className="text-[10px] font-bold leading-none">-{formatCompactMoney(data.expense)}</span>}
+                </span>
               </button>
             );
           })}

@@ -277,6 +277,7 @@ export default function SettingsPage() {
       <Section title={t('settings.language')} icon="translate">
         <div className="py-3.5">
           <SegmentedButton
+            dense
             ariaLabel={t('settings.language')}
             value={settings.language}
             onChange={(language) => update({ language })}
@@ -288,7 +289,7 @@ export default function SettingsPage() {
       <Section title={t('settings.appearance')} icon="palette">
         <div className="py-3.5">
           <p className="mb-2 text-title-sm text-on-surface">{t('settings.mode')}</p>
-          <SegmentedButton ariaLabel={t('settings.mode')} value={settings.themeMode} onChange={(themeMode) => update({ themeMode })} options={THEME_MODES.map((m) => ({ id: m.id, label: t(m.labelKey), icon: m.icon }))} />
+          <SegmentedButton dense ariaLabel={t('settings.mode')} value={settings.themeMode} onChange={(themeMode) => update({ themeMode })} options={THEME_MODES.map((m) => ({ id: m.id, label: t(m.labelKey), icon: m.icon }))} />
         </div>
         <div className="py-3.5">
           <div className="mb-3 flex items-center justify-between gap-3">
@@ -306,7 +307,7 @@ export default function SettingsPage() {
         </div>
         <div className="py-3.5">
           <p className="mb-2 text-title-sm text-on-surface">{t('settings.fontSize')}</p>
-          <SegmentedButton ariaLabel={t('settings.fontSize')} value={settings.fontSize} onChange={(fontSize) => update({ fontSize })} options={FONT_SIZES.map((id) => ({ id, label: t(`settings.font.${id}`) }))} />
+          <SegmentedButton dense ariaLabel={t('settings.fontSize')} value={settings.fontSize} onChange={(fontSize) => update({ fontSize })} options={FONT_SIZES.map((id) => ({ id, label: t(`settings.font.${id}`) }))} />
         </div>
         <Row label={t('settings.reset')}>
           <Button variant="text-danger" size="sm" icon="restart_alt" onClick={resetSettings}>

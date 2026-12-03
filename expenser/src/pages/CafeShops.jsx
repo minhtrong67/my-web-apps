@@ -97,36 +97,38 @@ export default function CafeShopsPage() {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <TextInput icon="search" label={t('cafe.shopSearch')} value={search} onChange={(e) => setSearch(e.target.value)} />
-
-      <div className="space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <div className="no-scrollbar -mx-4 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-            <Chip icon="star" selected={filters.minRating === 4} onClick={() => setFilters((f) => ({ ...f, minRating: f.minRating === 4 ? 0 : 4 }))}>
-              {t('cafe.filter.rating4')}
-            </Chip>
-            <Chip icon="star" selected={filters.minRating === 5} onClick={() => setFilters((f) => ({ ...f, minRating: f.minRating === 5 ? 0 : 5 }))}>
-              {t('cafe.filter.rating5')}
-            </Chip>
-            <Chip icon="map" selected={filters.hasMap} onClick={() => setFilters((f) => ({ ...f, hasMap: !f.hasMap }))}>
-              {t('cafe.filter.map')}
-            </Chip>
-            <Chip icon="image" selected={filters.hasPhoto} onClick={() => setFilters((f) => ({ ...f, hasPhoto: !f.hasPhoto }))}>
-              {t('cafe.filter.photo')}
-            </Chip>
-          </div>
-          <div className="flex shrink-0 items-center rounded-full bg-surface-container p-0.5" role="group" aria-label={t('cafe.viewLabel')}>
-            <IconButton icon="grid_view" label={t('cafe.view.grid')} variant={view === 'grid' ? 'tonal' : 'standard'} onClick={() => setView('grid')} />
-            <IconButton icon="view_list" label={t('cafe.view.list')} variant={view === 'list' ? 'tonal' : 'standard'} onClick={() => setView('list')} />
-          </div>
+      <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <TextInput icon="search" label={t('cafe.shopSearch')} value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-        <SegmentedButton
-          ariaLabel={t('cafe.sortLabel')}
-          value={filters.sort}
-          onChange={(sort) => setFilters((f) => ({ ...f, sort }))}
-          options={['custom', 'name', 'visits', 'rating'].map((id) => ({ id, label: t(`cafe.sort.${id}`) }))}
-        />
+        <div className="flex shrink-0 items-center rounded-full bg-surface-container p-0.5" role="group" aria-label={t('cafe.viewLabel')}>
+          <IconButton icon="grid_view" label={t('cafe.view.grid')} variant={view === 'grid' ? 'tonal' : 'standard'} onClick={() => setView('grid')} />
+          <IconButton icon="view_list" label={t('cafe.view.list')} variant={view === 'list' ? 'tonal' : 'standard'} onClick={() => setView('list')} />
+        </div>
       </div>
+
+      <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <Chip icon="star" selected={filters.minRating === 4} onClick={() => setFilters((f) => ({ ...f, minRating: f.minRating === 4 ? 0 : 4 }))}>
+          {t('cafe.filter.rating4')}
+        </Chip>
+        <Chip icon="star" selected={filters.minRating === 5} onClick={() => setFilters((f) => ({ ...f, minRating: f.minRating === 5 ? 0 : 5 }))}>
+          {t('cafe.filter.rating5')}
+        </Chip>
+        <Chip icon="map" selected={filters.hasMap} onClick={() => setFilters((f) => ({ ...f, hasMap: !f.hasMap }))}>
+          {t('cafe.filter.map')}
+        </Chip>
+        <Chip icon="image" selected={filters.hasPhoto} onClick={() => setFilters((f) => ({ ...f, hasPhoto: !f.hasPhoto }))}>
+          {t('cafe.filter.photo')}
+        </Chip>
+      </div>
+
+      <SegmentedButton
+        dense
+        ariaLabel={t('cafe.sortLabel')}
+        value={filters.sort}
+        onChange={(sort) => setFilters((f) => ({ ...f, sort }))}
+        options={['custom', 'name', 'visits', 'rating'].map((id) => ({ id, label: t(`cafe.sort.${id}`) }))}
+      />
 
       {cafeLoading ? (
         <TableSkeleton />

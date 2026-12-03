@@ -2,6 +2,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import MobileNav from './MobileNav';
+import NavRail from './NavRail';
 import Topbar from './Topbar';
 import CommandPalette from './CommandPalette';
 import TransactionFormModal from '../TransactionFormModal';
@@ -62,10 +63,10 @@ export default function AppLayout() {
         {t('common.skipToContent')}
       </a>
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-      <div className={`flex min-h-dvh flex-col transition-[padding] duration-[420ms] ease-smooth ${sidebarOpen ? 'lg:pl-[16.5rem]' : 'lg:pl-0'}`}>
+      <div className={`flex min-h-dvh flex-col transition-[padding] duration-[420ms] ease-smooth min-[600px]:pl-[5.5rem] ${sidebarOpen ? 'lg:pl-[16.5rem]' : 'lg:pl-0'}`}>
         <div ref={sentinelRef} className="absolute top-0 h-px w-px" aria-hidden="true" />
         <Topbar title={title} scrolled={scrolled} onSearchClick={() => setPaletteOpen(true)} onMenuClick={() => setSidebarOpen((o) => !o)} />
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-40 pt-2 sm:px-6 sm:pt-4 lg:px-8 lg:pb-28">
+        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-40 pt-2 sm:px-6 sm:pt-4 min-[600px]:pb-28 lg:px-8">
           <Suspense fallback={<RouteFallback />}>
             <div key={location.pathname} className="animate-fade-through">
               <Outlet context={{ openAddTx, fabSlot }} />
@@ -74,6 +75,7 @@ export default function AppLayout() {
         </main>
       </div>
       <MobileNav />
+      <NavRail />
       <FabStack onSlot={setFabSlot} />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onAddTransaction={openAddTx} />
       <TransactionFormModal open={txModalOpen} initialType={txInitialType} onClose={() => setTxModalOpen(false)} />

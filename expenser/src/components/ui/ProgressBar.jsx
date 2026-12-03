@@ -6,8 +6,8 @@ export default function ProgressBar({ value, max = 100, color, label, wavy = tru
   return (
     <m3e-linear-progress-indicator
       variant={wavy ? 'wavy' : 'flat'}
-      // M3E flattens the wave at exactly 100%; stop a hair short so full bars stay expressive
-      value={Math.max(0, Math.min(value, max * 0.985))}
+      // M3E flattens the wave below 10% and above 95% (spec); a full bar stops at 94% so it stays wavy
+      value={Math.max(0, Math.min(value, max * 0.94))}
       max={max}
       aria-label={label}
       class={`block w-full ${className}`}

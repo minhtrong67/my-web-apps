@@ -31,12 +31,12 @@ export default function Login() {
   return (
     <AuthLayout>
       <AuthCard>
-        <Logo size={56} className="auth-logo mb-6 cursor-pointer" style={{ '--d': '450ms' }} />
+        <Logo size={56} className="auth-logo mb-6 cursor-pointer max-lg:hidden" style={{ '--d': '450ms' }} />
         <p className="text-label-lg font-semibold text-primary">{t('auth.kicker')}</p>
         <h1 className="mt-1 text-headline-sm font-bold tracking-tight text-on-surface">{t('auth.title2')}</h1>
-        <p className="mt-2 text-body-lg text-on-surface-variant">{t('auth.sub2')}</p>
+        <p className="mt-2 text-body-md text-on-surface-variant sm:text-body-lg">{t('auth.sub2')}</p>
 
-        <Button type="button" variant="outlined" size="lg" className="mt-8 w-full" style={m3eContent('var(--md-on-surface)')} loading={googleLoading} onClick={handleGoogle}>
+        <Button type="button" variant="outlined" size="lg" className="mt-6 w-full lg:mt-8" style={m3eContent('var(--md-on-surface)')} loading={googleLoading} onClick={handleGoogle}>
           <GoogleIcon slot="icon" />
           {t('auth.google')}
         </Button>
@@ -46,7 +46,7 @@ export default function Login() {
           <span>{t('auth.secure')}</span>
         </div>
 
-        <p className="mt-6 text-center text-body-sm text-on-surface-variant">{t('auth.terms')}</p>
+        <p className="mt-6 text-center text-body-sm text-on-surface-variant max-lg:hidden">{t('auth.terms')}</p>
       </AuthCard>
     </AuthLayout>
   );

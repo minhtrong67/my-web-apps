@@ -124,7 +124,8 @@ export default function TransactionsPage() {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <div className="grid grid-cols-2 gap-3">
+      {/* The calendar shows its own totals for the month being viewed, so the summary is for the list only */}
+      <div className={`grid-cols-2 gap-3 ${view === 'calendar' ? 'hidden' : 'grid'}`}>
         {loading ? (
           <>
             <CardSkeleton />

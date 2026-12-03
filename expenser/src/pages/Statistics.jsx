@@ -203,7 +203,7 @@ export default function StatisticsPage() {
   return (
     <div className="space-y-4 sm:space-y-5">
       <div className="space-y-3">
-        <SegmentedButton ariaLabel={t('stats.rangeLabel')} value={range} onChange={setRange} dense options={RANGES.map((id) => ({ id, label: t(`stats.range.${id}`) }))} />
+        <SegmentedButton ariaLabel={t('stats.rangeLabel')} value={range} onChange={setRange} dense options={RANGES.map((id) => ({ id, label: t(`stats.rangeShort.${id}`) }))} />
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           {hasNav && (
@@ -275,7 +275,7 @@ export default function StatisticsPage() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 min-[1100px]:grid-cols-2">
             <ChartCard title={t('stats.compare')} subtitle={`${t('stats.difference')} ${totals.net >= 0 ? '+' : ''}${formatMoney(totals.net)}`}>
               <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
