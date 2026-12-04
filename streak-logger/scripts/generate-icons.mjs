@@ -1,6 +1,6 @@
 /**
  * Sinh toàn bộ icon, favicon và ảnh splash từ logo trong src/theme/brand.js.
- * Chạy: npm run icons   (cần devDependency `sharp`).
+ * Chạy: pnpm icons   (cần devDependency `sharp`).
  *
  * Màu nền splash khớp token `surface` mặc định (seed violet): sáng #FEF7FF, tối #15121C,
  * trùng với index.html, manifest và theme-color để không bị nháy khi mở PWA.
@@ -29,6 +29,18 @@ const logoSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 </svg>`
 
 /** Icon vuông tràn viền (cho maskable và apple-touch-icon): hệ điều hành tự bo góc. */
+/** Biến thể cho kích thước nhỏ (favicon 16-48px): ngọn lửa lớn hơn để vẫn rõ nét khi thu nhỏ. */
+const smallLogoSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <path d="${COOKIE_PATH}" fill="${BRAND_COLOR}"/>${flame('translate(256 256) scale(1.3) translate(-256 -256)')}
+</svg>`
+
+/** Icon đơn sắc cho biểu tượng theo chủ đề của Android 13+ (purpose: monochrome): chỉ có hình ngọn lửa. */
+const monochromeSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <g transform="translate(256 256) scale(1.05) translate(-256 -256) ${FLAME_TRANSFORM}">
+    <path d="${FLAME_PATH}" fill="#000" stroke="#000" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>`
+
 const squareSvg = (scale = 1) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" fill="${BRAND_COLOR}"/>${flame(`translate(256 256) scale(${scale}) translate(-256 -256)`)}
 </svg>`
@@ -69,17 +81,23 @@ function buildIco(images) {
 await mkdir(pub('icons'), { recursive: true })
 await mkdir(pub('splash'), { recursive: true })
 
-await writeFile(pub('favicon.svg'), logoSvg)
+await writeFile(pub('favicon.svg'), smallLogoSvg)
 
 for (const size of [16, 32, 48, 72, 96, 128, 144, 152, 180, 192, 256, 384, 512]) {
-  await writeFile(pub('icons', `icon-${size}.png`), await png(logoSvg, size))
+  // Từ 64px trở xuống dùng biến thể ngọn lửa lớn để dấu hiệu nhận diện không bị mất khi thu nhỏ.
+  await writeFile(pub('icons', `icon-${size}.png`), await png(size <= 64 ? smallLogoSvg : logoSvg, size))
 }
 await writeFile(pub('icons', 'icon-maskable-192.png'), await png(squareSvg(0.82), 192))
 await writeFile(pub('icons', 'icon-maskable-512.png'), await png(squareSvg(0.82), 512))
-await writeFile(pub('icons', 'apple-touch-icon.png'), await png(squareSvg(1), 180))
+await writeFile(pub('icons', 'icon-monochrome-512.png'), await png(monochromeSvg, 512))
+// iOS tự bo góc và tô đen vùng trong suốt, nên apple-touch-icon phải là ảnh vuông đặc, không kênh alpha.
+await writeFile(
+  pub('icons', 'apple-touch-icon.png'),
+  await sharp(Buffer.from(squareSvg(1.08)), { density: 384 }).resize(180, 180).flatten({ background: BRAND_COLOR }).removeAlpha().png().toBuffer(),
+)
 
 const icoImages = []
-for (const size of [16, 32, 48]) icoImages.push({ size, data: await png(logoSvg, size) })
+for (const size of [16, 32, 48]) icoImages.push({ size, data: await png(smallLogoSvg, size) })
 await writeFile(pub('favicon.ico'), buildIco(icoImages))
 
 const splashSizes = [
@@ -92,4 +110,4 @@ for (const [w, h] of splashSizes) {
     await sharp(Buffer.from(splashSvg(w, h, bg)), { density: 96 }).png({ compressionLevel: 9 }).toFile(pub('splash', `${mode}-${w}x${h}.png`))
   }
 }
-console.log('Đã sinh icon, favicon và ảnh splash.')
+console.log('Icons, favicons and splash screens generated.')

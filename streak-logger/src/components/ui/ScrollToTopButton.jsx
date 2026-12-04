@@ -20,7 +20,7 @@ export default function ScrollToTopButton() {
     <button
       type="button"
       onClick={() => smoothScrollTo(0)}
-      className={`m3-ripple morph fixed bottom-[calc(6rem+var(--fab-offset,0px)+env(safe-area-inset-bottom))] lg:bottom-[calc(2rem+var(--fab-offset,0px))] right-4 lg:right-8 z-40 w-14 h-14 inline-flex items-center justify-center rounded-[18px] active:rounded-[28px] bg-[var(--md-tertiary-container)] text-[var(--md-on-tertiary-container)] shadow-[var(--shadow-fab)] ${closing ? 'anim-fab-out' : 'anim-fab-in'}`}
+      className={`m3-ripple morph fixed bottom-[calc(6rem+var(--fab-offset,0px)+env(safe-area-inset-bottom))] md:bottom-[calc(2rem+var(--fab-offset,0px))] right-4 md:right-8 z-40 w-14 h-14 inline-flex items-center justify-center rounded-[18px] active:rounded-[28px] bg-[var(--md-tertiary-container)] text-[var(--md-on-tertiary-container)] shadow-[var(--shadow-fab)] ${closing ? 'anim-fab-out' : 'anim-fab-in'}`}
       aria-label={t('common.scrollTop')}
       title={t('common.scrollTop')}
     >

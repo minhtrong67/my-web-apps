@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react'
-import { DEFAULT_COLOR, applyTokens, buildTokens, getColorOption } from '../theme/palette'
+import { DEFAULT_COLOR, applyTokens, buildTokens, normalizeColorKey, resolveSeedHex } from '../theme/palette'
 
 const ThemeContext = createContext(null)
 const MODE_KEY = 'streak-logger:theme'
@@ -28,7 +28,7 @@ function applyTheme(mode, colorKey) {
   const isDark = resolveDark(mode)
   root.classList.toggle('dark', isDark)
 
-  const tokens = buildTokens(getColorOption(colorKey).hex, isDark)
+  const tokens = buildTokens(resolveSeedHex(colorKey), isDark)
   applyTokens(tokens, root)
 
   document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
@@ -48,8 +48,10 @@ function applyTheme(mode, colorKey) {
 
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(() => readStored(MODE_KEY, 'system'))
-  const [colorKey, setColorKeyState] = useState(() => getColorOption(readStored(COLOR_KEY, DEFAULT_COLOR)).key)
+  const [colorKey, setColorKeyState] = useState(() => normalizeColorKey(readStored(COLOR_KEY, DEFAULT_COLOR)))
   const [isDark, setIsDark] = useState(() => resolveDark(readStored(MODE_KEY, 'system')))
+  // Tăng lên khi cần tính lại màu `auto` (người dùng quay lại tab sau khi đổi màu nhấn của hệ thống).
+  const [refresh, setRefresh] = useState(0)
 
   useLayoutEffect(() => {
     setIsDark(applyTheme(theme, colorKey))
@@ -59,7 +61,7 @@ export function ThemeProvider({ children }) {
     } catch {
       /* bỏ qua */
     }
-  }, [theme, colorKey])
+  }, [theme, colorKey, refresh])
 
   // Ở chế độ "Hệ thống", tự đổi theo khi người dùng đổi giao diện của thiết bị.
   useEffect(() => {
@@ -70,8 +72,20 @@ export function ThemeProvider({ children }) {
     return () => mq.removeEventListener('change', handler)
   }, [theme, colorKey])
 
+  // Màu tự động: đọc lại màu nhấn của thiết bị mỗi khi người dùng quay lại ứng dụng.
+  useEffect(() => {
+    if (colorKey !== 'auto') return undefined
+    const onVisible = () => document.visibilityState === 'visible' && setRefresh((n) => n + 1)
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('focus', onVisible)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('focus', onVisible)
+    }
+  }, [colorKey])
+
   const setTheme = useCallback((mode) => setThemeState(mode), [])
-  const setColor = useCallback((key) => setColorKeyState(getColorOption(key).key), [])
+  const setColor = useCallback((key) => setColorKeyState(normalizeColorKey(key)), [])
   const value = useMemo(
     () => ({ theme, setTheme, colorKey, setColor, isDark }),
     [theme, setTheme, colorKey, setColor, isDark],
@@ -83,6 +97,6 @@ export function ThemeProvider({ children }) {
 // eslint-disable-next-line react-refresh/only-export-components
 export function useTheme() {
   const ctx = useContext(ThemeContext)
-  if (!ctx) throw new Error('useTheme phải được dùng bên trong ThemeProvider')
+  if (!ctx) throw new Error('useTheme must be used within ThemeProvider')
   return ctx
 }

@@ -53,8 +53,8 @@ export default function Login() {
   return (
     <div className="min-h-dvh bg-[var(--md-surface)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] lg:flex">
       {/* Hero */}
-      <aside className="relative overflow-hidden lg:w-[52%] lg:min-h-dvh bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] rounded-b-[40px] lg:rounded-b-none lg:rounded-r-[56px] px-6 pt-8 pb-10 sm:px-10 lg:px-16 lg:py-16 flex flex-col justify-between gap-10">
-        <Cookie className="text-[var(--md-primary)] opacity-15 w-[26rem] -right-24 -top-24 anim-float" />
+      <aside className="relative overflow-hidden lg:w-[52%] lg:min-h-dvh bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] rounded-b-[40px] lg:rounded-b-none lg:rounded-r-[56px] px-6 pt-8 pb-8 sm:px-10 lg:px-16 lg:py-16 flex flex-col justify-between gap-8 lg:gap-10">
+        <Cookie className="text-[var(--md-primary)] opacity-15 w-[26rem] -right-24 -top-24" />
         <Cookie className="text-[var(--md-tertiary)] opacity-15 w-72 -left-20 -bottom-24" style={{ animation: 'spin-slow 60s linear infinite' }} />
 
         <div className="relative flex items-center gap-3">
@@ -63,14 +63,14 @@ export default function Login() {
         </div>
 
         <div className="relative">
-          <h1 className="display-title text-4xl sm:text-5xl lg:text-6xl">{t('auth.heroTitle')}</h1>
-          <p className="mt-4 max-w-lg text-base sm:text-lg opacity-85 leading-relaxed">{t('auth.heroSubtitle')}</p>
+          <h1 className="display-title text-3xl sm:text-5xl lg:text-6xl">{t('auth.heroTitle')}</h1>
+          <p className="mt-3 max-w-lg text-base sm:text-lg opacity-85 leading-relaxed">{t('auth.heroSubtitle')}</p>
 
-          <ul className="mt-8 grid gap-3 max-w-lg">
+          <ul className="mt-8 hidden lg:grid gap-3 max-w-lg">
             {HIGHLIGHTS.map(({ icon: Icon, key }, i) => (
               <li
                 key={key}
-                className="stagger-item flex items-center gap-4 rounded-[22px] bg-[color-mix(in_oklab,var(--md-surface)_55%,transparent)] backdrop-blur-sm px-4 py-3.5"
+                className="stagger-item flex items-center gap-4 rounded-[22px] bg-[color-mix(in_oklab,var(--md-surface)_55%,transparent)] px-4 py-3.5"
                 style={{ '--stagger-delay': `${250 + i * 90}ms` }}
               >
                 <span className="w-11 h-11 rounded-[16px] bg-[var(--md-primary)] text-[var(--md-on-primary)] flex items-center justify-center shrink-0">
@@ -93,8 +93,8 @@ export default function Login() {
         <div className="flex justify-end p-4 lg:absolute lg:top-0 lg:right-0">
           <ThemeSwitcher iconOnly />
         </div>
-        <div className="flex-1 flex items-center justify-center px-4 py-8 lg:px-12">
-          <div className="page-enter w-full max-w-md rounded-[32px] bg-[var(--md-surface-container-low)] p-7 sm:p-10 flex flex-col">
+        <div className="flex-1 flex items-center justify-center px-4 pt-6 pb-10 lg:px-12">
+          <div className="page-enter w-full max-w-md rounded-[32px] bg-[var(--md-surface-container-low)] p-6 sm:p-10 flex flex-col">
             <span className="w-14 h-14 rounded-[20px] bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] flex items-center justify-center">
               <ShieldCheck size={26} />
             </span>

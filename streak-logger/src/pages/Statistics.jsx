@@ -3,6 +3,7 @@ import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts'
 import { Clock, NotebookText, CalendarDays, TrendingUp, Sun, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useLang } from '../context/LangContext'
 import { useToast } from '../context/ToastContext'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useTimeStreak } from '../hooks/useTimeStreak'
 import { useStreakPosts } from '../hooks/useStreakPosts'
 import { useNow } from '../hooks/useNow'
@@ -29,7 +30,7 @@ const STAT_TONES = [
 function StatCard({ icon: Icon, label, value, sub, delay = 0, tone = 0 }) {
   return (
     <div
-      className={`stagger-item card-hover rounded-[var(--radius-card)] p-4 sm:p-5 flex flex-col gap-4 h-full ${STAT_TONES[tone % STAT_TONES.length]}`}
+      className={`stagger-item rounded-[var(--radius-card)] p-4 sm:p-5 flex flex-col gap-4 h-full ${STAT_TONES[tone % STAT_TONES.length]}`}
       style={{ '--stagger-delay': `${delay}ms` }}
     >
       <div className="flex items-start gap-2 opacity-80">
@@ -103,15 +104,17 @@ function PieLegend({ slices }) {
 
 /** Thẻ biểu đồ tròn: nhãn đầy đủ trên từng miếng và chú thích bên dưới. */
 function PieCard({ title, slices, emptyText }) {
+  // Trên màn hình hẹp nhãn ngoài miếng bị cắt, nên chỉ dùng chú thích bên dưới.
+  const showLabels = useMediaQuery('(min-width: 640px)')
   return (
     <ChartCard title={title}>
       {slices.length === 0 ? (
-        <p className="text-sm text-[var(--md-on-surface-variant)] py-16 text-center">{emptyText}</p>
+        <p className="text-sm text-[var(--md-on-surface-variant)] py-12 text-center">{emptyText}</p>
       ) : (
         <>
-          <ResponsiveContainer width="100%" height={340}>
+          <ResponsiveContainer width="100%" height={showLabels ? 340 : 240}>
             <PieChart margin={{ top: 24, right: 24, bottom: 24, left: 24 }}>
-              <Pie data={slices} dataKey="count" nameKey="name" outerRadius="58%" minAngle={8} paddingAngle={slices.length > 1 ? 1.5 : 0} label={renderPieLabel} labelLine={false} isAnimationActive animationDuration={700}>
+              <Pie data={slices} dataKey="count" nameKey="name" outerRadius={showLabels ? '58%' : '85%'} minAngle={8} paddingAngle={slices.length > 1 ? 1.5 : 0} label={showLabels ? renderPieLabel : false} labelLine={false} isAnimationActive animationDuration={700}>
                 {slices.map((s) => (
                   <Cell key={s.key} fill={s.color} stroke="var(--md-surface-container-low)" strokeWidth={3} />
                 ))}
@@ -177,9 +180,8 @@ export default function Statistics() {
           filename: `${base}.pdf`,
         })
       }
-      toast.success(t('stats.reportDone'))
     } catch {
-      toast.error(t('csv.exportError'))
+      toast.error(t('backup.exportError'))
     }
   }
 
@@ -208,7 +210,7 @@ export default function Statistics() {
           ))}
         </div>
       ) : !hasData ? (
-        <EmptyState icon={NotebookText} title={t('stats.noData')} />
+        <EmptyState icon={NotebookText} title={t('stats.noData')} description={t('stats.noDataHint')} />
       ) : (
         <div className="flex flex-col gap-4 sm:gap-5">
           {/* Chuyển năm */}

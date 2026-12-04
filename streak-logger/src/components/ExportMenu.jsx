@@ -1,16 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Download, FileImage, FileJson, FileSpreadsheet, FileText, FileType, FileDown } from 'lucide-react'
+import { ChevronDown, Download, FileImage, FileJson, FileText, FileDown } from 'lucide-react'
 import { useLang } from '../context/LangContext'
 import { useMediaQuery } from '../hooks/useMediaQuery'
-import { EXPORT_FORMATS } from '../utils/exportData'
 import Button from './ui/Button'
 import Sheet from './ui/Sheet'
 
 const FORMAT_ICONS = {
   csv: FileText,
   json: FileJson,
-  excel: FileSpreadsheet,
-  word: FileType,
   pdf: FileDown,
   png: FileImage,
 }
@@ -34,13 +31,13 @@ function FormatItem({ format, onSelect, text }) {
 }
 
 /**
- * Nút "Xuất" chọn định dạng (CSV, JSON, Excel, Word, PDF, PNG). Desktop mở menu thả xuống,
+ * Nút "Xuất" chọn định dạng (JSON, CSV, PDF, PNG). Desktop mở menu thả xuống,
  * mobile mở sheet đáy cho dễ chạm. `onExport(format)` có thể async: nút hiện trạng thái
  * đang xử lý và bị vô hiệu hóa cho tới khi xuất xong, tránh bấm nhiều lần.
  */
 export default function ExportMenu({
   onExport,
-  formats = EXPORT_FORMATS,
+  formats = ['json', 'csv'],
   variant = 'tonal',
   label,
   disabled = false,

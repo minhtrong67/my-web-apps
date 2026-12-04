@@ -7,7 +7,7 @@ import {
   ArrowUp,
   ArrowDown,
   ArrowUpDown,
-  Search as SearchIcon,
+  SearchX,
 } from "lucide-react";
 import { useLang } from "../context/LangContext";
 import { getLocale } from "../i18n";
@@ -19,7 +19,6 @@ import Button from "../components/ui/Button";
 import Select from "../components/ui/Select";
 import Input from "../components/ui/Input";
 import EmptyState from "../components/ui/EmptyState";
-import ConfirmDialog from "../components/ui/ConfirmDialog";
 import IconButton from "../components/ui/IconButton";
 import Badge from "../components/ui/Badge";
 import Pagination from "../components/ui/Pagination";
@@ -45,6 +44,7 @@ export default function StreakPosts() {
     create,
     update,
     remove,
+    restore,
   } = useStreakPosts();
 
   const [search, setSearch] = useState("");
@@ -52,12 +52,9 @@ export default function StreakPosts() {
   const [periodFilter, setPeriodFilter] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
-  const [colDuration, setColDuration] = useState("");
-  const [colDescription, setColDescription] = useState("");
   const [page, setPage] = useState(1);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [deleting, setDeleting] = useState(null);
 
   const sortOptions = [
     { value: "newest", label: t("common.newest") },
@@ -68,8 +65,6 @@ export default function StreakPosts() {
 
   const filtered = useMemo(() => {
     const q = norm(search);
-    const cd = norm(colDuration);
-    const cs = norm(colDescription);
     const list = items.filter((it) => {
       if (
         q &&
@@ -81,8 +76,6 @@ export default function StreakPosts() {
         return false;
       if (fromDate && it.post_date < fromDate) return false;
       if (toDate && it.post_date > toDate) return false;
-      if (cd && !norm(it.duration).includes(cd)) return false;
-      if (cs && !norm(it.description).includes(cs)) return false;
       return true;
     });
     // Chuỗi YYYY-MM-DD và HH:mm so sánh theo thứ tự chữ cái chính là thứ tự thời gian.
@@ -100,18 +93,17 @@ export default function StreakPosts() {
     periodFilter,
     fromDate,
     toDate,
-    colDuration,
-    colDescription,
   ]);
 
+  const advancedActive = Boolean(
+    sort !== "newest" || periodFilter || fromDate || toDate,
+  );
   const hasActiveFilters = Boolean(
     search ||
     sort !== "newest" ||
     periodFilter ||
     fromDate ||
-    toDate ||
-    colDuration ||
-    colDescription,
+    toDate,
   );
 
   // Mọi thay đổi bộ lọc đều quay về trang 1 để danh sách không bị trống.
@@ -123,8 +115,6 @@ export default function StreakPosts() {
     periodFilter,
     fromDate,
     toDate,
-    colDuration,
-    colDescription,
   ]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -143,8 +133,6 @@ export default function StreakPosts() {
     setPeriodFilter("");
     setFromDate("");
     setToDate("");
-    setColDuration("");
-    setColDescription("");
   };
 
   const openAdd = () => {
@@ -160,17 +148,23 @@ export default function StreakPosts() {
     try {
       if (editing) await update(editing.id, payload);
       else await create(payload);
-      toast.success(t(editing ? "toast.updated" : "toast.saved"));
     } catch {
       toast.error(t("toast.error"));
       throw new Error("save-failed");
     }
   };
 
-  const handleDelete = async () => {
+  /** Xóa ngay và cho phép hoàn tác trong vài giây (thay cho hộp thoại xác nhận). */
+  const handleDelete = async (row) => {
     try {
-      await remove(deleting.id);
-      toast.success(t("toast.deleted"));
+      await remove(row.id);
+      toast.info(t("toast.deleted"), {
+        action: {
+          label: t("common.undo"),
+          onClick: () =>
+            restore(row).catch(() => toast.error(t("toast.error"))),
+        },
+      });
     } catch {
       toast.error(t("toast.error"));
     }
@@ -204,6 +198,7 @@ export default function StreakPosts() {
         sortOptions={sortOptions}
         onResetFilters={resetFilters}
         hasActiveFilters={hasActiveFilters}
+        advancedActive={advancedActive}
       >
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-semibold text-[var(--md-on-surface-variant)] px-1">
@@ -273,9 +268,14 @@ export default function StreakPosts() {
 
       {!loading && filtered.length === 0 && (
         <EmptyState
-          icon={NotebookText}
+          icon={items.length === 0 ? NotebookText : SearchX}
           title={
             items.length === 0 ? t("streakPost.empty") : t("common.noResults")
+          }
+          description={
+            items.length === 0
+              ? t("streakPost.emptyHint")
+              : t("common.noResultsHint")
           }
           action={
             items.length === 0 && (
@@ -295,7 +295,7 @@ export default function StreakPosts() {
               <table className="w-full text-sm border-collapse">
                 <thead>
                   <tr className="border-b border-[var(--md-outline-variant)] text-left text-xs font-semibold text-[var(--md-on-surface-variant)]">
-                    <th className="px-2 py-3 font-semibold">
+                    <th className="px-4 py-3 font-semibold">
                       <button
                         type="button"
                         onClick={toggleDateSort}
@@ -308,10 +308,10 @@ export default function StreakPosts() {
                         />
                       </button>
                     </th>
-                    <th className="px-2 py-3 font-semibold">
+                    <th className="px-4 py-3 font-semibold">
                       {t("streakPost.filterPeriod")}
                     </th>
-                    <th className="px-2 py-3 font-semibold">
+                    <th className="px-4 py-3 font-semibold">
                       <button
                         type="button"
                         onClick={toggleDurationSort}
@@ -324,39 +324,12 @@ export default function StreakPosts() {
                         />
                       </button>
                     </th>
-                    <th className="px-2 py-3 font-semibold">
+                    <th className="px-4 py-3 font-semibold">
                       {t("common.description")}
                     </th>
-                    <th className="px-2 py-3 font-semibold text-right pr-4">
+                    <th className="px-4 py-3 font-semibold text-right pr-4">
                       {t("common.actions")}
                     </th>
-                  </tr>
-                  <tr className="border-b border-[var(--md-outline-variant)] bg-[var(--md-surface-container)]">
-                    <th className="px-2 py-2" />
-                    <th className="px-2 py-2" />
-                    <th className="px-2 py-2">
-                      <Input
-                        icon={SearchIcon}
-                        value={colDuration}
-                        onChange={(e) => setColDuration(e.target.value)}
-                        placeholder={t("common.columnSearchPlaceholder", {
-                          column: t("streakPost.fieldDuration"),
-                        })}
-                        className="!py-2 !text-xs font-normal"
-                      />
-                    </th>
-                    <th className="px-2 py-2">
-                      <Input
-                        icon={SearchIcon}
-                        value={colDescription}
-                        onChange={(e) => setColDescription(e.target.value)}
-                        placeholder={t("common.columnSearchPlaceholder", {
-                          column: t("common.description"),
-                        })}
-                        className="!py-2 !text-xs font-normal"
-                      />
-                    </th>
-                    <th className="px-2 py-2" />
                   </tr>
                 </thead>
                 <tbody>
@@ -367,24 +340,24 @@ export default function StreakPosts() {
                         key={row.id}
                         className="group border-b border-[var(--md-outline-variant)] last:border-0 transition-colors hover:bg-[color-mix(in_oklab,var(--md-primary)_8%,transparent)]"
                       >
-                        <td className="px-2 py-3 whitespace-nowrap text-[var(--md-on-surface)]">
+                        <td className="px-4 py-3 whitespace-nowrap text-[var(--md-on-surface)]">
                           {formatDateOnly(row.post_date)}{" "}
                           <span className="tabular text-[var(--md-on-surface-variant)]">
                             · {row.post_time?.slice(0, 5)}
                           </span>
                         </td>
-                        <td className="px-2 py-3">
+                        <td className="px-4 py-3">
                           <Badge tone={PERIOD_TONE[period]}>
                             {t(`streakPost.period.${period}`)}
                           </Badge>
                         </td>
-                        <td className="px-2 py-3 max-w-[12rem] text-[var(--md-on-surface)] font-semibold break-words">
+                        <td className="px-4 py-3 max-w-[12rem] text-[var(--md-on-surface)] font-semibold break-words">
                           {row.duration}
                         </td>
-                        <td className="px-2 py-3 max-w-xs text-[var(--md-on-surface-variant)] break-words">
+                        <td className="px-4 py-3 max-w-xs text-[var(--md-on-surface-variant)] break-words">
                           {row.description}
                         </td>
-                        <td className="px-2 py-3">
+                        <td className="px-4 py-3">
                           <div className="flex items-center justify-end gap-1.5 pr-2 relative z-0">
                             <IconButton
                               tone="primary"
@@ -396,7 +369,7 @@ export default function StreakPosts() {
                               tone="danger"
                               icon={Trash2}
                               label={t("common.delete")}
-                              onClick={() => setDeleting(row)}
+                              onClick={() => handleDelete(row)}
                             />
                           </div>
                         </td>
@@ -416,19 +389,22 @@ export default function StreakPosts() {
 
           {/* Mobile: thẻ có thể vuốt. Vuốt phải là sửa, vuốt trái là xóa. */}
           <div className="md:hidden flex flex-col gap-3">
-            <p className="text-xs text-left text-[var(--md-on-surface-variant)] px-1">
-              {t("common.swipeHint")}
-            </p>
             {paginated.map((row) => {
               const period = getPeriodOfDay(row.post_time);
               return (
                 <SwipeRow
                   key={row.id}
                   onSwipeRight={() => openEdit(row)}
-                  onSwipeLeft={() => setDeleting(row)}
+                  onSwipeLeft={() => handleDelete(row)}
                   className="stagger-item"
                 >
-                  <div className="rounded-[var(--radius-card)] p-4 flex flex-col gap-3 bg-[var(--md-surface-container-low)] text-[var(--md-on-surface)]">
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => openEdit(row)}
+                    onKeyDown={(e) => e.key === "Enter" && openEdit(row)}
+                    className="rounded-[var(--radius-card)] p-4 flex flex-col gap-3 bg-[var(--md-surface-container-low)] text-[var(--md-on-surface)] cursor-pointer"
+                  >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3 min-w-0">
                         <div className="min-w-0">
@@ -473,16 +449,6 @@ export default function StreakPosts() {
         initial={editing}
       />
 
-      <ConfirmDialog
-        open={!!deleting}
-        onClose={() => setDeleting(null)}
-        onConfirm={handleDelete}
-        body={
-          deleting
-            ? `${t("common.deleteConfirmBody")} (${deleting.duration})`
-            : ""
-        }
-      />
 
       <Fab icon={Plus} label={t("common.addNew")} onClick={openAdd} />
     </div>

@@ -40,8 +40,53 @@ export const COLOR_OPTIONS = [
 
 export const DEFAULT_COLOR = 'violet'
 
+/** Khóa đặc biệt: lấy màu nhấn của thiết bị thay vì một màu cố định. */
+export const AUTO_COLOR = 'auto'
+
 export const getColorOption = (key) =>
   COLOR_OPTIONS.find((c) => c.key === key) || COLOR_OPTIONS[0]
+
+/** Chuyển một màu CSS bất kỳ (rgb, color(srgb ...)) sang #rrggbb thông qua canvas. */
+function cssColorToHex(value) {
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  if (!ctx) return null
+  ctx.fillStyle = '#000'
+  ctx.fillStyle = value
+  ctx.fillRect(0, 0, 1, 1)
+  const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data
+  if (a === 0) return null
+  return `#${[r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('')}`
+}
+
+/**
+ * Màu nhấn do thiết bị cung cấp, đọc qua từ khóa hệ thống `AccentColor` của CSS
+ * (Windows, macOS, Linux, ChromeOS). Trình duyệt không cho web đọc màu hình nền
+ * Material You của Android nên ở đó sẽ trả về null và ứng dụng dùng màu thương hiệu.
+ */
+export function readDeviceAccent() {
+  try {
+    if (typeof document === 'undefined' || !CSS.supports('color', 'AccentColor')) return null
+    const probe = document.createElement('span')
+    probe.style.color = 'AccentColor'
+    probe.style.display = 'none'
+    document.body.appendChild(probe)
+    const resolved = getComputedStyle(probe).color
+    probe.remove()
+    return cssColorToHex(resolved)
+  } catch {
+    return null
+  }
+}
+
+/** Màu seed (#rrggbb) thực sự dùng cho một khóa màu, kể cả khóa `auto`. */
+export function resolveSeedHex(key) {
+  if (key === AUTO_COLOR) return readDeviceAccent() || COLOR_OPTIONS[0].hex
+  return getColorOption(key).hex
+}
+
+/** Chuẩn hóa khóa màu đã lưu: giữ `auto`, màu không tồn tại thì về mặc định. */
+export const normalizeColorKey = (key) =>
+  key === AUTO_COLOR ? AUTO_COLOR : getColorOption(key).key
 
 /** Các vai trò màu cơ bản lấy trực tiếp từ DynamicScheme. */
 const ROLES = {

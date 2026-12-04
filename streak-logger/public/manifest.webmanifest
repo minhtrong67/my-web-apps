@@ -1,14 +1,13 @@
 {
   "name": "Streak Logger",
   "short_name": "Streak Logger",
-  "description": "Ứng dụng theo dõi mốc thời gian và nhật ký streak hằng ngày",
-  "lang": "vi",
+  "description": "Track the time since a milestone, keep a daily streak journal and see your progress.",
+  "lang": "en",
   "dir": "ltr",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
   "theme_color": "#fef7ff",
   "background_color": "#fef7ff",
   "categories": [
@@ -39,6 +38,34 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-monochrome-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "monochrome"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Time Streak",
+      "url": "/time-streaks",
+      "icons": [
+        {
+          "src": "/icons/icon-96.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Streak Journal",
+      "url": "/streak-posts",
+      "icons": [
+        {
+          "src": "/icons/icon-96.png",
+          "sizes": "96x96"
+        }
+      ]
     }
   ]
 }

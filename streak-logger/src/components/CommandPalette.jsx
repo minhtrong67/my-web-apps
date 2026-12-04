@@ -4,10 +4,9 @@ import { Search, CornerDownLeft } from 'lucide-react'
 import { useLang } from '../context/LangContext'
 import { NAV_ITEMS } from '../utils/nav'
 
-export default function CommandPalette() {
+export default function CommandPalette({ open, onClose }) {
   const { t } = useLang()
   const navigate = useNavigate()
-  const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const inputRef = useRef(null)
@@ -20,20 +19,6 @@ export default function CommandPalette() {
     return pages.filter((p) => p.label.toLowerCase().includes(q))
   }, [pages, query])
 
-  // Phím tắt Ctrl+K / Cmd+K để bật/tắt, Escape để đóng.
-  useEffect(() => {
-    const handler = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        setOpen((v) => !v)
-      } else if (e.key === 'Escape') {
-        setOpen(false)
-      }
-    }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [])
-
   useEffect(() => {
     if (open) {
       setQuery('')
@@ -45,7 +30,7 @@ export default function CommandPalette() {
   useEffect(() => setActiveIndex(0), [query])
 
   const go = (to) => {
-    setOpen(false)
+    onClose()
     navigate(to)
   }
 
@@ -58,6 +43,8 @@ export default function CommandPalette() {
       setActiveIndex((i) => Math.max(i - 1, 0))
     } else if (e.key === 'Enter' && results[activeIndex]) {
       go(results[activeIndex].to)
+    } else if (e.key === 'Escape') {
+      onClose()
     }
   }
 
@@ -67,7 +54,7 @@ export default function CommandPalette() {
     <div
       className="fixed inset-0 z-[90] flex items-start justify-center pt-[12vh] px-4 bg-black/45 anim-scrim-in"
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) setOpen(false)
+        if (e.target === e.currentTarget) onClose()
       }}
     >
       <div className="w-full max-w-md rounded-[var(--radius-modal)] bg-[var(--md-surface-container-high)] shadow-[var(--shadow-modal)] overflow-hidden anim-dialog-in">

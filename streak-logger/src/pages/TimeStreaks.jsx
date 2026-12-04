@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pencil, Hourglass, Plus, RotateCcw } from "lucide-react";
+import { Hourglass, Plus, RotateCcw } from "lucide-react";
 import { useLang } from "../context/LangContext";
 import { useToast } from "../context/ToastContext";
 import { useTimeStreak } from "../hooks/useTimeStreak";
@@ -22,7 +22,6 @@ export default function TimeStreaks() {
   const handleSubmit = async (payload) => {
     try {
       await save(payload);
-      toast.success(t(streak ? "toast.updated" : "toast.saved"));
     } catch (err) {
       toast.error(t("toast.error"));
       throw err;
@@ -33,7 +32,6 @@ export default function TimeStreaks() {
   const handleReset = async () => {
     try {
       await save({ start_at: new Date().toISOString() });
-      toast.success(t("timeStreak.resetDone"));
     } catch (err) {
       toast.error(t("toast.error"));
       throw err;
@@ -47,7 +45,7 @@ export default function TimeStreaks() {
         subtitle={t("timeStreak.subtitle")}
       />
 
-      {loading && <SkeletonCard className="max-w-xl" />}
+      {loading && <SkeletonCard />}
 
       {!loading && error && (
         <p className="mb-4 text-sm font-medium text-[var(--md-error)]">{t("toast.loadError")}</p>
@@ -57,6 +55,7 @@ export default function TimeStreaks() {
         <EmptyState
           icon={Hourglass}
           title={t("timeStreak.empty")}
+          description={t("timeStreak.emptyHint")}
           action={
             <Button icon={Plus} onClick={() => setFormOpen(true)}>
               {t("timeStreak.setupTitle")}

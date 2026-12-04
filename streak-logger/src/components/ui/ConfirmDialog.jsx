@@ -43,7 +43,7 @@ export default function ConfirmDialog({
     <Modal
       open={open}
       onClose={working ? () => {} : onClose}
-      title={title || t('common.deleteConfirmTitle')}
+      title={title}
       icon={HeaderIcon}
       tone={tone}
       size="sm"
@@ -58,7 +58,7 @@ export default function ConfirmDialog({
         </>
       }
     >
-      <p className="text-sm leading-relaxed pb-2">{body || t('common.deleteConfirmBody')}</p>
+      <p className="text-sm leading-relaxed pb-2">{body}</p>
     </Modal>
   )
 }

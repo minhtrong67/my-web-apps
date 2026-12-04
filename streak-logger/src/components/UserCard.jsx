@@ -32,7 +32,7 @@ export function Avatar({ user, size = 36 }) {
 }
 
 /** Thẻ tài khoản (ảnh, tên, email) kèm nút Đăng xuất có xác nhận. */
-export default function UserCard({ compact = false }) {
+export default function UserCard() {
   const { user, signOut } = useAuth()
   const { t } = useLang()
   const toast = useToast()
@@ -41,7 +41,6 @@ export default function UserCard({ compact = false }) {
   const handleSignOut = async () => {
     try {
       await signOut()
-      toast.success(t('auth.loggedOut'))
     } catch (err) {
       toast.error(t('toast.error'))
       throw err
@@ -50,22 +49,16 @@ export default function UserCard({ compact = false }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 min-w-0">
-        <Avatar user={user} size={compact ? 36 : 52} />
-        <div className="min-w-0 flex-1 basis-40">
+      <div className="flex items-center gap-4 min-w-0">
+        <Avatar user={user} size={56} />
+        <div className="min-w-0 flex-1">
           <p className="text-base font-bold text-[var(--md-on-surface)] truncate">{user?.displayName || user?.email}</p>
           {user?.displayName && <p className="text-sm text-[var(--md-on-surface-variant)] truncate">{user.email}</p>}
         </div>
-        <Button
-          variant="danger"
-          icon={LogOut}
-          onClick={() => setConfirmOpen(true)}
-          aria-label={t('auth.logout')}
-          className="shrink-0 w-full"
-        >
-          {!compact && t('auth.logout')}
-        </Button>
       </div>
+      <Button variant="secondary" icon={LogOut} onClick={() => setConfirmOpen(true)} className="w-full sm:w-fit">
+        {t('auth.logout')}
+      </Button>
 
       <ConfirmDialog
         open={confirmOpen}

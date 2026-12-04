@@ -13,18 +13,6 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'favicon.ico', 'icons/*.png'],
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,ttf}'],
-        // Font web (woff2) chỉ tải khi người dùng chọn; sau lần tải đầu được lưu cache để dùng ngoại tuyến.
-        runtimeCaching: [
-          {
-            urlPattern: ({ url }) => /\.woff2?$/.test(url.pathname),
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'app-fonts',
-              expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-        ],
         // Ảnh splash của iOS do hệ điều hành tự đọc, không cần precache.
         globIgnores: ['splash/**'],
         navigateFallback: '/index.html',

@@ -1,15 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
-import { Check, NotebookPen, Save, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Check, Save, X } from 'lucide-react'
 import { useLang } from '../context/LangContext'
-import { useToast } from '../context/ToastContext'
-import { LIMITS, cleanLine, cleanMultiline, firstError, validatePost } from '../utils/validation'
+import { LIMITS, cleanLine, cleanMultiline, validatePost } from '../utils/validation'
 import { toDateTimeLocalValue } from '../utils/date'
 import Field from './ui/Field'
 import Input from './ui/Input'
 import Textarea from './ui/Textarea'
 import Button from './ui/Button'
 import Sheet from './ui/Sheet'
-import ConfirmDialog from './ui/ConfirmDialog'
 
 const FORM_ID = 'streak-post-form'
 
@@ -19,14 +17,11 @@ const FORM_ID = 'streak-post-form'
  */
 export default function StreakPostForm({ open, onClose, onSubmit, initial }) {
   const { t } = useLang()
-  const toast = useToast()
   const [duration, setDuration] = useState('')
   const [dateTime, setDateTime] = useState('')
   const [description, setDescription] = useState('')
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
-  const [confirmOpen, setConfirmOpen] = useState(false)
-  const pending = useRef(null)
 
   // Đồng bộ lại các trường mỗi lần mở.
   useEffect(() => {
@@ -35,7 +30,6 @@ export default function StreakPostForm({ open, onClose, onSubmit, initial }) {
     setDateTime(initial?.post_date ? `${initial.post_date}T${(initial.post_time || '00:00').slice(0, 5)}` : toDateTimeLocalValue(new Date()))
     setDescription(initial?.description || '')
     setErrors({})
-    setConfirmOpen(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
@@ -56,18 +50,14 @@ export default function StreakPostForm({ open, onClose, onSubmit, initial }) {
     const { values, errors: nextErrors } = validatePost({ duration, post_date: date, post_time: time, description })
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) {
-      toast.error(firstError(nextErrors) || t('toast.invalid'))
-      return
-    }
-    if (initial) {
-      pending.current = values
-      setConfirmOpen(true) // sửa dữ liệu có sẵn: luôn hỏi xác nhận
+      // Lỗi hiện ngay dưới từng ô; đưa con trỏ tới ô đầu tiên bị lỗi.
+      setTimeout(() => document.querySelector('[aria-invalid="true"]')?.focus(), 0)
       return
     }
     try {
       await persist(values)
     } catch {
-      // Toast lỗi đã được hiển thị ở trang cha, giữ nguyên sheet để người dùng sửa lại.
+      // Lỗi lưu đã được báo ở trang cha; giữ nguyên form để người dùng thử lại.
     }
   }
 
@@ -88,12 +78,6 @@ export default function StreakPostForm({ open, onClose, onSubmit, initial }) {
           </>
         }
       >
-        <div className="flex items-center gap-3 mb-6">
-          <span className="w-14 h-14 rounded-[20px] bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] flex items-center justify-center shrink-0">
-            <NotebookPen size={26} />
-          </span>
-          <p className="text-sm text-[var(--md-on-surface-variant)]">{t('streakPost.subtitle')}</p>
-        </div>
         <form id={FORM_ID} onSubmit={handleSubmit} noValidate>
           <Field label={t('streakPost.fieldDuration')} required error={errors.duration}>
             <Input
@@ -129,17 +113,6 @@ export default function StreakPostForm({ open, onClose, onSubmit, initial }) {
           </Field>
         </form>
       </Sheet>
-
-      <ConfirmDialog
-        open={confirmOpen}
-        onClose={() => setConfirmOpen(false)}
-        onConfirm={() => persist(pending.current)}
-        title={t('common.updateConfirmTitle')}
-        body={t('common.updateConfirmBody')}
-        confirmLabel={t('common.update')}
-        confirmIcon={Save}
-        tone="primary"
-      />
     </>
   )
 }

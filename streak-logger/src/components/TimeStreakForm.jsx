@@ -1,15 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
-import { Check, Hourglass, Save, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Check, Save, X } from 'lucide-react'
 import { useLang } from '../context/LangContext'
-import { useToast } from '../context/ToastContext'
 import { toDateTimeLocalValue } from '../utils/date'
-import { LIMITS, cleanLine, cleanMultiline, firstError, validateTimeStreak } from '../utils/validation'
+import { LIMITS, cleanLine, cleanMultiline, validateTimeStreak } from '../utils/validation'
 import Field from './ui/Field'
 import Input from './ui/Input'
 import Textarea from './ui/Textarea'
 import Button from './ui/Button'
 import Sheet from './ui/Sheet'
-import ConfirmDialog from './ui/ConfirmDialog'
 
 const FORM_ID = 'time-streak-form'
 
@@ -19,14 +17,11 @@ const FORM_ID = 'time-streak-form'
  */
 export default function TimeStreakForm({ open, onClose, onSubmit, initial }) {
   const { t } = useLang()
-  const toast = useToast()
   const [title, setTitle] = useState('')
   const [startAt, setStartAt] = useState('')
   const [note, setNote] = useState('')
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
-  const [confirmOpen, setConfirmOpen] = useState(false)
-  const pending = useRef(null)
 
   // Đồng bộ lại các trường mỗi lần mở để luôn hiển thị đúng dữ liệu hiện tại.
   useEffect(() => {
@@ -35,7 +30,6 @@ export default function TimeStreakForm({ open, onClose, onSubmit, initial }) {
     setStartAt(toDateTimeLocalValue(initial ? initial.start_at : new Date()))
     setNote(initial?.note || '')
     setErrors({})
-    setConfirmOpen(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
@@ -54,12 +48,8 @@ export default function TimeStreakForm({ open, onClose, onSubmit, initial }) {
     const { values, errors: nextErrors } = validateTimeStreak({ title, startAtLocal: startAt, note })
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) {
-      toast.error(firstError(nextErrors) || t('toast.invalid'))
-      return
-    }
-    if (initial) {
-      pending.current = values
-      setConfirmOpen(true) // sửa dữ liệu có sẵn: luôn hỏi xác nhận
+      // Lỗi hiện ngay dưới từng ô; đưa con trỏ tới ô đầu tiên bị lỗi.
+      setTimeout(() => document.querySelector('[aria-invalid="true"]')?.focus(), 0)
       return
     }
     try {
@@ -86,12 +76,6 @@ export default function TimeStreakForm({ open, onClose, onSubmit, initial }) {
           </>
         }
       >
-        <div className="flex items-center gap-3 mb-6">
-          <span className="w-14 h-14 rounded-[20px] bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] flex items-center justify-center shrink-0">
-            <Hourglass size={26} />
-          </span>
-          <p className="text-sm text-[var(--md-on-surface-variant)]">{t('timeStreak.subtitle')}</p>
-        </div>
         <form id={FORM_ID} onSubmit={handleSubmit} noValidate>
           <Field label={t('timeStreak.fieldTitle')} required error={errors.title}>
             <Input
@@ -120,17 +104,6 @@ export default function TimeStreakForm({ open, onClose, onSubmit, initial }) {
           </Field>
         </form>
       </Sheet>
-
-      <ConfirmDialog
-        open={confirmOpen}
-        onClose={() => setConfirmOpen(false)}
-        onConfirm={() => persist(pending.current)}
-        title={t('common.updateConfirmTitle')}
-        body={t('common.updateConfirmBody')}
-        confirmLabel={t('common.update')}
-        confirmIcon={Save}
-        tone="primary"
-      />
     </>
   )
 }

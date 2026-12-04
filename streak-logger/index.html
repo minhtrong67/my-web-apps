@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -9,11 +9,10 @@
     <meta name="color-scheme" content="light dark" />
 
     <!-- Icon và favicon -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 
 
@@ -69,15 +68,14 @@
     <!-- SEO và chia sẻ -->
     <meta
       name="description"
-      content="Streak Logger là ứng dụng theo dõi mốc thời gian (streak) và ghi nhật ký streak hằng ngày, kèm thống kê trực quan."
+      content="Streak Logger tracks the time since a milestone and keeps a daily streak journal with clear statistics."
     />
-    <meta name="keywords" content="streak, nhật ký, mốc thời gian, thống kê, PWA" />
     <meta name="robots" content="noindex, nofollow" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Streak Logger" />
     <meta
       property="og:description"
-      content="Theo dõi mốc thời gian và nhật ký streak hằng ngày."
+      content="Track a milestone and keep a daily streak journal."
     />
     <meta property="og:image" content="/icons/icon-512.png" />
     <meta name="twitter:card" content="summary" />
@@ -98,6 +96,10 @@
               window.matchMedia("(prefers-color-scheme: dark)").matches);
           var root = document.documentElement;
           if (isDark) root.classList.add("dark");
+          var pref = localStorage.getItem("streak-logger:lang") || "system";
+          var langs = navigator.languages || [navigator.language];
+          var sysVi = langs.some(function (l) { return String(l || "").toLowerCase().indexOf("vi") === 0; });
+          root.lang = pref === "vi" || (pref === "system" && sysVi) ? "vi" : "en";
           var size = localStorage.getItem("streak-logger:fontSize") || "md";
           root.style.fontSize = { sm: "15px", md: "16px", lg: "18px" }[size] || "16px";
           // Màu nền (surface) đã lưu ở lần dùng trước, kể cả màu chủ đề người dùng chọn;

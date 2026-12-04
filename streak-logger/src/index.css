@@ -10,35 +10,8 @@
      hình đầu tiên không bị nháy trước khi JS chạy.
    - Hình khối: bo góc lớn, nút dạng viên thuốc và "biến hình" khi nhấn.
    - Chuyển động: lò xo (spring) có độ nảy nhẹ, hiệu ứng ripple và state layer.
-   - Các biến `--color-*` bên dưới là tên cũ, trỏ về vai trò Material tương ứng
-     để mã cũ vẫn hoạt động.
    ============================================================ */
 :root {
-  --color-bg: var(--md-surface);
-  --color-surface: var(--md-surface-container-low);
-  --color-surface-2: var(--md-surface-container-high);
-  --color-sidebar: var(--md-surface);
-  --color-sidebar-hover: var(--md-surface-container-high);
-  --color-border: var(--md-outline-variant);
-  --color-divider: var(--md-outline);
-  --color-ink: var(--md-on-surface);
-  --color-ink-soft: var(--md-on-surface-variant);
-
-  --color-primary: var(--md-primary);
-  --color-primary-ink: var(--md-on-primary);
-  --color-primary-soft: var(--md-primary-container);
-  --color-primary-strong: var(--md-on-primary-container);
-
-  --color-success: var(--md-success);
-  --color-success-soft: var(--md-success-container);
-  --color-warning: var(--md-warning);
-  --color-warning-soft: var(--md-warning-container);
-  --color-danger: var(--md-error);
-  --color-danger-soft: var(--md-error-container);
-  --color-danger-solid: var(--md-error);
-  --color-info: var(--md-info);
-  --color-info-soft: var(--md-info-container);
-
   /* Hình khối (shape) */
   --radius-control: 16px;
   --radius-card: 24px;
@@ -56,7 +29,7 @@
   --shadow-modal: 0 12px 40px -8px color-mix(in oklab, var(--md-on-surface) 28%, transparent);
   --shadow-fab: 0 6px 18px -4px color-mix(in oklab, var(--md-on-surface) 32%, transparent);
 
-  /* Font chữ: mặc định là font hệ thống, người dùng đổi trong Cài đặt. */
+  /* Font chữ: luôn dùng font mặc định của thiết bị. */
   --app-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 
   color-scheme: light;
@@ -67,11 +40,11 @@
 }
 
 * {
-  border-color: var(--color-border);
+  border-color: var(--md-outline-variant);
 }
 
 html {
-  background-color: var(--color-bg);
+  background-color: var(--md-surface);
 }
 
 html,
@@ -82,8 +55,8 @@ body,
 
 body {
   font-family: var(--app-font);
-  background-color: var(--color-bg);
-  color: var(--color-ink);
+  background-color: var(--md-surface);
+  color: var(--md-on-surface);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
@@ -235,25 +208,21 @@ button:not(:disabled),
   from { opacity: 0; transform: translateY(14px) scale(0.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
+@keyframes title-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 @keyframes pop-in {
   0% { opacity: 0; transform: scale(0.4); }
   100% { opacity: 1; transform: scale(1); }
 }
 @keyframes toast-in {
-  from { opacity: 0; transform: translateY(-12px) scale(0.92); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes toast-in-bottom {
-  from { opacity: 0; transform: translateY(16px) scale(0.92); }
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes toast-out {
   from { opacity: 1; transform: scale(1); }
   to { opacity: 0; transform: scale(0.9); }
-}
-@keyframes toast-progress {
-  from { transform: scaleX(1); }
-  to { transform: scaleX(0); }
 }
 @keyframes fab-in {
   from { opacity: 0; transform: scale(0.3) translateY(24px); }
@@ -262,10 +231,6 @@ button:not(:disabled),
 @keyframes fab-out {
   from { opacity: 1; transform: scale(1); }
   to { opacity: 0; transform: scale(0.3) translateY(24px); }
-}
-@keyframes float-soft {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-6px) rotate(2deg); }
 }
 @keyframes spin-slow {
   to { transform: rotate(360deg); }
@@ -279,19 +244,24 @@ button:not(:disabled),
 .anim-dialog-in { animation: dialog-in 0.38s var(--ease-spring-soft) both; }
 .anim-dialog-out { animation: dialog-out 0.2s var(--ease-emphasized-accel) both; }
 .anim-sheet-in { animation: sheet-in 0.42s var(--ease-emphasized-decel) both; }
+/* Form: trượt từ dưới lên trên mobile, hiện dần như hộp thoại từ 768px trở lên. */
+.anim-panel-in { animation: sheet-in 0.42s var(--ease-emphasized-decel) both; }
+.anim-panel-out { animation: sheet-out 0.26s var(--ease-emphasized-accel) both; }
+@media (min-width: 768px) {
+  .anim-panel-in { animation: dialog-in 0.34s var(--ease-spring-soft) both; }
+  .anim-panel-out { animation: dialog-out 0.2s var(--ease-emphasized-accel) both; }
+}
+/* Tên trang trên app bar đổi mượt khi chuyển trang. */
+.anim-title { animation: title-in 0.3s var(--ease-emphasized-decel) both; }
 .anim-sheet-out { animation: sheet-out 0.26s var(--ease-emphasized-accel) both; }
 .anim-scrim-in { animation: fade-in 0.25s ease both; }
 .anim-scrim-out { animation: fade-out 0.2s ease both; }
 .anim-menu-in { animation: menu-in 0.28s var(--ease-spring-soft) both; }
 .anim-pop { animation: pop-in 0.35s var(--ease-spring) both; }
-.anim-float { animation: float-soft 5s ease-in-out infinite; }
 .anim-fab-in { animation: fab-in 0.4s var(--ease-spring) both; }
 .anim-fab-out { animation: fab-out 0.22s var(--ease-emphasized-accel) both; }
-.anim-toast-in { animation: toast-in 0.4s var(--ease-spring-soft) both; }
-.anim-toast-out { animation: toast-out 0.2s var(--ease-emphasized-accel) both; }
-@media (min-width: 1024px) {
-  .anim-toast-in { animation-name: toast-in-bottom; }
-}
+.anim-toast-in { animation: toast-in 0.32s var(--ease-spring-soft) both; }
+.anim-toast-out { animation: toast-out 0.18s var(--ease-emphasized-accel) both; }
 
 /* Danh sách hiện dần, mỗi phần tử trễ thêm một chút. */
 .stagger-item {
@@ -312,22 +282,6 @@ button:not(:disabled),
   );
   background-size: 600px 100%;
   animation: shimmer 1.6s ease-in-out infinite;
-}
-
-/* Thẻ nhấc nhẹ khi rê chuột. */
-.card-hover {
-  transition: transform 0.35s var(--ease-spring-soft), box-shadow 0.25s var(--ease-emphasized);
-}
-@media (hover: hover) {
-  .card-hover:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-fab);
-  }
-}
-
-/* Bề mặt đặc dùng cho Modal, Toast, CommandPalette, BottomNav. */
-.glass-surface {
-  background-color: var(--md-surface-container-high);
 }
 
 @keyframes pulse-soft {

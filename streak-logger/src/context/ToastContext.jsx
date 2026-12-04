@@ -1,53 +1,22 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react'
+import { AlertTriangle, X } from 'lucide-react'
 import { useLang } from './LangContext'
 
 const ToastContext = createContext(null)
 let idCounter = 0
 
 /**
- * Toast (snackbar) Material 3 với 4 biến thể: info, success, error, warning.
- * Mỗi biến thể dùng cặp màu container/on-container của chủ đề đang chọn nên đọc rõ
- * ở cả giao diện sáng lẫn tối. Có thanh đếm ngược, tạm dừng khi rê chuột hoặc chạm giữ.
+ * Snackbar Material 3: một dòng ngắn, tùy chọn một hành động (ví dụ "Hoàn tác").
+ * Chỉ hiện một thông báo tại một thời điểm, thông báo mới thay thế thông báo cũ.
+ * Dùng cho lỗi, kết quả không thấy được trên màn hình và hoàn tác; thao tác đã có
+ * phản hồi trực quan (lưu, sao chép, đổi giao diện...) không dùng toast.
+ * Tạm dừng đếm giờ khi rê chuột hoặc chạm giữ.
  */
-const VARIANTS = {
-  success: {
-    icon: CheckCircle2,
-    box: 'bg-[var(--md-success-container)] text-[var(--md-on-success-container)]',
-    chip: 'bg-[var(--md-success)] text-[var(--md-on-success)]',
-    bar: 'bg-[var(--md-success)]',
-    role: 'status',
-  },
-  error: {
-    icon: XCircle,
-    box: 'bg-[var(--md-error-container)] text-[var(--md-on-error-container)]',
-    chip: 'bg-[var(--md-error)] text-[var(--md-on-error)]',
-    bar: 'bg-[var(--md-error)]',
-    role: 'alert',
-  },
-  warning: {
-    icon: AlertTriangle,
-    box: 'bg-[var(--md-warning-container)] text-[var(--md-on-warning-container)]',
-    chip: 'bg-[var(--md-warning)] text-[var(--md-on-warning)]',
-    bar: 'bg-[var(--md-warning)]',
-    role: 'alert',
-  },
-  info: {
-    icon: Info,
-    box: 'bg-[var(--md-info-container)] text-[var(--md-on-info-container)]',
-    chip: 'bg-[var(--md-info)] text-[var(--md-on-info)]',
-    bar: 'bg-[var(--md-info)]',
-    role: 'status',
-  },
-}
-
-const DURATION = { success: 3200, info: 3600, warning: 4800, error: 5200 }
-const MAX_TOASTS = 4
+const DURATION = { info: 3000, success: 3000, warning: 4500, error: 5000 }
+const DURATION_WITH_ACTION = 6000
 
 function ToastItem({ toast, onClose }) {
   const { t } = useLang()
-  const variant = VARIANTS[toast.type] || VARIANTS.info
-  const Icon = variant.icon
   const [paused, setPaused] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const remaining = useRef(toast.duration)
@@ -56,7 +25,7 @@ function ToastItem({ toast, onClose }) {
 
   const close = useCallback(() => {
     setLeaving(true)
-    setTimeout(() => onClose(toast.id), 200)
+    setTimeout(() => onClose(toast.id), 180)
   }, [onClose, toast.id])
 
   useEffect(() => {
@@ -69,60 +38,63 @@ function ToastItem({ toast, onClose }) {
     }
   }, [paused, close])
 
+  const isIssue = toast.type === 'error' || toast.type === 'warning'
+
   return (
     <div
-      role={variant.role}
+      role={isIssue ? 'alert' : 'status'}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={() => setPaused(true)}
       onTouchEnd={() => setPaused(false)}
-      className={`relative overflow-hidden flex items-center gap-3 rounded-[20px] pl-3 pr-2 py-3 shadow-[var(--shadow-modal)] ${variant.box} ${leaving ? 'anim-toast-out' : 'anim-toast-in'}`}
+      className={`flex items-center gap-1 min-h-12 rounded-[16px] bg-[var(--md-inverse-surface)] text-[var(--md-inverse-on-surface)] shadow-[var(--shadow-modal)] pl-4 pr-1.5 py-1.5 ${leaving ? 'anim-toast-out' : 'anim-toast-in'}`}
     >
-      <span className={`shrink-0 flex items-center justify-center w-9 h-9 rounded-[12px] ${variant.chip}`}>
-        <Icon size={20} />
-      </span>
-      <span className="flex-1 min-w-0 text-sm font-medium leading-snug break-words">{toast.message}</span>
+      {isIssue && <AlertTriangle size={18} className="shrink-0 mr-2 text-[var(--md-inverse-primary)]" aria-hidden="true" />}
+      <span className="flex-1 min-w-0 py-1.5 text-sm font-medium leading-snug break-words">{toast.message}</span>
+      {toast.action && (
+        <button
+          type="button"
+          onClick={() => {
+            toast.action.onClick()
+            close()
+          }}
+          className="m3-ripple morph shrink-0 h-10 px-3 rounded-full text-sm font-bold text-[var(--md-inverse-primary)]"
+        >
+          {toast.action.label}
+        </button>
+      )}
       <button
         type="button"
         onClick={close}
         aria-label={t('common.close')}
-        title={t('common.close')}
-        className="m3-ripple morph shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-full active:rounded-[10px]"
+        className="m3-ripple morph shrink-0 w-10 h-10 inline-flex items-center justify-center rounded-full"
       >
         <X size={18} />
       </button>
-      <span
-        aria-hidden="true"
-        className={`absolute left-0 bottom-0 h-1 w-full origin-left opacity-60 ${variant.bar}`}
-        style={{
-          animation: `toast-progress ${toast.duration}ms linear forwards`,
-          animationPlayState: paused ? 'paused' : 'running',
-        }}
-      />
     </div>
   )
 }
 
 export function ToastProvider({ children }) {
-  const [toasts, setToasts] = useState([])
+  const [toast, setToast] = useState(null)
 
   const remove = useCallback((id) => {
-    setToasts((prev) => prev.filter((item) => item.id !== id))
+    setToast((current) => (current?.id === id ? null : current))
   }, [])
 
-  const push = useCallback((message, type = 'info', duration) => {
-    const id = ++idCounter
-    const item = { id, message, type, duration: duration || DURATION[type] || 3600 }
-    setToasts((prev) => [...prev.slice(-(MAX_TOASTS - 1)), item])
-    return id
+  /** `options` là số mili giây hoặc { duration, action: { label, onClick } }. */
+  const push = useCallback((message, type, options) => {
+    const opts = typeof options === 'number' ? { duration: options } : options || {}
+    const duration = opts.duration || (opts.action ? DURATION_WITH_ACTION : DURATION[type]) || DURATION.info
+    setToast({ id: ++idCounter, message, type, duration, action: opts.action })
   }, [])
 
   const value = useMemo(
     () => ({
-      success: (msg, duration) => push(msg, 'success', duration),
-      error: (msg, duration) => push(msg, 'error', duration),
-      warning: (msg, duration) => push(msg, 'warning', duration),
-      info: (msg, duration) => push(msg, 'info', duration),
+      success: (msg, options) => push(msg, 'success', options),
+      error: (msg, options) => push(msg, 'error', options),
+      warning: (msg, options) => push(msg, 'warning', options),
+      info: (msg, options) => push(msg, 'info', options),
       dismiss: remove,
     }),
     [push, remove],
@@ -131,15 +103,16 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
+      {/* Nằm trên thanh điều hướng dưới (mobile) và nâng lên khi có FAB, để không che nút. */}
       <div
         aria-live="polite"
-        className="fixed top-[max(0.75rem,env(safe-area-inset-top))] lg:top-auto lg:bottom-6 right-4 left-4 lg:left-auto z-[100] flex flex-col lg:flex-col-reverse gap-2 lg:w-full lg:max-w-sm pointer-events-none"
+        className="fixed inset-x-4 z-[100] flex justify-center pointer-events-none bottom-[calc(5.5rem+var(--fab-offset,0px)+env(safe-area-inset-bottom))] md:bottom-6 md:inset-x-0"
       >
-        {toasts.map((item) => (
-          <div key={item.id} className="pointer-events-auto">
-            <ToastItem toast={item} onClose={remove} />
+        {toast && (
+          <div key={toast.id} className="pointer-events-auto w-full max-w-md md:w-auto md:min-w-[22rem]">
+            <ToastItem toast={toast} onClose={remove} />
           </div>
-        ))}
+        )}
       </div>
     </ToastContext.Provider>
   )

@@ -1,0 +1,11 @@
+# Build scripts of these dependencies are not needed to build or run the app.
+# Declaring them explicitly keeps `pnpm install` from stopping on approval prompts.
+allowBuilds:
+  '@firebase/util': false
+  core-js: false
+  protobufjs: false
+# Equivalent setting for pnpm 10.
+ignoredBuiltDependencies:
+  - '@firebase/util'
+  - core-js
+  - protobufjs
