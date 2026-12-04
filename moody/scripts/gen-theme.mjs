@@ -2,7 +2,7 @@
 // Chạy:  npm run gen:theme
 // Kết quả: src/lib/palettes.js (các màu chủ đề chọn được trong Cài đặt) và khối màu mặc định (teal) cho src/styles/theme.css.
 import { writeFileSync, readFileSync } from 'node:fs'
-import { argbFromHex, hexFromArgb, Hct, SchemeTonalSpot, MaterialDynamicColors as M } from '@material/material-color-utilities'
+import { argbFromHex, hexFromArgb, Hct, SchemeTonalSpot, SchemeNeutral, MaterialDynamicColors as M } from '@material/material-color-utilities'
 
 // 19 màu chủ đề của Material Design (sắc độ 500). Thứ tự = thứ tự hiển thị trong Cài đặt. Màu mặc định là teal.
 const SEEDS = [
@@ -40,12 +40,15 @@ const ROLES = {
   'inverse-surface': M.inverseSurface, 'inverse-on-surface': M.inverseOnSurface, 'inverse-primary': M.inversePrimary
 }
 
-const make = (hex, dark) => {
-  const s = new SchemeTonalSpot(Hct.fromInt(argbFromHex(hex)), dark, 0)
-  return Object.fromEntries(Object.entries(ROLES).map(([k, v]) => [k, hexFromArgb(v.getArgb(s)).toLowerCase()]))
+// Màu "Xám" dùng SchemeNeutral để ra xám thật (TonalSpot luôn thêm sắc độ).
+const make = (hex, dark, Scheme = SchemeTonalSpot) => {
+  const s = new Scheme(Hct.fromInt(argbFromHex(hex)), dark, 0)
+  // Xám thật: hạ độ rực (chroma) của mọi vai trò xuống rất thấp, giữ nguyên độ sáng nên tương phản không đổi.
+  const calm = (argb) => { const h = Hct.fromInt(argb); return Scheme === SchemeNeutral ? Hct.from(h.hue, Math.min(h.chroma, 3), h.tone).toInt() : argb }
+  return Object.fromEntries(Object.entries(ROLES).map(([k, v]) => [k, hexFromArgb(calm(v.getArgb(s))).toLowerCase()]))
 }
 
-const palettes = SEEDS.map(({ id, seed }) => ({ id, seed, light: make(seed, false), dark: make(seed, true) }))
+const palettes = SEEDS.map(({ id, seed }) => ({ id, seed, light: make(seed, false, id === 'grey' ? SchemeNeutral : SchemeTonalSpot), dark: make(seed, true, id === 'grey' ? SchemeNeutral : SchemeTonalSpot) }))
 
 const DEFAULT = palettes.find((p) => p.id === 'teal')
 

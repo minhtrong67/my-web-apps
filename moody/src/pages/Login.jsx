@@ -61,7 +61,7 @@ export default function Login() {
         </div>
 
         <div className="relative max-w-xl">
-          <h2 className="font-display text-[2.5rem] xl:text-5xl leading-[1.1] font-semibold tracking-tight mb-5">{t('login.heroTitle')}</h2>
+          <h2 className="text-[2.5rem] xl:text-5xl leading-[1.1] font-semibold tracking-tight mb-5">{t('login.heroTitle')}</h2>
           <p className="t-body-large text-on-surface-variant max-w-lg mb-10">{t('login.heroText')}</p>
 
           <ul className="space-y-5 mb-12">

@@ -10,8 +10,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-sans)'],
-        display: ['var(--font-round)']
+        sans: ['var(--font-sans)']
       },
       colors: {
         primary: role('primary'),

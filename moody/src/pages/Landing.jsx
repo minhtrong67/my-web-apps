@@ -234,7 +234,7 @@ export default function Landing() {
               <p className="reveal inline-flex items-center gap-2 rounded-full bg-secondary-container text-on-secondary-container px-4 py-1.5 t-label-medium mb-6">
                 <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" /> {t('landing.badge')}
               </p>
-              <h1 className="font-display reveal text-[2.25rem] sm:text-5xl lg:text-[3.4rem] xl:text-[3.75rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance" style={{ '--d': '0.08s' }}>
+              <h1 className="reveal text-[2.25rem] sm:text-5xl lg:text-[3.4rem] xl:text-[3.75rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance" style={{ '--d': '0.08s' }}>
                 {t('landing.hero.title1')}
                 <br />
                 <span className="text-gradient">{t('landing.hero.title2')}</span>
@@ -276,7 +276,7 @@ export default function Landing() {
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="max-w-2xl mx-auto text-center mb-12 sm:mb-16">
               <Eyebrow>{t('landing.features.eyebrow')}</Eyebrow>
-              <h2 className="font-display reveal text-3xl sm:text-4xl font-semibold tracking-tight text-balance" style={{ '--d': '0.06s' }}>{t('landing.features.title')}</h2>
+              <h2 className="reveal text-3xl sm:text-4xl font-semibold tracking-tight text-balance" style={{ '--d': '0.06s' }}>{t('landing.features.title')}</h2>
               <p className="reveal t-body-large text-on-surface-variant mt-4" style={{ '--d': '0.12s' }}>{t('landing.features.text')}</p>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
@@ -302,7 +302,7 @@ export default function Landing() {
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="max-w-2xl mx-auto text-center mb-14">
               <Eyebrow>{t('landing.how.eyebrow')}</Eyebrow>
-              <h2 className="font-display reveal text-3xl sm:text-4xl font-semibold tracking-tight text-balance" style={{ '--d': '0.06s' }}>{t('landing.how.title')}</h2>
+              <h2 className="reveal text-3xl sm:text-4xl font-semibold tracking-tight text-balance" style={{ '--d': '0.06s' }}>{t('landing.how.title')}</h2>
             </div>
             <ol className="relative grid md:grid-cols-3 gap-10 md:gap-8">
               <span aria-hidden="true" className="hidden md:block absolute top-6 left-[16.6%] right-[16.6%] h-px bg-gradient-to-r from-transparent via-outline-variant to-transparent" />
@@ -322,7 +322,7 @@ export default function Landing() {
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="max-w-2xl mx-auto text-center mb-12 sm:mb-16">
               <Eyebrow>{t('landing.show.eyebrow')}</Eyebrow>
-              <h2 className="font-display reveal text-3xl sm:text-4xl font-semibold tracking-tight text-balance" style={{ '--d': '0.06s' }}>{t('landing.show.title')}</h2>
+              <h2 className="reveal text-3xl sm:text-4xl font-semibold tracking-tight text-balance" style={{ '--d': '0.06s' }}>{t('landing.show.title')}</h2>
               <p className="reveal t-body-large text-on-surface-variant mt-4" style={{ '--d': '0.12s' }}>{t('landing.show.text')}</p>
             </div>
 
@@ -363,7 +363,7 @@ export default function Landing() {
           <div className="mx-auto max-w-3xl px-4 sm:px-6">
             <div className="text-center mb-10">
               <Eyebrow>{t('landing.faq.eyebrow')}</Eyebrow>
-              <h2 className="font-display reveal text-3xl sm:text-4xl font-semibold tracking-tight text-balance" style={{ '--d': '0.06s' }}>{t('landing.faq.title')}</h2>
+              <h2 className="reveal text-3xl sm:text-4xl font-semibold tracking-tight text-balance" style={{ '--d': '0.06s' }}>{t('landing.faq.title')}</h2>
             </div>
             <div className="space-y-3">
               {FAQ.map((n, i) => (
@@ -391,7 +391,7 @@ export default function Landing() {
                     <span key={m.key} className="float w-11 h-11 rounded-full bg-on-primary/90 flex items-center justify-center text-xl" style={{ '--fd': `${i * 0.35}s` }}>{m.emoji}</span>
                   ))}
                 </div>
-                <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight max-w-xl mx-auto">{t('landing.final.title')}</h2>
+                <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight max-w-xl mx-auto">{t('landing.final.title')}</h2>
                 <p className="mt-3 opacity-85 t-body-large">{t('landing.final.text')}</p>
                 <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
                   <button onClick={start} className="btn btn-lg state bg-on-primary text-primary hover:shadow-elev-3">

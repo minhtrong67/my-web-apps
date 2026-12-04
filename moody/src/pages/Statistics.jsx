@@ -115,28 +115,26 @@ export default function Statistics() {
 
   return (
     <div className="page page-enter pb-4">
-      <h1 className="t-headline-medium mb-5 pt-2">{t('stats.title')}</h1>
+      <h1 className="sr-only">{t('stats.title')}</h1>
 
-      <div className="md:flex md:items-center md:justify-between md:gap-6 mb-2">
-        <SegmentedButton className="mb-4 md:mb-0 md:max-w-md" options={periodOptions} value={period} onChange={setPeriod} />
+      {/* Thanh công cụ: kỳ thống kê · điều hướng thời gian · xuất báo cáo */}
+      <div className="flex flex-col gap-3 pt-2 mb-6 md:flex-row md:items-center md:gap-4">
+        <SegmentedButton className="md:w-80 md:shrink-0" options={periodOptions} value={period} onChange={setPeriod} />
 
-        <div className="flex items-center justify-between md:justify-center md:gap-4 mb-5 md:mb-0 md:min-w-[18rem]">
+        <div className="flex items-center justify-between md:justify-center md:flex-1 md:gap-2">
           <button onClick={() => shiftCursor(-1)} aria-label={t('stats.prev')} className="icon-btn state"><ChevronLeft size={24} /></button>
-          <p className="t-title-medium text-center capitalize">{label}</p>
+          <p className="t-title-medium text-center capitalize md:min-w-[9rem]">{label}</p>
           <button onClick={() => shiftCursor(1)} aria-label={t('stats.next')} className="icon-btn state"><ChevronRight size={24} /></button>
         </div>
-      </div>
 
-      <div className="md:flex md:items-center md:gap-4 mb-8 md:mt-4">
-        <p className="t-body-small text-on-surface-variant mb-2 md:mb-0 px-1">{t('stats.export', { period: t(`stats.word.${period}`) })}</p>
-        <div className="grid grid-cols-2 gap-3 md:flex">
-          <button onClick={() => runExport('pdf')} disabled={!!exporting || !hasData} className="btn btn-filled state">
+        <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0" role="group" aria-label={t('stats.export')}>
+          <button onClick={() => runExport('pdf')} disabled={!!exporting || !hasData} className="btn btn-tonal state">
             {exporting === 'pdf' ? <Loader2 size={18} /> : <FileDown size={18} />}
-            {exporting === 'pdf' ? t('stats.creating') : 'PDF'}
+            PDF
           </button>
           <button onClick={() => runExport('image')} disabled={!!exporting || !hasData} className="btn btn-tonal state">
             {exporting === 'image' ? <Loader2 size={18} /> : <ImageIcon size={18} />}
-            {exporting === 'image' ? t('stats.creating') : t('stats.png')}
+            PNG
           </button>
         </div>
       </div>
@@ -222,7 +220,7 @@ function ChartCard({ title, children, footer }) {
   return (
     <section className="mb-8 lg:mb-0 min-w-0">
       <p className="t-title-medium mb-2 px-1">{title}</p>
-      <div className="w-full h-80 md:h-96 card-filled p-2">{children}</div>
+      <div className="w-full h-72 md:h-80 card-filled p-2">{children}</div>
       {footer}
     </section>
   )
@@ -287,15 +285,15 @@ function LegendList({ items, color }) {
 
 function StatRow({ icon: Icon, label, value, emoji, color }) {
   return (
-    <div className="card-filled p-3 md:px-4 md:py-3 flex flex-col items-start gap-2 md:flex-row md:items-center md:gap-4 min-w-0">
+    <div className="card-filled p-3 lg:px-4 lg:py-3 flex flex-col items-start gap-2 lg:flex-row lg:items-center lg:gap-4 min-w-0">
       <span
         className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-xl"
         style={{ background: color + '40', color }}
       >
         {emoji || <Icon size={24} />}
       </span>
-      <p className="t-body-medium md:t-body-large text-on-surface-variant w-full md:w-auto md:flex-1 min-w-0 truncate">{label}</p>
-      <p className="t-title-large leading-none max-w-full min-w-0 truncate md:shrink-0">{value}</p>
+      <p className="t-body-medium lg:t-body-large text-on-surface-variant w-full lg:w-auto lg:flex-1 min-w-0 truncate">{label}</p>
+      <p className="t-title-large leading-none max-w-full min-w-0 truncate lg:shrink-0">{value}</p>
     </div>
   )
 }

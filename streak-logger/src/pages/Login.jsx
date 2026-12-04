@@ -51,22 +51,27 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-dvh bg-[var(--md-surface)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] lg:flex">
+    <div className="h-dvh overflow-hidden bg-[var(--md-surface)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] flex flex-col lg:flex-row">
+      {/* Cố định góc phải trên để không chiếm chiều cao của bố cục. */}
+      <div className="fixed z-10 right-3 top-[calc(env(safe-area-inset-top)+0.75rem)]">
+        <ThemeSwitcher iconOnly />
+      </div>
+
       {/* Hero */}
-      <aside className="relative overflow-hidden lg:w-[52%] lg:min-h-dvh bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] rounded-b-[40px] lg:rounded-b-none lg:rounded-r-[56px] px-6 pt-8 pb-8 sm:px-10 lg:px-16 lg:py-16 flex flex-col justify-between gap-8 lg:gap-10">
+      <aside className="relative overflow-hidden shrink-0 lg:w-[52%] lg:h-full bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] rounded-b-[32px] lg:rounded-b-none lg:rounded-r-[56px] px-6 pt-5 pb-7 sm:px-10 lg:px-16 lg:py-12 flex flex-col justify-between gap-5 lg:gap-8">
         <Cookie className="text-[var(--md-primary)] opacity-15 w-[26rem] -right-24 -top-24" />
         <Cookie className="text-[var(--md-tertiary)] opacity-15 w-72 -left-20 -bottom-24" style={{ animation: 'spin-slow 60s linear infinite' }} />
 
         <div className="relative flex items-center gap-3">
-          <BrandMark size={48} />
+          <BrandMark size={44} />
           <span className="text-xl font-bold tracking-tight">{t('app.name')}</span>
         </div>
 
         <div className="relative">
-          <h1 className="display-title text-3xl sm:text-5xl lg:text-6xl">{t('auth.heroTitle')}</h1>
-          <p className="mt-3 max-w-lg text-base sm:text-lg opacity-85 leading-relaxed">{t('auth.heroSubtitle')}</p>
+          <h1 className="display-title text-3xl sm:text-4xl lg:text-5xl xl:text-6xl">{t('auth.heroTitle')}</h1>
+          <p className="mt-3 max-w-lg text-base sm:text-lg opacity-85 leading-relaxed hidden sm:block">{t('auth.heroSubtitle')}</p>
 
-          <ul className="mt-8 hidden lg:grid gap-3 max-w-lg">
+          <ul className="mt-8 hidden lg:grid [@media(max-height:760px)]:hidden gap-3 max-w-lg">
             {HIGHLIGHTS.map(({ icon: Icon, key }, i) => (
               <li
                 key={key}
@@ -82,23 +87,20 @@ export default function Login() {
           </ul>
         </div>
 
-        <div className="relative hidden lg:flex items-center gap-3 text-sm font-semibold">
+        <div className="relative hidden lg:flex [@media(max-height:760px)]:hidden items-center gap-3 text-sm font-semibold">
           <span className="inline-flex items-center gap-2 rounded-full bg-[var(--md-primary)] text-[var(--md-on-primary)] px-4 py-2"><ShieldCheck size={16} />{t('auth.badgeSecure')}</span>
           <span className="inline-flex items-center gap-2 rounded-full bg-[var(--md-surface)] text-[var(--md-on-surface)] px-4 py-2"><RefreshCw size={16} />{t('auth.badgeSync')}</span>
         </div>
       </aside>
 
       {/* Thẻ đăng nhập */}
-      <main className="relative flex-1 flex flex-col">
-        <div className="flex justify-end p-4 lg:absolute lg:top-0 lg:right-0">
-          <ThemeSwitcher iconOnly />
-        </div>
-        <div className="flex-1 flex items-center justify-center px-4 pt-6 pb-10 lg:px-12">
+      <main className="flex-1 min-h-0 flex flex-col">
+        <div className="flex-1 min-h-0 flex items-center justify-center px-4 py-4 lg:px-12">
           <div className="page-enter w-full max-w-md rounded-[32px] bg-[var(--md-surface-container-low)] p-6 sm:p-10 flex flex-col">
-            <span className="w-14 h-14 rounded-[20px] bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] flex items-center justify-center">
+            <span className="hidden sm:flex w-14 h-14 rounded-[20px] bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] flex items-center justify-center">
               <ShieldCheck size={26} />
             </span>
-            <h2 className="display-title mt-5 text-3xl text-[var(--md-on-surface)]">{t('auth.signInTitle')}</h2>
+            <h2 className="display-title sm:mt-5 text-3xl text-[var(--md-on-surface)]">{t('auth.signInTitle')}</h2>
             <p className="mt-2 text-sm text-[var(--md-on-surface-variant)] leading-relaxed">{t('auth.signInHint')}</p>
 
             {!isFirebaseConfigured && (

@@ -1,0 +1,9 @@
+# Allow the few packages that need install scripts (pnpm 10 and 11+).
+onlyBuiltDependencies:
+  - core-js
+  - esbuild
+  - protobufjs
+allowBuilds:
+  core-js: true
+  esbuild: true
+  protobufjs: true

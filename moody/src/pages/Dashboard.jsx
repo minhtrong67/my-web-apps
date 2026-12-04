@@ -116,7 +116,7 @@ export default function Dashboard() {
         </div>
 
         {/* Cột phải: tuần này + check-in gần đây */}
-        <div className="lg:pt-2">
+        <div className="lg:pt-2 min-w-0">
           {loading ? (
             <DashboardBodySkeleton />
           ) : (

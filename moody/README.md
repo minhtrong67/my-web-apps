@@ -1,14 +1,12 @@
 <div align="center">
 
-<img src="public/icons/icon-192.png" alt="Moody" width="88" height="88" />
+<img src="public/icons/icon-192.png" alt="Moody" width="96" height="96" />
 
 # Moody
 
-**A modern minimalist mood journal**
+**A calm, modern mood journal.**
 
-Check in every day, see your emotional trends and export reports. Light & dark themes, English / Tiếng Việt, installable as a PWA.
-
-**English** · [Tiếng Việt](README.vi.md)
+Check in within seconds, look back at your trends and export your data — in light or dark, English or Vietnamese, on any screen. Installable as a PWA.
 
 ![React](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-5-646cff?logo=vite&logoColor=white)
@@ -16,15 +14,14 @@ Check in every day, see your emotional trends and export reports. Light & dark t
 ![Firebase](https://img.shields.io/badge/Firebase-10-ffca28?logo=firebase&logoColor=black)
 ![PWA](https://img.shields.io/badge/PWA-ready-0d9488)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)
 
 <br />
 
-<img src="screenshots/desktop-light-dashboard.png" alt="Moody — Today (light)" width="49%" />
-<img src="screenshots/desktop-dark-stats.png" alt="Moody — Statistics (dark)" width="49%" />
+<img src="screenshots/desktop-light-dashboard.png" alt="Today — desktop, light" width="49%" />
+<img src="screenshots/desktop-dark-stats.png" alt="Statistics — desktop, dark" width="49%" />
 
-<img src="screenshots/mobile-light-checkin.png" alt="Moody — Check-in (light)" width="24%" />
-<img src="screenshots/mobile-dark-settings.png" alt="Moody — Settings, theme color (dark)" width="24%" />
+<img src="screenshots/mobile-light-checkin.png" alt="Check-in — mobile, light" width="24%" />
+<img src="screenshots/mobile-dark-settings.png" alt="Settings, theme color — mobile, dark" width="24%" />
 
 </div>
 
@@ -32,108 +29,73 @@ Check in every day, see your emotional trends and export reports. Light & dark t
 
 ## Table of contents
 
-- [About](#about)
-- [Screenshots](#screenshots)
+- [Overview](#overview)
 - [Features](#features)
-- [Design system](#design-system)
-- [Landing page & navigation](#landing-page--navigation)
-- [Theme-aware toasts](#theme-aware-toasts)
-- [PWA](#pwa)
+- [Design](#design)
 - [Getting started](#getting-started)
-- [Tech stack](#tech-stack)
-- [Project structure](#project-structure)
+- [Firebase setup (optional)](#firebase-setup-optional)
+- [Data export and import](#data-export-and-import)
 - [Scripts](#scripts)
+- [Project structure](#project-structure)
 - [Deployment](#deployment)
 - [Browser support](#browser-support)
 - [Contributing](#contributing)
 - [License](#license)
 
-## About
+## Overview
 
-Moody lets you log your mood in seconds: pick one of 5 mood levels, tag the activities of your day and add a note. Review it later as a list, a monthly calendar or statistics charts, or export it as a PDF/PNG report.
+Moody lets you log how you feel in a few seconds: pick one of five moods, tag the activities of your day and jot a short note. Browse your history as a list or a monthly calendar, study your trends in charts, or export a PDF / PNG report.
 
-- **No account needed** — guest mode keeps data in `localStorage`; sign in with Google to sync through Firestore.
-- **Mobile-first, desktop-ready** — bottom navigation on phones, a permanent sidebar and multi-column layouts on laptops.
-- **Private by design** — your data is yours: export/import CSV, Excel or JSON at any time.
-
-## Screenshots
-
-| Desktop — Today (light) | Desktop — Statistics (dark) |
-|---|---|
-| ![Today](screenshots/desktop-light-dashboard.png) | ![Statistics](screenshots/desktop-dark-stats.png) |
-
-| Mobile — Check-in (light) | Mobile — Settings · theme color (dark) |
-|---|---|
-| <img src="screenshots/mobile-light-checkin.png" width="240" /> | <img src="screenshots/mobile-dark-settings.png" width="240" /> |
+- **No account needed.** Guest mode stores data in `localStorage`. Sign in with Google to sync through Cloud Firestore.
+- **Mobile first, desktop ready.** Bottom navigation on phones, a navigation rail on tablets, a full sidebar and multi-column layouts on laptops and desktops.
+- **Your data stays yours.** Export everything to one `.json` or `.csv` file whenever you want.
 
 ## Features
 
-| Area | Description |
+| Area | What you get |
 |---|---|
-| **Today** | Greeting, check-in status, 7-day strip, current streak, weekly average and recent check-ins |
-| **Check-in** | Date & time, 1 of 5 moods, multiple activities and an auto-growing note; editable any time |
-| **History** | List view (search, filters, sorting, swipe to edit/delete) and monthly calendar view |
-| **Statistics** | By day / week / month / year: trend, mood distribution, most frequent activities |
-| **Reports** | Export PDF or PNG with key metrics and pie charts |
-| **Manage** | Custom activities (drag to reorder) and custom emoji / names for the 5 moods |
-| **Landing page** | Responsive marketing page with scroll animations, light/dark/system theme, English/Vietnamese and full SEO / social-share meta |
-| **Settings** | Light / dark / system theme, **theme color** (10 Material 3 Expressive palettes), font size, language, start page, PWA install, data export / import |
+| **Today** | Greeting, check-in status, 7-day strip, streak, weekly average and recent check-ins |
+| **Check-in** | Date and time, one of five moods, multiple activities and a note; editable at any time |
+| **History** | List view with search, filters, sorting and swipe actions, plus a monthly calendar |
+| **Statistics** | Day / week / month / year views with mood and activity breakdowns |
+| **Reports** | PDF or PNG export of your statistics |
+| **Manage** | Custom activities (drag to reorder) and custom emoji and names for the five moods |
+| **Settings** | Light / dark / system mode, theme color, text size, language, start page, PWA install, data export and import |
+| **Theme color** | 19 Material 3 palettes, plus **Auto**, which derives a palette from your device's accent color |
+| **Languages** | English, Tiếng Việt, or follow the device language |
+| **Fonts** | Uses your device's default system font |
 
-## Design system
+## Design
 
-Moody follows **Material 3 Expressive (2026)**: a teal colour scheme, large rounded shapes (28 px cards, pill buttons that morph to a 12 px corner when pressed), emphasized Google Sans Flex typography (rounded `ROND` axis for headlines), spring-based motion, tonal surfaces instead of borders, and a morphing loading indicator. Icons are thin-stroke ([Lucide](https://lucide.dev)).
+Moody follows **Material 3 Expressive**: large rounded shapes, pill buttons that morph on press, tonal surfaces, a flexible type scale and spring-based motion (with `prefers-reduced-motion` respected).
 
-**Single source of truth: [`src/styles/theme.css`](src/styles/theme.css)** — Material 3 colour roles (`--md-*`, light + `.dark`) generated from the default teal seed `#009688` (primary `#006a60` light / `#82d5c8` dark), plus the shape scale and spring easing tokens. Nothing else declares colors.
-
-```
-theme.css  ──►  index.css (--c-* roles + components)  ──►  tailwind.config.js  ──►  bg-surface · text-on-surface · bg-primary/10 …
-(--md-* tokens)  maps roles, defines buttons/FAB/…          maps roles to classes
-```
-
-- **Theme color (Settings):** users pick one of 10 palettes (teal by default, then green, cyan, blue, indigo, violet, pink, red, orange, yellow). Palettes are pre-generated in [`src/lib/palettes.js`](src/lib/palettes.js) (TonalSpot scheme, light + dark) and applied at runtime by overriding the `--md-*` tokens; the browser `theme-color` meta follows the active surface colour.
-- To add or change a colour: edit `SEEDS` in [`scripts/gen-theme.mjs`](scripts/gen-theme.mjs) and run `npm run gen:theme` — it rewrites `palettes.js` and the default blocks in `theme.css`.
-- Shape scale: `--shape-xs 4 · sm 8 · md 12 · lg 16 · xl 28 · xl-inc 32 · xxl 48 · full`, exposed as `rounded-*` in Tailwind.
-- Motion: `--spring-*-spatial` (slight overshoot, for position/size/shape) and `--spring-*-effects` (no overshoot, for colour/opacity); `prefers-reduced-motion` is respected.
-- App icon, favicon and OG image are generated by [`scripts/build-icons.py`](scripts/build-icons.py) (12-lobe "cookie" shape + face, teal). `favicon.svg` follows the browser's light/dark mode.
-- Chart colors read from CSS are resolved to hex via canvas (`readRole()` in `src/lib/theme.js`).
-
-## Landing page & navigation
-
-| State | Behaviour |
-|---|---|
-| First visit / signed out | Opens the landing page (`/#/welcome`). **Log in** → `/#/login`; **Get started** → guest mode. |
-| Signed in or guest | Goes straight to the app on every later visit; the landing page is skipped. |
-| Settings → Introduction | Opens the landing page again on demand. |
-| Log out | Returns to the landing page. |
-
-The share tags (Open Graph, Twitter Card, JSON-LD, canonical, hreflang, `robots.txt`, `sitemap.xml`) point at the production URL **https://moody-inky-iota.vercel.app/**.
-
-## Theme-aware toasts
-
-Toasts are Material 3 snackbars (inverse surface, `success` / `info` / `error` icon variants) and follow the theme in both light and dark mode.
+- **Color tokens** live in [`src/styles/theme.css`](src/styles/theme.css) (`--md-*`, light and `.dark`). [`src/index.css`](src/index.css) maps them to roles and components, and [`tailwind.config.js`](tailwind.config.js) exposes them as classes (`bg-surface`, `text-on-surface-variant`, …).
+- **Theme colors** are pre-generated in [`src/lib/palettes.js`](src/lib/palettes.js) from `SEEDS` in [`scripts/gen-theme.mjs`](scripts/gen-theme.mjs). Run `pnpm gen:theme` after editing the seeds.
+- **Auto color** reads the device accent color (CSS `AccentColor`) and builds a Material 3 palette from it at runtime. Browsers do not expose Android's wallpaper-based colors to web pages, so on devices that don't report an accent color Moody keeps the default teal.
+- **Icons** (favicon, PWA `any` / `maskable` / `monochrome`, Apple touch icon) are generated by [`scripts/build-icons.py`](scripts/build-icons.py).
 
 ## Getting started
 
-Requirements: **Node.js ≥ 18** and npm.
+Requirements: **Node.js 18+** and **[pnpm](https://pnpm.io/installation)**.
 
 ```bash
-git clone https://github.com/minhtrong67/Moody-MoodTracker.git moody
-cd moody
-npm install
-cp .env.example .env     # then fill in your Firebase config
-npm run dev
+pnpm install
+cp .env.example .env     # then add your Firebase config (optional)
+pnpm dev
 ```
 
-Open `http://localhost:5173`. **It works without Firebase** — the app falls back to guest mode (local data).
+Open `http://localhost:5173`. Moody works without Firebase: it falls back to guest mode with local data.
 
-### Firebase setup (optional)
+> The repository ships a `pnpm-workspace.yaml` that allows the few dependencies which need install scripts (`esbuild`, `core-js`, `protobufjs`), so `pnpm install` completes without extra prompts.
 
-1. Create a project in the [Firebase Console](https://console.firebase.google.com).
-2. **Authentication → Sign-in method** → enable **Google**.
-3. **Firestore Database** → create a database.
-4. **Project settings → Your apps** → create a Web app and copy the values into `.env`:
+## Firebase setup (optional)
 
-   | Variable | Meaning |
+1. Create a project in the [Firebase console](https://console.firebase.google.com).
+2. **Authentication → Sign-in method:** enable **Google**.
+3. **Firestore Database:** create a database.
+4. **Project settings → Your apps:** add a Web app and copy its values into `.env`:
+
+   | Variable | Value |
    |---|---|
    | `VITE_FIREBASE_API_KEY` | Web API key |
    | `VITE_FIREBASE_AUTH_DOMAIN` | `your-project.firebaseapp.com` |
@@ -141,9 +103,8 @@ Open `http://localhost:5173`. **It works without Firebase** — the app falls ba
    | `VITE_FIREBASE_STORAGE_BUCKET` | `your-project.appspot.com` |
    | `VITE_FIREBASE_MESSAGING_SENDER_ID` | Sender ID |
    | `VITE_FIREBASE_APP_ID` | App ID |
-   | `VITE_SITE_URL` | Deployed URL, no trailing `/` (canonical / Open Graph) |
 
-5. Restrict Firestore so each user can only access their own data:
+5. Restrict Firestore so users can only reach their own data:
 
    ```
    rules_version = '2';
@@ -156,71 +117,71 @@ Open `http://localhost:5173`. **It works without Firebase** — the app falls ba
    }
    ```
 
-> ⚠️ `.env` is git-ignored. **Never commit real keys or secrets** to a public repository.
+> `.env` is git-ignored. Never commit real keys to a public repository.
 
-## Tech stack
+## Data export and import
 
-| Area | Technology |
+**Settings → Data** exports everything (check-ins, activities and moods) as a single file, and imports it back.
+
+| Format | Structure |
 |---|---|
-| UI | React 18, React Router 6 (`HashRouter`) |
-| Build / PWA | Vite 5, `vite-plugin-pwa` (Workbox) |
-| Styling | Tailwind CSS 3 + Material 3 theme tokens |
-| Typography & icons | Google Sans Flex (`@fontsource-variable/google-sans-flex`, Vietnamese included), `lucide-react` |
-| Backend | Firebase Authentication (Google) + Cloud Firestore |
-| Charts | Recharts |
-| Reports | `html2canvas-pro` + jsPDF (loaded on demand) |
-| Import / export | `read-excel-file`, `write-excel-file`, `fflate` |
-| i18n | Lightweight custom translator (`src/i18n`) |
+| `.json` | `{ app, version, exportedAt, data: { entries, activities, moods } }` |
+| `.csv` | One table with a `type` column (`entry`, `activity` or `mood`) and the columns `id, date, time, mood, score, note, activities, key, emoji, label, color, custom` |
 
-## Project structure
-
-```
-├── index.html                  # SEO / Open Graph meta, theme bootstrap script, boot screen
-├── vite.config.js              # Vite + PWA (manifest) + chunk splitting
-├── tailwind.config.js          # Maps --c-* roles to Tailwind classes
-├── public/
-│   ├── sitemap.xml · robots.txt
-│   ├── landing/                    # landing page screenshots (webp, light/dark)
-│   └── icons/ · favicon · og-image.png
-├── screenshots/                # the 4 images used in this README
-└── src/
-    ├── styles/theme.css        # ★ default (teal) color tokens, shape + motion tokens
-    ├── lib/palettes.js         # generated — 10 selectable theme palettes
-    ├── index.css               # derived roles, typography, buttons, fields, motion
-    ├── pages/Landing.jsx · Login.jsx   # marketing page · sign-in
-    ├── lib/                    # session · theme · moodConfig · dateUtils · statsUtils · reportGenerator · dataTransfer
-    ├── components/             # AppShell · Sidebar · Dialog · TextField · Switch · Login …
-    ├── pages/                  # Dashboard · CheckIn · History · Statistics · Settings · Manage*
-    ├── context/ · hooks/       # Auth, MoodEntries, Activities, Moods, Toast
-    └── i18n/                   # vi.js · en.js
-```
-
-**Data model** — `users/{uid}/entries/{id}`: `date` (`YYYY-MM-DD`), `time` (ISO), `mood` (`great|good|okay|sad|angry`), `score` (1–5), `activities[]`, `note`. Custom activities / moods live in `users/{uid}/meta/*`; guest mode uses `localStorage`.
+Importing **merges** the file into your existing data and never deletes anything. Files must be `.json` or `.csv`, up to 10 MB. Cells that start with `=`, `+`, `-` or `@` are escaped on export so spreadsheets don't run them as formulas.
 
 ## Scripts
 
 | Command | Description |
 |---|---|
-| `npm run dev` | Dev server with HMR |
-| `npm run build` | Production build into `dist/` |
-| `npm run preview` | Preview the production build |
+| `pnpm dev` | Start the dev server with HMR |
+| `pnpm build` | Build for production into `dist/` |
+| `pnpm preview` | Preview the production build |
+| `pnpm gen:theme` | Regenerate theme palettes from `scripts/gen-theme.mjs` |
 
-Adding text: add the key to **both** `src/i18n/en.js` and `src/i18n/vi.js`, then use `const {{ t }} = useI18n()`.
+To add UI text, add the key to **both** `src/i18n/en.js` and `src/i18n/vi.js`, then use `const { t } = useI18n()`.
+
+## Project structure
+
+```
+├── index.html                 # SEO / Open Graph meta, theme bootstrap, boot screen
+├── vite.config.js             # Vite + PWA manifest + chunk splitting
+├── tailwind.config.js         # Maps --c-* color roles to Tailwind classes
+├── pnpm-workspace.yaml        # pnpm build-script allowlist
+├── scripts/
+│   ├── gen-theme.mjs          # Generates palettes.js and the default tokens in theme.css
+│   └── build-icons.py         # Generates favicon and app icons
+├── public/
+│   ├── icons/                 # PWA icons (any, maskable, monochrome)
+│   ├── landing/               # Welcome page screenshots (webp, light/dark)
+│   └── favicon · apple-touch-icon · og-image · robots.txt · sitemap.xml
+├── screenshots/               # Images used in this README
+└── src/
+    ├── styles/theme.css       # Default (teal) color tokens, shape and motion tokens
+    ├── index.css              # Color roles, typography, buttons, fields, motion
+    ├── lib/                   # theme · dynamicColor · palettes · dataTransfer · statsUtils · reportGenerator …
+    ├── components/            # AppShell · Sidebar · Dialog · TextField · ThemeColorPicker …
+    ├── pages/                 # Dashboard · CheckIn · History · Statistics · Settings · Manage* · Landing · Login
+    ├── context/ · hooks/      # Auth, entries, activities, moods, toast
+    └── i18n/                  # en.js · vi.js
+```
+
+**Data model** — `users/{uid}/entries/{id}`: `date` (`YYYY-MM-DD`), `time` (ISO), `mood` (`great | good | okay | sad | angry`), `score` (1–5), `activities[]`, `note`. Custom activities and moods live under `users/{uid}/meta/*`. Guest mode uses `localStorage`.
 
 ## Deployment
 
-Deploy `dist/` to any static host (Vercel, Netlify, Cloudflare Pages, Firebase Hosting). `HashRouter` means no SPA rewrites are required. Set `VITE_SITE_URL` before building, and add your domain to Firebase **Authentication → Settings → Authorized domains** for Google sign-in.
+Deploy `dist/` to any static host (Vercel, Netlify, Cloudflare Pages, Firebase Hosting). The app uses `HashRouter`, so no rewrite rules are required. For Google sign-in, add your domain under **Firebase → Authentication → Settings → Authorized domains**. Update the canonical and Open Graph URLs in `index.html` to your own domain.
 
 ## Browser support
 
-Modern evergreen browsers. The theme relies on `color-mix()` and CSS `linear-gradient`/variables: Chrome / Edge 111+, Safari 16.2+, Firefox 113+.
+Current versions of Chrome, Edge, Safari and Firefox (Chrome / Edge 111+, Safari 16.4+, Firefox 113+). Auto theme color needs `AccentColor` support (Chrome / Edge 110+, Safari 16.4+, Firefox 103+); otherwise the default teal is used.
 
 ## Contributing
 
-1. Fork the repo and create a branch: `git checkout -b feat/your-feature`.
-2. Keep to the design system: use theme tokens (`bg-surface`, `text-on-surface-variant`, `text-brand`…), never hard-coded colors.
-3. Make sure `npm run build` passes and add UI text to both languages.
-4. Open a pull request describing what changed and why.
+1. Fork the repository and create a branch: `git checkout -b feat/your-feature`.
+2. Use theme tokens (`bg-surface`, `text-on-surface-variant`, `text-brand`, …) instead of hard-coded colors.
+3. Make sure `pnpm build` passes and add UI text in both languages.
+4. Open a pull request that explains what changed and why.
 
 ## License
 

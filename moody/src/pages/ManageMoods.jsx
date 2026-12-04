@@ -64,8 +64,8 @@ export default function ManageMoods() {
         onCancel={() => setPendingReset(null)}
       />
 
-      <h1 className="t-headline-medium mb-1">{t('nav.moods')}</h1>
-      <p className="t-body-medium text-on-surface-variant mb-6">
+      <h1 className="sr-only">{t('nav.moods')}</h1>
+      <p className="t-body-medium text-on-surface-variant mb-5">
         {t('manageMoods.intro')}
       </p>
 

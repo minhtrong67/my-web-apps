@@ -1,6 +1,6 @@
 import { PALETTES } from './palettes'
-import { applyFont, getStoredFont } from './fonts'
 import { withThemeTransition } from './transition'
+import { readDeviceAccent, makePalette } from './dynamicColor'
 
 // Quản lý giao diện: chế độ sáng/tối/hệ thống, màu chủ đề (Material 3) và cỡ chữ.
 // Bảng màu Material 3 Expressive (seed teal) nằm trong src/styles/theme.css; chế độ tối bật bằng class `.dark` trên <html>.
@@ -8,6 +8,8 @@ const THEME_KEY = 'theme'
 const FONT_KEY = 'fontScale'
 const COLOR_KEY = 'themeColor'
 export const DEFAULT_THEME_COLOR = 'teal'
+export const AUTO_THEME_COLOR = 'auto'
+const AUTO_KEY = 'themeAutoPalette'
 
 const VALID_THEMES = ['light', 'dark', 'system']
 
@@ -41,7 +43,18 @@ const LEGACY_COLOR_IDS = { violet: 'deep-purple' }
 export function getStoredThemeColor() {
   const raw = read(COLOR_KEY)
   const v = LEGACY_COLOR_IDS[raw] || raw
+  if (v === AUTO_THEME_COLOR) return v
   return PALETTES.some((p) => p.id === v) ? v : DEFAULT_THEME_COLOR
+}
+
+// Bảng màu "Tự động" đã tính ở lần trước (để lần mở sau áp ngay, không bị nháy màu mặc định).
+export function getAutoPalette() {
+  try {
+    const p = JSON.parse(read(AUTO_KEY) || 'null')
+    return p?.light?.primary && p?.dark?.primary ? p : null
+  } catch {
+    return null
+  }
 }
 
 export function getStoredFontScale() {
@@ -111,12 +124,10 @@ export function setTheme(theme) {
   })
 }
 
-// Áp màu chủ đề: ghi đè các token --md-* bằng bảng màu đã sinh sẵn (src/lib/palettes.js).
-// Màu mặc định (teal) đã nằm trong theme.css nên chỉ cần gỡ phần ghi đè.
-export function applyThemeColor(id) {
+// Ghi đè các token --md-* bằng một bảng màu (pal = { light, dark }); pal = null → trả về teal mặc định trong theme.css.
+function writeOverride(pal) {
   const old = document.getElementById('md-theme-override')
-  const pal = PALETTES.find((p) => p.id === id)
-  if (!pal || id === DEFAULT_THEME_COLOR) {
+  if (!pal) {
     old?.remove()
   } else {
     const block = (o) => Object.entries(o).map(([k, v]) => `--md-${k}:${v}`).join(';')
@@ -127,12 +138,37 @@ export function applyThemeColor(id) {
   syncThemeColor(isDarkNow())
 }
 
-export function setThemeColor(id) {
+// Áp màu chủ đề: bảng dựng sẵn (src/lib/palettes.js) hoặc bảng "Tự động" đã lưu.
+export function applyThemeColor(id) {
+  if (id === AUTO_THEME_COLOR) return writeOverride(getAutoPalette())
+  const pal = PALETTES.find((p) => p.id === id)
+  writeOverride(!pal || id === DEFAULT_THEME_COLOR ? null : pal)
+}
+
+// Tính lại bảng màu "Tự động" từ màu nhấn hiện tại của thiết bị. Trả về { ok, changed }.
+export async function refreshAutoColor() {
+  const seed = readDeviceAccent()
+  if (!seed) {
+    write(AUTO_KEY, '')
+    return { ok: false, changed: false }
+  }
+  const prev = getAutoPalette()
+  if (prev?.seed === seed) return { ok: true, changed: false }
+  const pal = await makePalette(seed)
+  write(AUTO_KEY, JSON.stringify(pal))
+  return { ok: true, changed: true }
+}
+
+// Trả về { ok } — ok = false khi chọn "Tự động" nhưng thiết bị không cung cấp màu nhấn (app dùng teal mặc định).
+export async function setThemeColor(id) {
+  let ok = true
+  if (id === AUTO_THEME_COLOR) ok = (await refreshAutoColor()).ok
   write(COLOR_KEY, id === DEFAULT_THEME_COLOR ? '' : id)
   withThemeTransition(() => {
     applyThemeColor(id)
     window.dispatchEvent(new CustomEvent('themechange'))
   })
+  return { ok }
 }
 
 export function applyFontScale(scale) {
@@ -151,8 +187,19 @@ export function initTheme() {
 
   applyThemeColor(getStoredThemeColor())
   applyTheme(getStoredTheme())
+  // Chế độ "Tự động": cập nhật khi màu nhấn của thiết bị đổi (kiểm tra lại mỗi khi quay lại app).
+  const syncAuto = async () => {
+    if (getStoredThemeColor() !== AUTO_THEME_COLOR || document.hidden) return
+    const { changed } = await refreshAutoColor()
+    if (changed) {
+      applyThemeColor(AUTO_THEME_COLOR)
+      window.dispatchEvent(new CustomEvent('themechange'))
+    }
+  }
+  syncAuto()
+  window.addEventListener('focus', syncAuto)
+  document.addEventListener('visibilitychange', syncAuto)
   applyFontScale(getStoredFontScale())
-  applyFont(getStoredFont())
   const mq = window.matchMedia('(prefers-color-scheme: dark)')
   mq.addEventListener('change', () => {
     if (getStoredTheme() === 'system') {

@@ -98,23 +98,6 @@ export function useStreakPosts() {
 
   const remove = useCallback((id) => removeMany([id]), [removeMany])
 
-  /** Khôi phục một nhật ký vừa xóa (hoàn tác), giữ nguyên id và ngày tạo. */
-  const restore = useCallback(
-    async (row) => {
-      const batch = writeBatch(db)
-      batch.set(doc(colRef, row.id), {
-        post_date: row.post_date,
-        post_time: row.post_time,
-        duration: row.duration,
-        description: row.description || null,
-        created_at: row.created_at || serverTimestamp(),
-        updated_at: serverTimestamp(),
-      })
-      await batch.commit()
-    },
-    [colRef],
-  )
-
   /**
    * Nhập hàng loạt. Dòng trùng khóa tự nhiên với dữ liệu đang có sẽ ghi đè
    * mục đó; các dòng trùng nhau ngay trong tệp chỉ giữ dòng xuất hiện sau cùng.
@@ -152,5 +135,5 @@ export function useStreakPosts() {
     [items, colRef],
   )
 
-  return { items, loading, error, create, update, remove, restore, bulkCreate }
+  return { items, loading, error, create, update, remove, bulkCreate }
 }

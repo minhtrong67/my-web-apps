@@ -1,17 +1,21 @@
-// Xuất / nhập dữ liệu (Lịch sử check-in, Hoạt động, Tâm trạng) dưới dạng CSV, XLSX, JSON.
-// Thư viện xlsx chỉ được nạp lười khi người dùng thật sự xuất/nhập file .xlsx.
+// Xuất / nhập toàn bộ dữ liệu (check-in, hoạt động, tâm trạng) trong MỘT file .json hoặc .csv.
+//  • JSON: { app, version, exportedAt, data: { entries, activities, moods } }
+//  • CSV : một bảng duy nhất, cột `type` (entry | activity | mood) cho biết dòng thuộc loại nào.
+// File cũ (JSON/CSV của từng mục riêng lẻ) vẫn nhập được.
 
-export const FORMATS = ['csv', 'xlsx', 'json']
-
-export const DATASETS = {
-  entries: { headers: ['id', 'date', 'time', 'mood', 'score', 'note', 'activities', 'activity_labels'] },
-  activities: { headers: ['id', 'emoji', 'label', 'custom'] },
-  moods: { headers: ['key', 'emoji', 'label', 'score', 'color'] },
-}
+export const FORMATS = ['json', 'csv']
+export const IMPORT_EXTS = ['json', 'csv']
+export const MAX_IMPORT_BYTES = 10 * 1024 * 1024
 
 const LIST_SEP = ';'
+const NAMES = ['entries', 'activities', 'moods']
+const TYPE_OF = { entries: 'entry', activities: 'activity', moods: 'mood' }
+const NAME_OF = { entry: 'entries', activity: 'activities', mood: 'moods' }
 
-// ---------- Chuyển dữ liệu app → các dòng phẳng ----------
+// Cột của file CSV gộp (mỗi loại dùng một phần các cột).
+const CSV_HEADERS = ['type', 'id', 'date', 'time', 'mood', 'score', 'note', 'activities', 'key', 'emoji', 'label', 'color', 'custom']
+
+// ---------- Dữ liệu app → các dòng phẳng ----------
 
 export function entriesToRows(entries, activityById) {
   return entries.map((e) => {
@@ -29,13 +33,11 @@ export function entriesToRows(entries, activityById) {
   })
 }
 
-export function activitiesToRows(activities) {
-  return activities.map((a) => ({ id: a.id, emoji: a.emoji || '', label: a.label || '', custom: !!a.custom }))
-}
+export const activitiesToRows = (activities) =>
+  activities.map((a) => ({ id: a.id, emoji: a.emoji || '', label: a.label || '', custom: !!a.custom }))
 
-export function moodsToRows(moods) {
-  return moods.map((m) => ({ key: m.key, emoji: m.emoji, label: m.label, score: m.score, color: m.color }))
-}
+export const moodsToRows = (moods) =>
+  moods.map((m) => ({ key: m.key, emoji: m.emoji, label: m.label, score: m.score, color: m.color }))
 
 // ---------- Chống "CSV/Excel injection": ô bắt đầu bằng = + - @ bị Excel hiểu là công thức ----------
 
@@ -51,11 +53,11 @@ function toCsv(headers, rows) {
     return /[",\r\n;]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s
   }
   const lines = [headers.join(','), ...rows.map((r) => headers.map((h) => q(r[h])).join(','))]
-  return '﻿' + lines.join('\r\n') // BOM để Excel đọc đúng tiếng Việt / emoji
+  return '\ufeff' + lines.join('\r\n') // BOM để Excel đọc đúng tiếng Việt / emoji
 }
 
 function parseCsv(text) {
-  const src = text.replace(/^﻿/, '')
+  const src = text.replace(/^\ufeff/, '')
   const firstLine = src.split(/\r?\n/, 1)[0] || ''
   const delim = !firstLine.includes(',') && firstLine.includes(';') ? ';' : ','
   const rows = []
@@ -90,15 +92,15 @@ function parseCsv(text) {
   return rows
 }
 
-// Mảng các dòng (dòng đầu là tiêu đề) → mảng object, khóa tiêu đề viết thường.
+// Bảng (dòng đầu là tiêu đề) → mảng object, khóa tiêu đề viết thường.
 function tableToObjects(table) {
-  const nonEmpty = table.filter((r) => r.some((c) => c !== null && c !== undefined && String(c).trim() !== ''))
+  const nonEmpty = table.filter((r) => r.some((c) => String(c ?? '').trim() !== ''))
   if (nonEmpty.length < 2) return []
   const headers = nonEmpty[0].map((h) => String(h ?? '').trim().toLowerCase())
   return nonEmpty.slice(1).map((r) => {
     const o = {}
     headers.forEach((h, i) => {
-      if (h) o[h] = r[i] === null || r[i] === undefined ? '' : unescapeCell(r[i])
+      if (h) o[h] = unescapeCell(r[i] ?? '')
     })
     return o
   })
@@ -106,55 +108,14 @@ function tableToObjects(table) {
 
 // ---------- Xuất ----------
 
-async function sheetsToBlob(sheets) {
-  const { default: writeExcelFile } = await import('write-excel-file/universal')
-  return writeExcelFile(
-    sheets.map(({ name, headers, rows }) => ({
-      sheet: name,
-      data: [
-        headers.map((h) => ({ value: h, fontWeight: 'bold' })),
-        ...rows.map((r) =>
-          headers.map((h) => {
-            const v = r[h]
-            if (typeof v === 'number') return { value: v, type: Number }
-            if (typeof v === 'boolean') return { value: v, type: Boolean }
-            return { value: String(escapeCell(v ?? '')), type: String }
-          })
-        ),
-      ],
-    }))
-  ).toBlob()
-}
-
-// Xuất toàn bộ (Lịch sử check-in + Hoạt động + Tâm trạng) trong MỘT file:
-// json → 1 file; xlsx → 1 workbook 3 sheet; csv → 1 file .zip chứa 3 file .csv.
 // all = { entries, activities, moods } (mỗi mục là mảng dòng phẳng). Trả { blob, ext }.
-export async function buildExportAllBlob(format, all) {
-  const names = Object.keys(DATASETS)
+export function buildExportBlob(format, all) {
   if (format === 'json') {
     const payload = { app: 'moody', dataset: 'all', version: 1, exportedAt: new Date().toISOString(), data: all }
     return { blob: new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), ext: 'json' }
   }
-  if (format === 'xlsx') {
-    const blob = await sheetsToBlob(names.map((name) => ({ name, headers: DATASETS[name].headers, rows: all[name] || [] })))
-    return { blob, ext: 'xlsx' }
-  }
-  const { zipSync, strToU8 } = await import('fflate')
-  const files = {}
-  for (const name of names) files[`${name}.csv`] = strToU8(toCsv(DATASETS[name].headers, all[name] || []))
-  return { blob: new Blob([zipSync(files)], { type: 'application/zip' }), ext: 'zip' }
-}
-
-export async function buildExportBlob(format, dataset, rows) {
-  const headers = DATASETS[dataset].headers
-  if (format === 'json') {
-    const payload = { app: 'moody', dataset, version: 1, exportedAt: new Date().toISOString(), data: rows }
-    return new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
-  }
-  if (format === 'csv') {
-    return new Blob([toCsv(headers, rows)], { type: 'text/csv;charset=utf-8' })
-  }
-  return sheetsToBlob([{ name: dataset, headers, rows }])
+  const rows = NAMES.flatMap((name) => (all[name] || []).map((r) => ({ ...r, type: TYPE_OF[name] })))
+  return { blob: new Blob([toCsv(CSV_HEADERS, rows)], { type: 'text/csv;charset=utf-8' }), ext: 'csv' }
 }
 
 export function downloadBlob(blob, filename) {
@@ -170,62 +131,49 @@ export function downloadBlob(blob, filename) {
 
 // ---------- Nhập ----------
 
-export const MAX_IMPORT_BYTES = 10 * 1024 * 1024
-
-export const IMPORT_EXTS = ['csv', 'xlsx', 'json', 'zip']
-
 export function formatOfFile(file) {
   const ext = file.name.split('.').pop().toLowerCase()
   return IMPORT_EXTS.includes(ext) ? ext : null
 }
 
-const ALL_NAMES = Object.keys(DATASETS)
+const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x)
+const cleanList = (l) => (Array.isArray(l) ? l.filter(isObj) : null)
+
+// Đoán một bảng CSV cũ (không có cột `type`) thuộc mục nào dựa vào tên cột.
+function guessDataset(row) {
+  if ('mood' in row && 'date' in row) return 'entries'
+  if ('key' in row) return 'moods'
+  if ('label' in row) return 'activities'
+  return null
+}
 
 // Đọc file → { entries?, activities?, moods? } (mảng object thô, chưa kiểm tra nội dung).
-// Hỗ trợ file của từng mục lẫn file "xuất toàn bộ" (json / xlsx nhiều sheet / zip gồm các csv).
-// `only` (tùy chọn): chỉ lấy một mục; file của mục khác → lỗi 'mismatch'.
-export async function parseImportFile(file, only = null) {
+// Lỗi: 'format' (sai định dạng / quá lớn xử lý riêng 'size'), 'invalid' (không có dữ liệu hợp lệ), 'read' (không đọc được).
+export async function parseImportFile(file) {
   const format = formatOfFile(file)
   if (!format) throw new Error('format')
   if (file.size > MAX_IMPORT_BYTES) throw new Error('size')
   const out = {}
   try {
+    const text = await file.text()
     if (format === 'json') {
-      const json = JSON.parse(await file.text())
-      const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x)
-      const clean = (l) => (Array.isArray(l) ? l.filter(isObj) : null)
-      if (Array.isArray(json)) out[only || 'entries'] = clean(json)
-      else if (json?.dataset === 'all' && isObj(json.data)) {
-        for (const n of ALL_NAMES) if (clean(json.data[n])) out[n] = clean(json.data[n])
-      } else if (ALL_NAMES.includes(json?.dataset)) out[json.dataset] = clean(json.data)
-      else if (Array.isArray(json?.data)) out[only || 'entries'] = clean(json.data)
-    } else if (format === 'csv') {
-      if (!only) throw new Error('format') // CSV đơn lẻ không nói rõ là mục nào → chỉ nhập theo từng mục
-      out[only] = tableToObjects(parseCsv(await file.text()))
-    } else if (format === 'xlsx') {
-      const { default: readExcelFile } = await import('read-excel-file/universal')
-      const sheets = await readExcelFile(file)
-      const named = sheets.filter((sh) => ALL_NAMES.includes(String(sh.sheet).toLowerCase()))
-      if (named.length) for (const sh of named) out[String(sh.sheet).toLowerCase()] = tableToObjects(sh.data)
-      else if (sheets[0]) out[only || 'entries'] = tableToObjects(sheets[0].data)
+      const json = JSON.parse(text)
+      if (Array.isArray(json)) out.entries = cleanList(json)
+      else if (isObj(json?.data) && !Array.isArray(json.data)) {
+        for (const n of NAMES) if (cleanList(json.data[n])) out[n] = cleanList(json.data[n])
+      } else if (NAMES.includes(json?.dataset)) out[json.dataset] = cleanList(json.data)
     } else {
-      const { unzipSync, strFromU8 } = await import('fflate')
-      const files = unzipSync(new Uint8Array(await file.arrayBuffer()), { filter: (f) => f.size < MAX_IMPORT_BYTES })
-      for (const [name, bytes] of Object.entries(files)) {
-        const base = name.split('/').pop().replace(/\.csv$/i, '').toLowerCase()
-        if (ALL_NAMES.includes(base) && /\.csv$/i.test(name)) out[base] = tableToObjects(parseCsv(strFromU8(bytes)))
+      const rows = tableToObjects(parseCsv(text))
+      for (const r of rows) {
+        const name = NAME_OF[String(r.type || '').toLowerCase()] || (rows[0] && !('type' in rows[0]) ? guessDataset(rows[0]) : null)
+        if (name) (out[name] ||= []).push(r)
       }
     }
-  } catch (err) {
-    throw new Error(err?.message === 'format' ? 'format' : 'read')
+  } catch {
+    throw new Error('read')
   }
-  const found = ALL_NAMES.filter((n) => Array.isArray(out[n]))
+  const found = NAMES.filter((n) => Array.isArray(out[n]) && out[n].length)
   if (found.length === 0) throw new Error('invalid')
-  // CSV / mảng trần không nói rõ là mục nào: nhận theo `only`. File có nhãn mục thì phải khớp.
-  if (only) {
-    if (!Array.isArray(out[only])) throw new Error('mismatch')
-    return { [only]: out[only] }
-  }
   return Object.fromEntries(found.map((n) => [n, out[n]]))
 }
 
@@ -240,10 +188,6 @@ function splitList(v) {
 }
 
 function toIsoDate(v) {
-  if (v instanceof Date && !Number.isNaN(v.getTime())) {
-    const p = (n) => String(n).padStart(2, '0')
-    return `${v.getFullYear()}-${p(v.getMonth() + 1)}-${p(v.getDate())}`
-  }
   const s = str(v)
   const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/)
   if (!m) return null
@@ -252,7 +196,7 @@ function toIsoDate(v) {
 }
 
 function toIsoTime(v, date) {
-  const raw = v instanceof Date ? v : str(v)
+  const raw = str(v)
   const d = raw ? new Date(raw) : null
   if (d && !Number.isNaN(d.getTime())) return d.toISOString()
   return new Date(`${date}T12:00:00`).toISOString()
@@ -303,10 +247,9 @@ export function normalizeActivities(raw, defaultIds) {
       continue
     }
     const id = str(r.id)
-    const isDefault = defaultIds.includes(id)
     items.push({
       id: id || null,
-      isDefault,
+      isDefault: defaultIds.includes(id),
       emoji: str(r.emoji) || '🙂',
       label: label.slice(0, 60),
     })

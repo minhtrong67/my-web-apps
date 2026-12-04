@@ -13,10 +13,12 @@ const VARIANTS = {
   warning: { icon: AlertTriangle, surface: 'bg-tertiary-container text-on-tertiary-container', dot: 'bg-tertiary text-on-tertiary', live: 'polite' },
   error: { icon: CircleAlert, surface: 'bg-error-container text-on-error-container', dot: 'bg-error text-on-error', live: 'assertive' }
 }
-const DURATION = { error: 5500, warning: 4500 }
+// Ngắn gọn, tắt đúng lúc: thông báo thường 2,5 giây; cảnh báo 3,5 giây; lỗi 4 giây (cần thời gian đọc hơn).
+const DURATION = { default: 2500, info: 2500, success: 2500, warning: 3500, error: 4000 }
 const EXIT_MS = 200
 
-// Toast chỉ dành cho kết quả mà người dùng không tự nhìn thấy trên màn hình (xuất / nhập dữ liệu, lưu thất bại…).
+// Toast chỉ dành cho kết quả mà người dùng không tự nhìn thấy trên màn hình (xuất / nhập dữ liệu, lỗi lưu…).
+// Không dùng cho thao tác có kết quả hiện ngay trên giao diện (lưu check-in, xóa, đổi cài đặt).
 // showToast(message, { type: 'default' | 'info' | 'success' | 'warning' | 'error', duration })
 // Tạm dừng đếm giờ khi rê chuột / chạm giữ; đóng có animation.
 export function ToastProvider({ children }) {
@@ -25,7 +27,7 @@ export function ToastProvider({ children }) {
   const [leaving, setLeaving] = useState(false)
   const timerRef = useRef(null)
   const exitRef = useRef(null)
-  const durationRef = useRef(3000)
+  const durationRef = useRef(DURATION.default)
 
   const clearTimers = () => {
     clearTimeout(timerRef.current)
@@ -50,11 +52,16 @@ export function ToastProvider({ children }) {
   const showToast = useCallback((message, options = {}) => {
     clearTimers()
     const type = VARIANTS[options.type] ? options.type : 'default'
-    durationRef.current = options.duration || DURATION[type] || 3000
+    durationRef.current = options.duration || DURATION[type]
     setLeaving(false)
     setToast({ message, type, id: Date.now() })
     arm()
   }, [arm])
+
+  // Cho phần còn lại của giao diện (vd nút FAB) biết đang có toast để nhường chỗ.
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-toast', !!toast && !leaving)
+  }, [toast, leaving])
 
   const value = useMemo(() => ({ showToast }), [showToast])
   const variant = VARIANTS[toast?.type] || VARIANTS.default
@@ -73,7 +80,7 @@ export function ToastProvider({ children }) {
             key={toast.id}
             onPointerEnter={() => clearTimeout(timerRef.current)}
             onPointerLeave={() => !leaving && arm()}
-            className={`${leaving ? 'toast-exit' : 'toast-enter'} pointer-events-auto flex items-center gap-3 w-full max-w-md min-h-12 pl-3 pr-2 py-2 rounded-lg shadow-elev-3 ${variant.surface}`}
+            className={`${leaving ? 'toast-exit' : 'toast-enter'} pointer-events-auto flex items-center gap-3 w-fit max-w-full sm:max-w-md min-h-12 pl-3 pr-2 py-2 rounded-lg shadow-elev-3 ${variant.surface}`}
           >
             {Icon && (
               <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${variant.dot}`}>
@@ -81,9 +88,13 @@ export function ToastProvider({ children }) {
               </span>
             )}
             <p className={`flex-1 t-body-medium ${Icon ? '' : 'pl-1'}`}>{toast.message}</p>
-            <button onClick={dismiss} aria-label={t('common.close')} className="icon-btn icon-btn-sm state shrink-0">
-              <X size={16} />
-            </button>
+            {(toast.type === 'error' || toast.type === 'warning') ? (
+              <button onClick={dismiss} aria-label={t('common.close')} className="icon-btn icon-btn-sm state shrink-0">
+                <X size={16} />
+              </button>
+            ) : (
+              <span className="w-1 shrink-0" />
+            )}
           </div>
         )}
       </div>

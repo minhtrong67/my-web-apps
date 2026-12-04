@@ -11,7 +11,7 @@ export default function SegmentedButton({ options, value, onChange, className = 
             aria-pressed={selected}
             onClick={() => onChange(o.key)}
           >
-            {o.icon ? <o.icon size={16} /> : null}
+            {o.icon ? <o.icon size={16} className="hidden min-[440px]:block shrink-0" /> : null}
             <span className="truncate">{o.label}</span>
           </button>
         )

@@ -18,9 +18,9 @@ Streak Logger is a privacy-first progressive web app for people who build habits
 
 | Area | What you get |
 | --- | --- |
-| **Time Streak** | Live counter (years, months, days, hours, minutes, seconds) since your milestone, one-tap copy buttons and a countdown for future milestones. *Reset to now* moves the milestone to the current date and time without deleting it. |
-| **Streak Journal** | Add, edit and delete entries. Always-visible search, plus filters for time of day and date range. Sortable table on desktop, swipeable cards on mobile (swipe right to edit, left to delete). Deleting shows an **Undo** snackbar instead of a confirmation dialog. |
-| **Statistics** | Highlights and two pie charts (by month and by time of day) for the selected year. Export a PDF report or a PNG summary. |
+| **Time Streak** | Live counter (years, months, days, hours, minutes, seconds) since your milestone, labeled edit, reset and copy buttons and a countdown for future milestones. *Reset to now* asks for confirmation, then moves the milestone to the current date and time. |
+| **Streak Journal** | Add, edit and delete entries. Always-visible search, plus filters for time of day and date range. Sortable table on desktop, swipeable cards on mobile (swipe right to edit, left to delete). Editing saves right away; deleting always asks for confirmation. |
+| **Statistics** | Highlights and two pie charts (by month and by time of day) for the selected year, with a wavy progress bar per slice. Export the summary as a PNG image. |
 | **Settings** | Light, dark or system mode; theme color (19 presets or **Auto**); text size; language (English, Tiếng Việt or System); full data export and import; install prompt. |
 | **Backup** | Export everything (milestone and journal) as a single JSON or CSV file, and import either format back. |
 | **Offline friendly** | Installable PWA with an offline banner that appears only while the connection is down. |
@@ -33,7 +33,7 @@ The interface follows Material 3 Expressive and adapts to the window size.
 - **Adaptive forms**: full-screen sheet on mobile, centered dialog on larger screens.
 - **Color**: roles (`primary`, `surface-container-*`, `outline-variant`, …) are generated at runtime from the chosen theme color with the Material dynamic color algorithm (Vibrant variant), in light and dark. *Auto* reads the device accent color through the CSS `AccentColor` keyword, so it works where the browser exposes one (Windows, macOS, Linux, ChromeOS). Browsers do not expose Android's Material You wallpaper colors; there *Auto* falls back to the brand color.
 - **Shape and motion**: large radii, buttons that morph on press, spring easing for small elements, emphasized easing for page and sheet transitions, ripple and state layers. `prefers-reduced-motion` is respected.
-- **Feedback**: snackbars are reserved for errors, results that are not visible on screen and undo. Actions that already update the screen (save, copy, theme change) do not show one.
+- **Feedback**: snackbars are reserved for errors and results that are not visible on screen (for example an import summary). Actions that already update the screen (save, copy, theme change) do not show one.
 - **Typography**: the device's default system font. Text size is adjustable.
 
 ## Tech stack
@@ -41,7 +41,7 @@ The interface follows Material 3 Expressive and adapts to the window size.
 - **UI**: React 19, Vite, Tailwind CSS v4, Lucide icons
 - **Color**: `@material/material-color-utilities`
 - **Backend**: Firebase Authentication (Google) and Cloud Firestore
-- **Charts and reports**: Recharts, jsPDF with autotable
+- **Charts and image export**: Recharts and the Canvas API
 - **Data files**: PapaParse
 - **PWA**: `vite-plugin-pwa` (Workbox)
 - **Tooling**: pnpm, oxlint, sharp (icon generation)
@@ -158,7 +158,7 @@ src/
 ├─ lib/            Firebase initialization
 ├─ pages/          Login, Time Streak, Streak Journal, Statistics, Settings
 ├─ theme/          Brand logo geometry and Material color generation
-└─ utils/          Backup, dates, validation, statistics and PDF/PNG reports
+└─ utils/          Backup, dates, validation, statistics and the PNG report
 public/            Manifests, favicons, PWA icons and iOS splash screens
 scripts/           Icon generator
 ```

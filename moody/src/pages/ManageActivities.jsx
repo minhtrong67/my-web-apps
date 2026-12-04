@@ -163,8 +163,8 @@ export default function ManageActivities() {
         onCancel={() => setPendingDelete(null)}
       />
 
-      <h1 className="t-headline-medium mb-1">{t('nav.activities')}</h1>
-      <p className="t-body-medium text-on-surface-variant mb-6">
+      <h1 className="sr-only">{t('nav.activities')}</h1>
+      <p className="t-body-medium text-on-surface-variant mb-5">
         {t('manageActs.intro')}
       </p>
 

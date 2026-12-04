@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Download, FileImage, FileJson, FileText, FileDown } from 'lucide-react'
+import { ChevronDown, Download, FileJson, FileText } from 'lucide-react'
 import { useLang } from '../context/LangContext'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import Button from './ui/Button'
@@ -8,8 +8,6 @@ import Sheet from './ui/Sheet'
 const FORMAT_ICONS = {
   csv: FileText,
   json: FileJson,
-  pdf: FileDown,
-  png: FileImage,
 }
 
 function FormatItem({ format, onSelect, text }) {

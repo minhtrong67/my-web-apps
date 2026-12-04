@@ -91,7 +91,7 @@ export default function AppShell() {
       <button
         onClick={scrollToTop}
         aria-label={t('common.scrollTop')}
-        className={`state fixed right-4 md:right-6 z-20 w-12 h-12 rounded-lg bg-secondary-container text-on-secondary-container shadow-elev-2 flex items-center justify-center transition-[opacity,transform,border-radius] duration-300 ease-spring-fast active:rounded-md md:bottom-6 ${showAddFab ? 'bottom-[calc(var(--safe-bottom)+11.5rem)]' : 'bottom-[calc(var(--safe-bottom)+7rem)]'
+        className={`fab-lift state fixed right-4 md:right-6 z-20 w-12 h-12 rounded-lg bg-secondary-container text-on-secondary-container shadow-elev-2 flex items-center justify-center transition-[opacity,transform,border-radius] duration-300 ease-spring-fast active:rounded-md md:bottom-6 ${showAddFab ? 'bottom-[calc(var(--safe-bottom)+11.5rem)]' : 'bottom-[calc(var(--safe-bottom)+7rem)]'
           } ${showScrollTop ? 'opacity-100 scale-100' : 'opacity-0 scale-75 pointer-events-none'
           }`}
       >
@@ -102,7 +102,7 @@ export default function AppShell() {
       {showAddFab && <button
         onClick={() => openCheckIn()}
         aria-label={t('nav.newCheckin')}
-        className="state pop-in md:hidden fixed right-4 z-30 w-14 h-14 rounded-lg bg-primary-container text-on-primary-container shadow-elev-3 hover:shadow-elev-2 active:rounded-md active:scale-95 flex items-center justify-center transition-[box-shadow,border-radius,transform] duration-300 ease-spring-fast bottom-[calc(var(--safe-bottom)+6.5rem)]"
+        className="fab-lift state pop-in md:hidden fixed right-4 z-30 w-14 h-14 rounded-lg bg-primary-container text-on-primary-container shadow-elev-3 hover:shadow-elev-2 active:rounded-md active:scale-95 flex items-center justify-center transition-[box-shadow,border-radius,transform] duration-300 ease-spring-fast bottom-[calc(var(--safe-bottom)+6.5rem)]"
       >
         <Plus size={28} />
       </button>}

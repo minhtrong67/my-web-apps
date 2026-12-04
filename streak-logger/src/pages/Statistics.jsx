@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts'
-import { Clock, NotebookText, CalendarDays, TrendingUp, Sun, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Clock, FileImage, NotebookText, CalendarDays, TrendingUp, Sun, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useLang } from '../context/LangContext'
 import { useToast } from '../context/ToastContext'
 import { useMediaQuery } from '../hooks/useMediaQuery'
@@ -10,10 +10,10 @@ import { useNow } from '../hooks/useNow'
 import { computeElapsedParts } from '../utils/date'
 import { PERIOD_HEX } from '../utils/period'
 import { buildMetrics, buildPeriodCounts, buildPeriodSlices, buildSeries, buildTimeSlices, filterPostsInRange, getRange } from '../utils/stats'
-import { POST_COLUMNS } from '../utils/postExport'
 import { timestampSuffix } from '../utils/exportData'
 import PageHeader from '../components/ui/PageHeader'
-import ExportMenu from '../components/ExportMenu'
+import Button from '../components/ui/Button'
+import WavyProgress from '../components/ui/WavyProgress'
 import EmptyState from '../components/ui/EmptyState'
 import { SkeletonStatCard } from '../components/ui/Skeleton'
 import IconButton from '../components/ui/IconButton'
@@ -82,20 +82,20 @@ function renderPieLabel({ cx, cy, midAngle, outerRadius, payload }) {
   )
 }
 
-/** Chú thích (legend) đầy đủ của biểu đồ tròn: mỗi miếng có chấm màu, tên, số mục và phần trăm. */
+/** Chú thích của biểu đồ tròn: mỗi miếng có tên, số mục, phần trăm và một thanh tiến trình lượn sóng theo %. */
 function PieLegend({ slices }) {
   const { t } = useLang()
   return (
-    <ul className="mt-2 pt-4 border-t border-[var(--md-outline-variant)] grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
+    <ul className="mt-2 pt-5 border-t border-[var(--md-outline-variant)] grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
       {slices.map((s) => (
-        <li key={s.key} className="flex items-center justify-between gap-3 text-sm">
-          <span className="flex items-center gap-2 min-w-0">
-            <span className="w-3.5 h-3.5 rounded-full shrink-0" style={{ backgroundColor: s.color }} />
+        <li key={s.key} className="flex flex-col gap-1.5">
+          <div className="flex items-baseline justify-between gap-3 text-sm">
             <span className="font-semibold text-[var(--md-on-surface)] truncate">{s.name}</span>
-          </span>
-          <span className="tabular text-xs text-[var(--md-on-surface-variant)] shrink-0">
-            {s.count} {t('stats.entries')} · <span className="font-bold text-[var(--md-on-surface)]">{fmtPercent(s.percent)}</span>
-          </span>
+            <span className="tabular text-xs text-[var(--md-on-surface-variant)] shrink-0">
+              {s.count} {t('stats.entries')} · <span className="font-bold text-[var(--md-on-surface)]">{fmtPercent(s.percent)}</span>
+            </span>
+          </div>
+          <WavyProgress value={s.percent} color={s.color} label={`${s.name}: ${fmtPercent(s.percent)}`} />
         </li>
       ))}
     </ul>
@@ -138,6 +138,7 @@ export default function Statistics() {
   // Chỉ thống kê theo năm; offset 0 là năm hiện tại, -1 là năm trước...
   const rangeKey = 'year'
   const [offset, setOffset] = useState(0)
+  const [exporting, setExporting] = useState(false)
 
   const range = useMemo(() => getRange(rangeKey, now, offset), [rangeKey, now, offset])
   const rangePosts = useMemo(() => filterPostsInRange(posts, range), [posts, range])
@@ -152,12 +153,12 @@ export default function Statistics() {
   const timeSlices = useMemo(() => buildTimeSlices(series, range), [series, range])
   const periodSlices = useMemo(() => buildPeriodSlices(periodCounts, PERIOD_HEX), [periodCounts])
 
-  /** Xuất báo cáo: PDF chi tiết (kèm bảng nhật ký) hoặc PNG gọn (chỉ số liệu và hai biểu đồ tròn). */
-  const handleExportReport = async (format) => {
+  /** Xuất ảnh PNG gồm số liệu và hai biểu đồ tròn của năm đang xem. */
+  const handleExportPng = async () => {
+    setExporting(true)
     try {
-      const { exportStatsReport, exportStatsPng } = await import('../utils/report')
-      const base = `streak-logger-${t('exportDoc.fileSlug.report')}-${rangeKey}-${timestampSuffix()}`
-      const common = {
+      const { exportStatsPng } = await import('../utils/report')
+      await exportStatsPng({
         rangeKey,
         rangeLabel: range.label,
         cards: [
@@ -168,20 +169,12 @@ export default function Statistics() {
         ],
         timeSlices,
         periodSlices,
-      }
-      if (format === 'png') {
-        await exportStatsPng({ ...common, filename: `${base}.png` })
-      } else {
-        const rows = [...rangePosts].sort((a, b) => `${b.post_date} ${b.post_time}`.localeCompare(`${a.post_date} ${a.post_time}`))
-        await exportStatsReport({
-          ...common,
-          rows,
-          columns: POST_COLUMNS.filter((c) => c.key !== 'period').map((c) => ({ label: t(c.labelKey), value: (r) => c.get(r, t) })),
-          filename: `${base}.pdf`,
-        })
-      }
+        filename: `streak-logger-${t('exportDoc.fileSlug.report')}-${rangeKey}-${timestampSuffix()}.png`,
+      })
     } catch {
       toast.error(t('backup.exportError'))
+    } finally {
+      setExporting(false)
     }
   }
 
@@ -191,15 +184,9 @@ export default function Statistics() {
         title={t('stats.title')}
         subtitle={t('stats.subtitle')}
         actions={
-          <ExportMenu
-            variant="primary"
-            label={t('stats.exportReport')}
-            formats={['pdf', 'png']}
-            formatLabels={{ pdf: t('stats.exportPdfLabel'), png: t('stats.exportPngLabel') }}
-            onExport={handleExportReport}
-            disabled={loading || !hasData}
-            className="w-full sm:w-auto"
-          />
+          <Button icon={FileImage} loading={exporting} disabled={loading || !hasData} onClick={handleExportPng} className="w-full sm:w-auto">
+            {t('stats.exportReport')}
+          </Button>
         }
       />
 

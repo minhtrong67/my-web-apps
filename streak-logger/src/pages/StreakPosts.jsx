@@ -18,6 +18,7 @@ import Toolbar from "../components/ui/Toolbar";
 import Button from "../components/ui/Button";
 import Select from "../components/ui/Select";
 import Input from "../components/ui/Input";
+import ConfirmDialog from "../components/ui/ConfirmDialog";
 import EmptyState from "../components/ui/EmptyState";
 import IconButton from "../components/ui/IconButton";
 import Badge from "../components/ui/Badge";
@@ -44,7 +45,6 @@ export default function StreakPosts() {
     create,
     update,
     remove,
-    restore,
   } = useStreakPosts();
 
   const [search, setSearch] = useState("");
@@ -54,6 +54,7 @@ export default function StreakPosts() {
   const [toDate, setToDate] = useState("");
   const [page, setPage] = useState(1);
   const [formOpen, setFormOpen] = useState(false);
+  const [deleting, setDeleting] = useState(null);
   const [editing, setEditing] = useState(null);
 
   const sortOptions = [
@@ -154,19 +155,13 @@ export default function StreakPosts() {
     }
   };
 
-  /** Xóa ngay và cho phép hoàn tác trong vài giây (thay cho hộp thoại xác nhận). */
-  const handleDelete = async (row) => {
+  /** Xóa sau khi người dùng đã xác nhận trong hộp thoại. */
+  const confirmDelete = async () => {
     try {
-      await remove(row.id);
-      toast.info(t("toast.deleted"), {
-        action: {
-          label: t("common.undo"),
-          onClick: () =>
-            restore(row).catch(() => toast.error(t("toast.error"))),
-        },
-      });
-    } catch {
+      await remove(deleting.id);
+    } catch (err) {
       toast.error(t("toast.error"));
+      throw err;
     }
   };
 
@@ -369,7 +364,7 @@ export default function StreakPosts() {
                               tone="danger"
                               icon={Trash2}
                               label={t("common.delete")}
-                              onClick={() => handleDelete(row)}
+                              onClick={() => setDeleting(row)}
                             />
                           </div>
                         </td>
@@ -395,7 +390,7 @@ export default function StreakPosts() {
                 <SwipeRow
                   key={row.id}
                   onSwipeRight={() => openEdit(row)}
-                  onSwipeLeft={() => handleDelete(row)}
+                  onSwipeLeft={() => setDeleting(row)}
                   className="stagger-item"
                 >
                   <div
@@ -451,6 +446,17 @@ export default function StreakPosts() {
 
 
       <Fab icon={Plus} label={t("common.addNew")} onClick={openAdd} />
+      <ConfirmDialog
+        open={!!deleting}
+        onClose={() => setDeleting(null)}
+        onConfirm={confirmDelete}
+        title={t("streakPost.deleteTitle")}
+        body={t("streakPost.deleteBody", {
+          date: deleting
+            ? `${formatDateOnly(deleting.post_date)} ${deleting.post_time?.slice(0, 5) || ""}`.trim()
+            : "",
+        })}
+      />
     </div>
   );
 }

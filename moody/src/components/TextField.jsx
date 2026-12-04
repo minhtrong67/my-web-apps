@@ -4,10 +4,10 @@ import Select, { optionsFromChildren } from './Select'
 // Ô nhập liệu phẳng: nhãn nằm phía trên, viền mảnh, vòng focus theo --ring của theme.
 // - as="input" (mặc định) | "textarea" | "select" (dropdown tự dựng, xem Select.jsx)
 // - leading: icon đứng đầu
-// (alwaysFloat / fieldBg còn được nhận để tương thích với nơi gọi cũ nhưng không còn tác dụng.)
+// - hideLabel: ẩn nhãn khỏi màn hình nhưng vẫn giữ cho trình đọc màn hình
 const TextField = forwardRef(function TextField(
   // eslint-disable-next-line no-unused-vars
-  { label, as = 'input', alwaysFloat, leading, className = '', fieldBg, children, placeholder, id, ...props },
+  { label, as = 'input', leading, className = '', hideLabel, children, placeholder, id, ...props },
   ref
 ) {
   const Tag = as
@@ -15,7 +15,7 @@ const TextField = forwardRef(function TextField(
   const fieldId = id || autoId
   return (
     <div className={`field ${className}`}>
-      <label htmlFor={fieldId}>{label}</label>
+      <label htmlFor={fieldId} className={hideLabel ? 'sr-only' : undefined}>{label}</label>
       <div className="field-control">
         {leading && <span className="field-icon" style={{ left: 12 }}>{leading}</span>}
         {as === 'select' ? (

@@ -31,11 +31,11 @@ export default function History() {
   const activityById = useMemo(() => Object.fromEntries(activities.map((a) => [a.id, a])), [activities]);
 
   return (
-    <div className="page page-enter">
-      <h1 className="t-headline-medium mb-4 pt-2">{t("history.title")}</h1>
+    <div className="page page-enter pt-2">
+      <h1 className="sr-only">{t("history.title")}</h1>
 
       <SegmentedButton
-        className="mb-5 md:max-w-sm"
+        className="mb-4 md:max-w-xs"
         value={view}
         onChange={setView}
         options={[
