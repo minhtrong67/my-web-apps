@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Sun, Moon, Monitor, Smartphone, Download, Upload, LogOut, ChevronRight, Sparkles, Loader2 } from '../components/icons'
 import SegmentedButton from '../components/SegmentedButton'
 import TextField from '../components/TextField'
+import LogoutConfirm from '../components/LogoutConfirm'
 import ThemeColorPicker from '../components/ThemeColorPicker'
 import { todayISO } from '../lib/dateUtils'
 import { START_PAGES, getStartPage, setStartPage } from '../lib/startPage'
@@ -33,7 +34,8 @@ import { getStoredTheme, getStoredFontScale, setTheme, setFontScale } from '../l
 const FONT_SIZES = ['0.9', '1', '1.15']
 
 export default function Settings() {
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
+  const [logoutOpen, setLogoutOpen] = useState(false)
   const { entries, importEntries } = useMoodEntries()
   const { activities, importActivities } = useActivities()
   const { moods, importMoods } = useMoods()
@@ -126,6 +128,7 @@ export default function Settings() {
   return (
     <div className="page page-narrow page-enter pt-2 pb-4">
       <h1 className="sr-only">{t('settings.title')}</h1>
+      <LogoutConfirm open={logoutOpen} onClose={() => setLogoutOpen(false)} />
 
       {user && (
         <Group>
@@ -137,7 +140,7 @@ export default function Settings() {
               <p className="t-title-medium truncate">{user.displayName}</p>
               <p className="t-body-medium text-on-surface-variant truncate">{user.email}</p>
             </div>
-            <button onClick={logout} className="btn btn-text-error state shrink-0">
+            <button onClick={() => setLogoutOpen(true)} className="btn btn-text-error state shrink-0">
               <LogOut size={18} /> {t('common.logout')}
             </button>
           </div>

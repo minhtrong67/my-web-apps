@@ -1,6 +1,6 @@
 import { readRole } from './theme'
 
-// Xuất PDF / PNG bằng cách CHỤP TRỰC TIẾP vùng nội dung đang hiển thị trên trang Thống kê
+// Xuất ảnh PNG bằng cách CHỤP TRỰC TIẾP vùng nội dung đang hiển thị trên trang Thống kê
 // (từ các thẻ chỉ số đến hết 2 biểu đồ và 2 thanh tiến độ), nên kết quả giống hệt những gì người dùng thấy,
 // đúng cả giao diện sáng/tối. Bộ lọc (kỳ, điều hướng ngày) nằm ngoài vùng chụp nên không xuất hiện.
 // html2canvas-pro được nạp khi bấm xuất để trang Thống kê mở nhanh hơn.
@@ -31,16 +31,6 @@ function download(url, name) {
   document.body.appendChild(a)
   a.click()
   a.remove()
-}
-
-// PDF: một trang có kích thước đúng bằng ảnh chụp (không bị cắt ngang biểu đồ / thanh tiến độ).
-export async function exportStatsPdf({ node, periodLabel }) {
-  const [canvas, { default: jsPDF }] = await Promise.all([capture(node), import('jspdf')])
-  const w = canvas.width / SCALE
-  const h = canvas.height / SCALE
-  const pdf = new jsPDF({ unit: 'px', format: [w, h], orientation: w > h ? 'landscape' : 'portrait', hotfixes: ['px_scaling'] })
-  pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, w, h)
-  pdf.save(`moody-stats-${fileSafeLabel(periodLabel)}.pdf`)
 }
 
 export async function exportStatsImage({ node, periodLabel }) {

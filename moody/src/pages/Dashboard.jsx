@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import LogoutConfirm from "../components/LogoutConfirm";
 import { useCheckIn } from "../context/CheckInContext";
 import { Pencil, ArrowRight, NotebookPen, Flame, TrendingUp, CalendarCheck2, ChevronRight } from "../components/icons";
 import { useAuth } from "../context/AuthContext";
@@ -11,7 +12,8 @@ import { TodayCardSkeleton, DashboardBodySkeleton } from "../components/PageSkel
 import { calcStreak, daysOfWeek, todayISO, relativeDateLabel } from "../lib/dateUtils";
 
 export default function Dashboard() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
+  const [logoutOpen, setLogoutOpen] = useState(false);
   const { entries, loading } = useMoodEntries();
   const { activities } = useActivities();
   const { moodByKey } = useMoods();
@@ -49,6 +51,7 @@ export default function Dashboard() {
 
   return (
     <div className="page page-enter">
+      <LogoutConfirm open={logoutOpen} onClose={() => setLogoutOpen(false)} />
       <div className="lg:grid lg:grid-cols-2 lg:gap-10 lg:items-start">
         {/* Cột trái: lời chào, thẻ hôm nay, số liệu */}
         <div>
@@ -66,7 +69,7 @@ export default function Dashboard() {
                 </h1>
               </div>
               {user?.photoURL && (
-                <button onClick={logout} title={t("common.logout")} className="state shrink-0 ml-3 rounded-full">
+                <button onClick={() => setLogoutOpen(true)} title={t("common.logout")} className="state shrink-0 ml-3 rounded-full">
                   <img src={user.photoURL} alt={t("common.logout")} width="40" height="40" className="w-10 h-10 rounded-full" referrerPolicy="no-referrer" />
                 </button>
               )}

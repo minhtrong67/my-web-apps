@@ -27,7 +27,7 @@ export default defineConfig({
         id: '/',
         name: 'Moody — Nhật ký tâm trạng',
         short_name: 'Moody',
-        description: 'Theo dõi tâm trạng mỗi ngày, xem xu hướng và xuất báo cáo',
+        description: 'Theo dõi tâm trạng mỗi ngày, xem xu hướng và lưu ảnh thống kê',
         lang: 'vi',
         dir: 'ltr',
         start_url: '/',

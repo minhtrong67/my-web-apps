@@ -30,30 +30,35 @@ export default function History() {
 
   const activityById = useMemo(() => Object.fromEntries(activities.map((a) => [a.id, a])), [activities]);
 
+  const tabs = (
+    <SegmentedButton
+      className="segmented-lg"
+      value={view}
+      onChange={setView}
+      options={[
+        { key: "list", label: t("history.list"), icon: List },
+        { key: "calendar", label: t("history.calendar"), icon: CalendarIcon },
+      ]}
+    />
+  );
+
   return (
     <div className="page page-enter pt-2">
       <h1 className="sr-only">{t("history.title")}</h1>
 
-      <SegmentedButton
-        className="mb-4 md:max-w-xs"
-        value={view}
-        onChange={setView}
-        options={[
-          { key: "list", label: t("history.list"), icon: List },
-          { key: "calendar", label: t("history.calendar"), icon: CalendarIcon },
-        ]}
-      />
-
       {view === "list" ? (
-        <ListView loading={loading} entries={entries} deleteEntry={deleteEntry} activityById={activityById} moodByKey={moodByKey} moods={moods} />
+        <ListView tabs={tabs} loading={loading} entries={entries} deleteEntry={deleteEntry} activityById={activityById} moodByKey={moodByKey} moods={moods} />
       ) : (
-        <CalendarView loading={loading} entries={entries} activityById={activityById} moodByKey={moodByKey} moods={moods} />
+        <>
+          <div className="mb-5 md:max-w-xs">{tabs}</div>
+          <CalendarView loading={loading} entries={entries} activityById={activityById} moodByKey={moodByKey} moods={moods} />
+        </>
       )}
     </div>
   );
 }
 
-function ListView({ loading, entries, deleteEntry, activityById, moodByKey, moods }) {
+function ListView({ tabs, loading, entries, deleteEntry, activityById, moodByKey, moods }) {
   const { openCheckIn } = useCheckIn();
   const { t, locale } = useI18n();
   const [period, setPeriod] = useSessionState("history.period", "all");
@@ -120,53 +125,69 @@ function ListView({ loading, entries, deleteEntry, activityById, moodByKey, mood
         onCancel={() => setPendingDelete(null)}
       />
 
-      {/* Bố cục dạng cột: thanh tìm kiếm + bộ lọc nằm trên, danh sách thẻ nằm dưới (lưới đều nhau trên màn hình lớn). */}
+      {/* Thanh công cụ: [tabs] [tìm kiếm] [bộ lọc] cùng một hàng cao 48px (xếp dọc trên điện thoại); bảng lọc mở ngay bên dưới. */}
       <div className="flex flex-col gap-4">
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-4 lg:items-start space-y-3 lg:space-y-0">
-          <div className="relative">
-            <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t("history.searchPlaceholder")}
-              aria-label={t("history.search")}
-              className="field-input has-leading"
-            />
-          </div>
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-3">
+            <div className="md:w-72 md:shrink-0">{tabs}</div>
 
-          <div className="card-filled overflow-hidden">
-            <button onClick={() => setFiltersOpen((v) => !v)} className="state w-full flex items-center gap-3 px-4 h-11" aria-expanded={filtersOpen}>
-              <SlidersHorizontal size={18} className="text-on-surface-variant shrink-0" />
-              <span className="flex-1 text-left t-title-small">{t("history.filters")}</span>
-              {activeFilterCount > 0 && (
-                <span className="min-w-6 h-6 px-1.5 rounded-full bg-primary text-on-primary t-label-small flex items-center justify-center shrink-0">
-                  {activeFilterCount}
-                </span>
-              )}
-              <ChevronDown size={24} className={`text-on-surface-variant shrink-0 transition-transform duration-200 ${filtersOpen ? "rotate-180" : ""}`} />
-            </button>
-
-            {filtersOpen && (
-              <div className="px-4 pb-4 pt-3 pop-in">
-                <div className="space-y-4 md:space-y-0 md:grid md:grid-cols-3 md:gap-3">
-                  <TextField as="select" label={t("history.period")} value={period} onChange={(e) => setPeriod(e.target.value)}>
-                    {PERIOD_KEYS.map((k) => (<option key={k} value={k}>{t(`history.period.${k}`)}</option>))}
-                  </TextField>
-                  <TextField as="select" label={t("history.mood")} value={moodFilter} onChange={(e) => setMoodFilter(e.target.value)}>
-                    <option value="all">{t("history.allMoods")}</option>
-                    {moods.map((m) => (<option key={m.key} value={m.key}>{m.emoji} {m.label}</option>))}
-                  </TextField>
-                  <TextField as="select" label={t("history.sort")} value={sort} onChange={(e) => setSort(e.target.value)}>
-                    {SORT_KEYS.map((k) => (<option key={k} value={k}>{t(`history.sort.${k}`)}</option>))}
-                  </TextField>
-                </div>
-                <button type="button" onClick={resetFilters} disabled={activeFilterCount === 0} className="btn btn-tonal btn-block state justify-center mt-4">
-                  <RotateCcw size={18} />
-                  {t("history.resetFilters")}
-                </button>
+            <div className="flex items-center gap-2 md:flex-1 min-w-0">
+              <div className="relative flex-1 min-w-0">
+                <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" />
+                <input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={t("history.searchPlaceholder")}
+                  aria-label={t("history.search")}
+                  className="field-input field-input-lg has-leading"
+                />
               </div>
-            )}
+              <button
+                type="button"
+                onClick={() => setFiltersOpen((v) => !v)}
+                aria-expanded={filtersOpen}
+                aria-label={t("history.filters")}
+                title={t("history.filters")}
+                style={{ "--btn-h": "48px" }}
+                className={`btn state shrink-0 max-md:!px-0 max-md:w-12 ${filtersOpen || activeFilterCount > 0 ? "btn-tonal" : "btn-outlined"}`}
+              >
+                <span className="relative flex">
+                  <SlidersHorizontal size={20} />
+                  {activeFilterCount > 0 && (
+                    <span className="md:hidden absolute -top-2 -right-2 min-w-4 h-4 px-1 rounded-full bg-primary text-on-primary text-[10px] leading-4 font-bold text-center">
+                      {activeFilterCount}
+                    </span>
+                  )}
+                </span>
+                <span className="hidden md:inline">{t("history.filters")}</span>
+                {activeFilterCount > 0 && (
+                  <span className="hidden md:flex min-w-5 h-5 px-1.5 rounded-full bg-primary text-on-primary t-label-small items-center justify-center">
+                    {activeFilterCount}
+                  </span>
+                )}
+                <ChevronDown size={18} className={`hidden md:block transition-transform duration-200 ${filtersOpen ? "rotate-180" : ""}`} />
+              </button>
+            </div>
           </div>
+
+          {filtersOpen && (
+            <div className="card-filled p-4 pop-in grid gap-3 md:grid-cols-[repeat(3,minmax(0,1fr))_auto] md:items-end">
+              <TextField as="select" label={t("history.period")} value={period} onChange={(e) => setPeriod(e.target.value)}>
+                {PERIOD_KEYS.map((k) => (<option key={k} value={k}>{t(`history.period.${k}`)}</option>))}
+              </TextField>
+              <TextField as="select" label={t("history.mood")} value={moodFilter} onChange={(e) => setMoodFilter(e.target.value)}>
+                <option value="all">{t("history.allMoods")}</option>
+                {moods.map((m) => (<option key={m.key} value={m.key}>{m.emoji} {m.label}</option>))}
+              </TextField>
+              <TextField as="select" label={t("history.sort")} value={sort} onChange={(e) => setSort(e.target.value)}>
+                {SORT_KEYS.map((k) => (<option key={k} value={k}>{t(`history.sort.${k}`)}</option>))}
+              </TextField>
+              <button type="button" onClick={resetFilters} disabled={activeFilterCount === 0} style={{ "--btn-h": "56px" }} className="btn btn-tonal state justify-center">
+                <RotateCcw size={18} />
+                {t("history.resetFilters")}
+              </button>
+            </div>
+          )}
         </div>
 
         <div>

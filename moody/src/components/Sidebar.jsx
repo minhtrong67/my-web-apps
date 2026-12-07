@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useCheckIn } from '../context/CheckInContext'
+import LogoutConfirm from './LogoutConfirm'
 import { Home, HistoryIcon, BarChart3, Settings, ListPlus, Smile, Plus } from './icons'
 import { useI18n } from '../i18n'
 import { useAuth } from '../context/AuthContext'
@@ -20,10 +21,12 @@ export const NAV_MANAGE = [
 
 function DrawerBody({ onNavigate }) {
   const { t } = useI18n()
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
+  const [logoutOpen, setLogoutOpen] = useState(false)
   const { openCheckIn } = useCheckIn()
   return (
     <>
+      <LogoutConfirm open={logoutOpen} onClose={() => setLogoutOpen(false)} />
       <div className="flex items-center gap-2.5 px-5 h-16 shrink-0">
         <img src="/icons/icon-192.png" alt="" width="36" height="36" className="w-9 h-9 rounded-lg" />
         <span className="t-headline-small text-primary">Moody</span>
@@ -60,7 +63,7 @@ function DrawerBody({ onNavigate }) {
             <p className="t-title-small truncate">{user.displayName}</p>
             <p className="t-label-small text-on-surface-variant truncate">{user.email}</p>
           </div>
-          <button onClick={logout} aria-label={t('common.logout')} title={t('common.logout')} className="icon-btn state text-on-surface-variant shrink-0">
+          <button onClick={() => setLogoutOpen(true)} aria-label={t('common.logout')} title={t('common.logout')} className="icon-btn state text-on-surface-variant shrink-0">
             <LogOut size={20} />
           </button>
         </div>

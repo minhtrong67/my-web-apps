@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import WavyProgress from '../components/WavyProgress'
 import { useSessionState, reviveDate } from '../hooks/useSessionState'
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts'
-import { ChevronLeft, ChevronRight, FileDown, Image as ImageIcon, Loader2, Smile, CalendarCheck2, Flame, Heart } from '../components/icons'
+import { ChevronLeft, ChevronRight, Image as ImageIcon, Loader2, Smile, CalendarCheck2, Flame, Heart } from '../components/icons'
 import { useMoodEntries } from '../hooks/useMoodEntries'
 import { useActivities } from '../hooks/useActivities'
 import { useThemeColors, useIsDark } from '../hooks/useIsDark'
@@ -11,7 +11,7 @@ import { useMoods } from '../hooks/useMoods'
 import { useI18n } from '../i18n'
 import { calcStreak } from '../lib/dateUtils'
 import { latestByDate, periodLabel, moodDistribution, getBuckets } from '../lib/statsUtils'
-import { exportStatsPdf, exportStatsImage } from '../lib/reportGenerator'
+import { exportStatsImage } from '../lib/reportGenerator'
 import { StatsBodySkeleton } from '../components/PageSkeleton'
 import SegmentedButton from '../components/SegmentedButton'
 
@@ -26,7 +26,7 @@ export default function Statistics() {
   const loading = entriesLoading || activitiesLoading || moodsLoading
   const [period, setPeriod] = useSessionState('stats.period', 'month')
   const [cursor, setCursor] = useSessionState('stats.cursor', () => new Date(), { revive: reviveDate })
-  const [exporting, setExporting] = useState(null)
+  const [exporting, setExporting] = useState(false)
   const captureRef = useRef(null) // vùng được chụp khi xuất PDF/PNG
   // Màu literal (không dùng CSS var) để SVG của Recharts hiển thị đúng ở mọi theme / màu chủ đề.
   const c = useThemeColors()
@@ -75,13 +75,12 @@ export default function Statistics() {
     setCursor(d)
   }
 
-  async function runExport(kind) {
-    setExporting(kind)
+  async function runExport() {
+    setExporting(true)
     try {
-      const args = { node: captureRef.current, periodLabel: label }
-      await (kind === 'pdf' ? exportStatsPdf(args) : exportStatsImage(args))
+      await exportStatsImage({ node: captureRef.current, periodLabel: label })
     } finally {
-      setExporting(null)
+      setExporting(false)
     }
   }
 
@@ -127,16 +126,10 @@ export default function Statistics() {
           <button onClick={() => shiftCursor(1)} aria-label={t('stats.next')} className="icon-btn state"><ChevronRight size={24} /></button>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0" role="group" aria-label={t('stats.export')}>
-          <button onClick={() => runExport('pdf')} disabled={!!exporting || !hasData} className="btn btn-tonal state">
-            {exporting === 'pdf' ? <Loader2 size={18} /> : <FileDown size={18} />}
-            PDF
-          </button>
-          <button onClick={() => runExport('image')} disabled={!!exporting || !hasData} className="btn btn-tonal state">
-            {exporting === 'image' ? <Loader2 size={18} /> : <ImageIcon size={18} />}
-            PNG
-          </button>
-        </div>
+        <button onClick={runExport} disabled={exporting || !hasData} className="btn btn-tonal state md:shrink-0">
+          {exporting ? <Loader2 size={18} /> : <ImageIcon size={18} />}
+          {t('stats.exportImage')}
+        </button>
       </div>
 
       {/* Vùng chụp khi xuất: thẻ chỉ số + 2 biểu đồ + 2 thanh tiến độ (-m/p để ảnh có lề đều, không đổi bố cục) */}

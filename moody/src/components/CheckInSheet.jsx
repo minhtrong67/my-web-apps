@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Plus, Check, X, Settings2, Loader2 } from './icons'
 import BottomSheet from './BottomSheet'
-import ConfirmDialog from './ConfirmDialog'
 import TextField from './TextField'
 import { useMoodEntries } from '../hooks/useMoodEntries'
 import { useActivities } from '../hooks/useActivities'
@@ -47,7 +46,6 @@ function CheckInForm({ open, request, onClose, t }) {
   const [note, setNote] = useState(existing?.note ?? '')
   const [datetime, setDatetime] = useState(defaultDatetime)
   const [saving, setSaving] = useState(false)
-  const [confirmSaveOpen, setConfirmSaveOpen] = useState(false)
 
   // Dữ liệu có thể tải xong sau khi sheet đã mở → đồng bộ form khi bản ghi tương ứng xuất hiện.
   useEffect(() => {
@@ -87,10 +85,8 @@ function CheckInForm({ open, request, onClose, t }) {
       }
       if (existing) await updateEntry(existing.id, payload)
       else await addEntry(payload)
-      setConfirmSaveOpen(false)
       onClose()
     } catch {
-      setConfirmSaveOpen(false)
       showToast(t('checkin.saveFailed'), { type: 'error' })
     } finally {
       setSaving(false)
@@ -99,8 +95,7 @@ function CheckInForm({ open, request, onClose, t }) {
 
   function handleSave() {
     if (!mood || saving) return
-    if (existing) setConfirmSaveOpen(true)
-    else performSave()
+    performSave()
   }
 
   const footer = (
@@ -129,15 +124,6 @@ function CheckInForm({ open, request, onClose, t }) {
       onClose={onClose}
       footer={footer}
     >
-      <ConfirmDialog
-        open={confirmSaveOpen}
-        title={t('checkin.confirmTitle')}
-        description={t('checkin.confirmText')}
-        confirmLabel={t('common.update')}
-        onConfirm={performSave}
-        onCancel={() => setConfirmSaveOpen(false)}
-      />
-
       {dataLoading ? (
         <FormSkeleton />
       ) : (

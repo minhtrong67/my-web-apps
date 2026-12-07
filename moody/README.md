@@ -44,7 +44,7 @@ Check in within seconds, look back at your trends and export your data — in li
 
 ## Overview
 
-Moody lets you log how you feel in a few seconds: pick one of five moods, tag the activities of your day and jot a short note. Browse your history as a list or a monthly calendar, study your trends in charts, or export a PDF / PNG report.
+Moody lets you log how you feel in a few seconds: pick one of five moods, tag the activities of your day and jot a short note. Browse your history as a list or a monthly calendar, study your trends in charts, or save your statistics as an image.
 
 - **No account needed.** Guest mode stores data in `localStorage`. Sign in with Google to sync through Cloud Firestore.
 - **Mobile first, desktop ready.** Bottom navigation on phones, a navigation rail on tablets, a full sidebar and multi-column layouts on laptops and desktops.
@@ -58,12 +58,13 @@ Moody lets you log how you feel in a few seconds: pick one of five moods, tag th
 | **Check-in** | Date and time, one of five moods, multiple activities and a note; editable at any time |
 | **History** | List view with search, filters, sorting and swipe actions, plus a monthly calendar |
 | **Statistics** | Day / week / month / year views with mood and activity breakdowns |
-| **Reports** | PDF or PNG export of your statistics |
-| **Manage** | Custom activities (drag to reorder) and custom emoji and names for the five moods |
+| **Statistics image** | Save the statistics view as a PNG |
+| **Manage** | Custom activities (drag to reorder) and custom emoji and names for the five moods; edits save instantly, deleting asks for confirmation |
 | **Settings** | Light / dark / system mode, theme color, text size, language, start page, PWA install, data export and import |
 | **Theme color** | 19 Material 3 palettes, plus **Auto**, which derives a palette from your device's accent color |
 | **Languages** | English, Tiếng Việt, or follow the device language |
-| **Fonts** | Uses your device's default system font |
+| **Fonts** | Uses your device's default system font, so text looks native on every platform |
+| **Safety** | Deleting data and logging out always ask for confirmation; updates save without interruption |
 
 ## Design
 
@@ -159,7 +160,7 @@ To add UI text, add the key to **both** `src/i18n/en.js` and `src/i18n/vi.js`, t
 └── src/
     ├── styles/theme.css       # Default (teal) color tokens, shape and motion tokens
     ├── index.css              # Color roles, typography, buttons, fields, motion
-    ├── lib/                   # theme · dynamicColor · palettes · dataTransfer · statsUtils · reportGenerator …
+    ├── lib/                   # theme · dynamicColor · palettes · dataTransfer · statsUtils · reportGenerator (PNG export) …
     ├── components/            # AppShell · Sidebar · Dialog · TextField · ThemeColorPicker …
     ├── pages/                 # Dashboard · CheckIn · History · Statistics · Settings · Manage* · Landing · Login
     ├── context/ · hooks/      # Auth, entries, activities, moods, toast

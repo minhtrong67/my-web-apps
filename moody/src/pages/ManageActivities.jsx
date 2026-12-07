@@ -17,7 +17,6 @@ export default function ManageActivities() {
   const [emoji, setEmoji] = useState('')
   const [label, setLabel] = useState('')
   const [saving, setSaving] = useState(false)
-  const [confirmUpdateOpen, setConfirmUpdateOpen] = useState(false)
   const [pendingDelete, setPendingDelete] = useState(null)
   const [search, setSearch] = useSessionState('manageActs.search', '')
 
@@ -61,21 +60,13 @@ export default function ManageActivities() {
     setEditingId(null)
   }
 
-  async function performUpdate() {
-    await updateActivity(editingId, { emoji: emoji.trim() || '✨', label: label.trim() })
-    setConfirmUpdateOpen(false)
-    closeForm()
-  }
-
   async function handleSubmit() {
     if (!label.trim()) return
-    if (editingId) {
-      setConfirmUpdateOpen(true)
-      return
-    }
     setSaving(true)
     try {
-      await addActivity({ emoji: emoji.trim() || '✨', label: label.trim() })
+      const data = { emoji: emoji.trim() || '✨', label: label.trim() }
+      if (editingId) await updateActivity(editingId, data)
+      else await addActivity(data)
       closeForm()
     } finally {
       setSaving(false)
@@ -145,14 +136,6 @@ export default function ManageActivities() {
 
   return (
     <div className="page page-narrow page-enter pt-2 pb-8">
-      <ConfirmDialog
-        open={confirmUpdateOpen}
-        title={t('manageActs.updateTitle')}
-        description={t('manage.updateText')}
-        confirmLabel={t('common.update')}
-        onConfirm={performUpdate}
-        onCancel={() => setConfirmUpdateOpen(false)}
-      />
       <ConfirmDialog
         open={!!pendingDelete}
         title={t('manageActs.deleteTitle')}

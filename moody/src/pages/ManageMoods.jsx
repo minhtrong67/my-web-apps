@@ -13,7 +13,6 @@ export default function ManageMoods() {
   const [editingKey, setEditingKey] = useState(null)
   const [emoji, setEmoji] = useState('')
   const [label, setLabel] = useState('')
-  const [confirmUpdateOpen, setConfirmUpdateOpen] = useState(false)
   const [pendingReset, setPendingReset] = useState(null)
 
   function openEdit(m) {
@@ -26,14 +25,9 @@ export default function ManageMoods() {
     setEditingKey(null)
   }
 
-  function handleSubmit() {
+  async function handleSubmit() {
     if (!label.trim()) return
-    setConfirmUpdateOpen(true)
-  }
-
-  async function performUpdate() {
     await updateMood(editingKey, { emoji: emoji.trim() || '🙂', label: label.trim() })
-    setConfirmUpdateOpen(false)
     closeForm()
   }
 
@@ -45,14 +39,6 @@ export default function ManageMoods() {
 
   return (
     <div className="page page-narrow page-enter pt-2 pb-8">
-      <ConfirmDialog
-        open={confirmUpdateOpen}
-        title={t('manageMoods.updateTitle')}
-        description={t('manage.updateText')}
-        confirmLabel={t('common.update')}
-        onConfirm={performUpdate}
-        onCancel={() => setConfirmUpdateOpen(false)}
-      />
       <ConfirmDialog
         open={!!pendingReset}
         title={t('manageMoods.resetTitle')}
