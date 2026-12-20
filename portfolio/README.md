@@ -1,10 +1,163 @@
-# Minh Trong — Portfolio
+<div align="center">
 
-SolidJS 2 + TypeScript + Vite + Tailwind CSS (Material 3 Expressive tokens).
+<img src="docs/banner.png" alt="Minh Trong — Developer & Designer" width="100%" />
+
+# Minh Trong · Portfolio
+
+**A Material 3 Expressive developer portfolio — dynamic color, shape morphing and spring motion.**
+
+[![SolidJS](https://img.shields.io/badge/SolidJS-2.0-2C4F7C?logo=solid&logoColor=white)](https://www.solidjs.com)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vite.dev)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![pnpm](https://img.shields.io/badge/pnpm-F69220?logo=pnpm&logoColor=white)](https://pnpm.io)
+[![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white)](#-pwa--seo)
+[![EN · VI](https://img.shields.io/badge/i18n-EN%20%C2%B7%20VI-9c3358)](#-features)
+
+[**Live site**](https://minhtrong67.github.io/my-portfolio/) · [**GitHub**](https://github.com/minhtrong67) · [**Report an issue**](https://github.com/minhtrong67/my-portfolio/issues)
+
+</div>
+
+---
+
+## 📸 Preview
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/hero-dark.png" alt="Hero, dark theme" /><br /><sub><b>Dark</b> — morphing avatar, spring letters</sub></td>
+    <td width="50%"><img src="docs/screenshots/hero-light.png" alt="Hero, light theme" /><br /><sub><b>Light</b> — same tokens, different roles</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/projects-dark.png" alt="Projects section" /><br /><sub><b>Projects</b> — four monorepos, cookie-shaped tiles</sub></td>
+    <td width="50%"><img src="docs/screenshots/settings-light.png" alt="Appearance settings" /><br /><sub><b>Appearance</b> — colors, fonts, shapes, motion</sub></td>
+  </tr>
+</table>
+
+<div align="center">
+  <img src="docs/screenshots/mobile.png" alt="Mobile layouts" width="80%" /><br />
+  <sub><b>Mobile</b> — bottom navigation bar, bottom-sheet settings</sub>
+</div>
+
+## ✨ Features
+
+| | Feature | Details |
+|---|---|---|
+| 🎨 | **Material You color** | Pick a preset, a custom hue, or extract the color from your avatar, system accent or any image |
+| 🌗 | **Light · Dark · System** | Full M3 role tokens, 3 contrast levels, 4 palette styles |
+| 🔷 | **Shape morphing** | 11 M3E shapes (cookie, sunny, burst, gem…) that morph with `clip-path` |
+| 🌊 | **Spring motion** | CSS `linear()` springs, ripples, cursor glow, wavy scroll progress |
+| 🔤 | **8 font choices** | Google Sans Flex (M3E default), Roboto Flex / Serif / Mono, Jakarta, Grotesk, Inter, System |
+| 🧰 | **Tech logos** | Brand logos from Simple Icons, tinted to stay readable in light and dark |
+| 🌐 | **EN · VI · System** | Language auto-detects from the browser and is saved |
+| 🐙 | **Live GitHub data** | Stats, journey, activity and all repos from the public API, with cache and rate-limit fallback |
+| 📱 | **Responsive** | Floating toolbar on desktop, bottom bar on mobile |
+| ⚙️ | **Settings sheet** | Theme, color, font, corners, avatar shape, motion, density, text size |
+| 📦 | **PWA** | Installable, offline fallback page, maskable icons |
+
+## 🚀 Quick start
 
 ```bash
 pnpm install
-pnpm dev      # http://localhost:3000
-pnpm build
-pnpm serve    # preview build
+pnpm dev        # http://localhost:3000
+pnpm build      # production build → dist/client
+pnpm serve      # preview the build
 ```
+
+> Requires Node 20+ and pnpm.
+
+## 🧩 Architecture
+
+```mermaid
+flowchart LR
+  A[src/data/site.ts<br/>profile · repos · stack] --> C
+  B[src/i18n.ts<br/>EN · VI] --> C
+  S[src/settings.ts<br/>persisted signals] --> C
+  G[services/github.ts<br/>cache + TTL] --> C
+  C[App.tsx<br/>sections] --> D[styles.css<br/>M3 tokens]
+  C --> E[shapes.ts<br/>clip-path morphs]
+  S --> F[color.ts<br/>Material You]
+```
+
+<details>
+<summary><b>📁 Project structure</b></summary>
+
+```text
+portfolio/
+├── public/              icons, logo variants, manifest, service worker, SEO files
+├── docs/                banner and screenshots used by this README
+├── src/
+│   ├── components/      Icon, Settings, Fab, Github
+│   ├── data/site.ts     profile, repo links, tech stack  ← edit this
+│   ├── services/        GitHub API client (cache, TTL, fallback)
+│   ├── color.ts         dominant-color extraction (Material You)
+│   ├── fonts.ts         font list, loaded on demand
+│   ├── i18n.ts          EN / VI strings
+│   ├── settings.ts      persisted appearance settings
+│   ├── shapes.ts        M3E shape generator
+│   ├── styles.css       tokens, shapes, motion, components
+│   ├── App.tsx          page sections
+│   └── Document.tsx     SEO meta, JSON-LD, early theme script
+└── vite.config.ts
+```
+
+</details>
+
+## 🛠️ Customize
+
+| I want to… | Edit |
+|---|---|
+| Change name, links, email, Discord | `src/data/site.ts` |
+| Add or change a repo card | `CATS` in `src/data/site.ts` |
+| Edit tech stack groups | `STACK` in `src/data/site.ts` |
+| Change any text (EN / VI) | `src/i18n.ts` |
+| Change default colors or fonts | `src/styles.css`, `src/fonts.ts` |
+| Add an icon | `src/components/Icon.tsx` |
+
+### Appearance settings
+
+| Setting | Options |
+|---|---|
+| Theme | Light · Dark · System |
+| Color | 6 presets · custom hue · Material You (avatar / system / image) |
+| Palette | Tonal · Vibrant · Neutral · Expressive |
+| Contrast | Standard · Medium · High |
+| Font | 8 choices |
+| Corners | Sharp · Soft · Expressive |
+| Avatar shape | Auto morph · 8 fixed shapes |
+| Motion | Expressive · Reduced · Off, plus background and cursor glow toggles |
+| Text size · Density | Small / Medium / Large · Comfy / Compact |
+| Language | System · English · Tiếng Việt |
+
+## 🔍 PWA & SEO
+
+| Area | What is included |
+|---|---|
+| **Meta** | Title, description, keywords, canonical, robots, theme-color (light and dark) |
+| **Social** | Open Graph and Twitter Card with a 1200×630 image |
+| **Structured data** | JSON-LD `Person` and `WebSite` |
+| **Files** | `robots.txt`, `sitemap.xml`, `manifest.webmanifest` |
+| **Icons** | SVG favicon, `favicon.ico`, Apple touch icon, 192 / 512 and maskable PWA icons |
+| **Offline** | Service worker with an offline fallback page |
+| **Brand** | `public/logo/` — symbol, light, dark, mono and wordmark SVGs, plus a 1024 px app icon |
+
+## 🌍 Deploy
+
+The workflow in `.github/workflows/deploy.yml` builds and publishes to **GitHub Pages** on every push to `main`.
+
+1. In the repo, open **Settings → Pages** and set the source to **GitHub Actions**.
+2. Push to `main`.
+
+For another path or domain, set `BASE_PATH` when building and update `SITE_URL` in `src/data/site.ts`:
+
+```bash
+BASE_PATH=/ pnpm build
+```
+
+## 🤝 Credits
+
+- Design language: [Material 3 Expressive](https://m3.material.io) and Fluent Design
+- Logos: [Simple Icons](https://simpleicons.org) (CC0)
+- Typeface: Google Sans Flex, the M3E-era Google typeface
+- Built with help from **Claude Sonnet 5.5** by [Anthropic](https://www.anthropic.com/claude)
+
+<div align="center"><sub>Designed and built by Minh Trong · <a href="https://github.com/minhtrong67">@minhtrong67</a> · Discord: <code>gnort67</code></sub></div>

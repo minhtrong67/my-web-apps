@@ -21,8 +21,10 @@ async function cached<T>(key: string, url: string): Promise<T> {
   return data;
 }
 
-export interface GhUser { public_repos: number; followers: number; following: number; avatar_url: string }
-export interface GhRepo { name: string; description: string | null; html_url: string; stargazers_count: number; language: string | null; updated_at: string; homepage: string | null; fork: boolean }
+export interface GhUser { created_at: string; public_repos: number; followers: number; following: number; avatar_url: string }
+export interface GhRepo { created_at: string; name: string; description: string | null; html_url: string; stargazers_count: number; language: string | null; updated_at: string; homepage: string | null; fork: boolean }
 
 export const getUser = () => cached<GhUser>('user', `https://api.github.com/users/${USER}`);
 export const getRepos = () => cached<GhRepo[]>('repos', `https://api.github.com/users/${USER}/repos?per_page=100&sort=updated`);
+export interface GhEvent { id: string; type: string; repo: { name: string }; created_at: string; payload: { size?: number; ref_type?: string } }
+export const getEvents = () => cached<GhEvent[]>('events', `https://api.github.com/users/${USER}/events/public?per_page=30`);
