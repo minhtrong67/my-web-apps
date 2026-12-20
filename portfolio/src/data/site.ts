@@ -1,6 +1,6 @@
 export type Cat = 'web' | 'desktop' | 'android' | 'extension';
 export const GH = 'https://github.com/minhtrong67';
-export const SITE_URL = 'https://minhtrong67.github.io/my-portfolio/';
+export const SITE_URL = (import.meta.env.VITE_SITE_URL as string | undefined) ?? 'https://minhtrong67.github.io/my-portfolio/';
 export const DISCORD = 'gnort67';
 export const EMAIL = 'minhtrong67@gmail.com';
 export const AVATAR = 'https://avatars.githubusercontent.com/u/246208909?v=4';

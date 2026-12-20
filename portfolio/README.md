@@ -14,7 +14,7 @@
 [![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white)](#-pwa--seo)
 [![EN · VI](https://img.shields.io/badge/i18n-EN%20%C2%B7%20VI-9c3358)](#-features)
 
-[**Live site**](https://minhtrong67.github.io/my-portfolio/) · [**GitHub**](https://github.com/minhtrong67) · [**Report an issue**](https://github.com/minhtrong67/my-portfolio/issues)
+[**Source**](https://github.com/minhtrong67/my-web-apps/tree/main/portfolio) · [**GitHub**](https://github.com/minhtrong67) · [**Report an issue**](https://github.com/minhtrong67/my-web-apps/issues)
 
 </div>
 
@@ -60,6 +60,7 @@
 pnpm install
 pnpm dev        # http://localhost:3000
 pnpm build      # production build → dist/client
+pnpm check      # TypeScript check
 pnpm serve      # preview the build
 ```
 
@@ -83,7 +84,8 @@ flowchart LR
 
 ```text
 portfolio/
-├── public/              icons, logo variants, manifest, service worker, SEO files
+├── public/              icons, logo variants, manifest, service worker
+├── scripts/gen-seo.mjs  writes robots.txt + sitemap.xml before each build
 ├── docs/                banner and screenshots used by this README
 ├── src/
 │   ├── components/      Icon, Settings, Fab, Github
@@ -97,6 +99,7 @@ portfolio/
 │   ├── styles.css       tokens, shapes, motion, components
 │   ├── App.tsx          page sections
 │   └── Document.tsx     SEO meta, JSON-LD, early theme script
+├── vercel.json          Vercel build settings and headers
 └── vite.config.ts
 ```
 
@@ -107,6 +110,7 @@ portfolio/
 | I want to… | Edit |
 |---|---|
 | Change name, links, email, Discord | `src/data/site.ts` |
+| Set the site URL (canonical, sitemap) | `VITE_SITE_URL` env var (see `.env.example`) |
 | Add or change a repo card | `CATS` in `src/data/site.ts` |
 | Edit tech stack groups | `STACK` in `src/data/site.ts` |
 | Change any text (EN / VI) | `src/i18n.ts` |
@@ -140,18 +144,29 @@ portfolio/
 | **Offline** | Service worker with an offline fallback page |
 | **Brand** | `public/logo/` — symbol, light, dark, mono and wordmark SVGs, plus a 1024 px app icon |
 
-## 🌍 Deploy
+## 🌍 Deploy to Vercel
 
-The workflow in `.github/workflows/deploy.yml` builds and publishes to **GitHub Pages** on every push to `main`.
+This project lives in the `portfolio` folder of the [`my-web-apps`](https://github.com/minhtrong67/my-web-apps) monorepo. `vercel.json` already holds the build settings.
 
-1. In the repo, open **Settings → Pages** and set the source to **GitHub Actions**.
-2. Push to `main`.
+1. Open [vercel.com/new](https://vercel.com/new) and import **my-web-apps**.
+2. Set **Root Directory** to `portfolio`.
+3. Leave the rest as detected (framework **Vite**, output `dist/client`) and click **Deploy**.
 
-For another path or domain, set `BASE_PATH` when building and update `SITE_URL` in `src/data/site.ts`:
+| Setting | Value |
+|---|---|
+| Root Directory | `portfolio` |
+| Install command | `pnpm install --frozen-lockfile` |
+| Build command | `pnpm build` |
+| Output directory | `dist/client` |
+| Node.js | 20 or newer |
 
-```bash
-BASE_PATH=/ pnpm build
-```
+**Optional**
+
+- **Custom domain:** add it in *Project → Settings → Domains*, then set the env var `VITE_SITE_URL=https://your-domain.com` so canonical, Open Graph and the sitemap use it. Without it, the Vercel production domain is used.
+- **Monorepo builds:** the project is skipped when nothing inside `portfolio/` changed (`ignoreCommand` in `vercel.json`).
+- **CLI:** `cd portfolio && vercel --prod`.
+
+Caching and security headers (immutable assets, no-cache service worker, `nosniff`, referrer policy) are set in `vercel.json`.
 
 ## 🤝 Credits
 

@@ -1,12 +1,13 @@
 {
   "name": "minhtrong67-portfolio",
   "version": "0.0.0",
-  "description": "",
+  "description": "Minh Trong's developer portfolio (SolidJS, Material 3 Expressive)",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/gen-seo.mjs && vite build",
     "serve": "vite preview",
+    "check": "tsc --noEmit",
     "lint": "oxlint src"
   },
   "license": "MIT",
@@ -23,9 +24,11 @@
   },
   "dependencies": {
     "@solidjs/web": "^2.0.0",
-    "lucide-solid": "^1.94.0",
     "simple-icons": "^16.41.0",
     "solid-js": "^2.0.0"
   },
-  "packageManager": "pnpm@12.30.1"
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=20"
+  }
 }
