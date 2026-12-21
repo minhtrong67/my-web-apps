@@ -7,7 +7,7 @@ const TITLE = 'Minh Trong (minhtrong67) — Developer & Designer';
 const DESC = 'Independent developer and designer from Vietnam. Web, desktop (Tauri, Rust), Android (Kotlin) apps and browser extensions with Material 3 Expressive design.';
 const IMG = `${SITE_URL}og-image.png`;
 // Applies saved settings before first paint to avoid a flash.
-const early = "try{var d=document.documentElement,l=localStorage,m=l.theme||'system';d.dataset.theme=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';d.style.setProperty('--h',l.hue||355);var o={variant:'tonal',contrast:'standard',shape:'soft',motion:'expressive',font:'m3e',size:'m',density:'comfortable',bg:'true',glow:'true'};for(var k in o)d.dataset[k]=l[k]||o[k];var g=l.lang;if(g!=='en'&&g!=='vi')g=(navigator.language||'').toLowerCase().indexOf('vi')===0?'vi':'en';d.lang=g}catch(e){}";
+const early = "try{var d=document.documentElement,l=localStorage,m=l.theme||'system';d.dataset.theme=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';d.style.setProperty('--h',l.hue||320);var o={variant:'tonal',contrast:'standard',shape:'soft',motion:'expressive',font:'m3e',size:'m',density:'comfortable',bg:'true',glow:'true'};for(var k in o)d.dataset[k]=l[k]||o[k];var g=l.lang;if(g!=='en'&&g!=='vi')g=(navigator.language||'').toLowerCase().indexOf('vi')===0?'vi':'en';d.lang=g}catch(e){}";
 const ld = JSON.stringify({
   '@context': 'https://schema.org',
   '@graph': [
@@ -31,8 +31,8 @@ export default function Document(props: ParentProps) {
         <meta name="robots" content="index, follow, max-image-preview:large" />
         <link rel="canonical" href={SITE_URL} />
         <meta name="color-scheme" content="light dark" />
-        <meta name="theme-color" content="#fff8f8" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#181113" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#fdf8fe" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#141015" media="(prefers-color-scheme: dark)" />
         <meta name="application-name" content="Minh Trong" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />

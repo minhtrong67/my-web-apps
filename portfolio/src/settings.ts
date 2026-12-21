@@ -9,7 +9,7 @@ function p<T extends string | number | boolean>(key: string, def: T): Sig<W<T>> 
   return [g, (x: W<T>) => (s as (x: W<T>) => void)(x), def as W<T>];
 }
 export const S = {
-  theme: p('theme', 'system'), hue: p('hue', 355), source: p('source', 'preset'), variant: p('variant', 'tonal'), contrast: p('contrast', 'standard'),
+  theme: p('theme', 'system'), hue: p('hue', 320), source: p('source', 'preset'), variant: p('variant', 'tonal'), contrast: p('contrast', 'standard'),
   shape: p('shape', 'soft'), avatar: p('avatar', 'auto'), motion: p('motion', 'expressive'), bg: p('bg', true), glow: p('glow', true),
   font: p('font', 'm3e'), size: p('size', 'm'), density: p('density', 'comfortable'),
 };

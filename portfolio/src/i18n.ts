@@ -27,6 +27,7 @@ const en = {
   motion: 'Motion', m_exp: 'Expressive', m_red: 'Reduced', m_off: 'Off', bg: 'Moving background', glow: 'Cursor glow',
   font: 'Font', size: 'Text size', s: 'Small', m: 'Medium', l: 'Large', density: 'Density', comfy: 'Comfy', compact: 'Compact',
   lang: 'Language', reset: 'Reset', close: 'Close', menu: 'Menu',
+  tip_work: 'Jump to my projects', tip_gh: 'Open my GitHub profile', tip_hi: 'Jump to contact', tip_shape: 'Click to change shape', tip_source: 'View source on GitHub', tip_dl: 'Open download folder', tip_open: 'Open in a new tab',
 };
 const vi: Record<keyof typeof en, string> = {
   nav_home: 'Trang chủ', nav_about: 'Giới thiệu', nav_projects: 'Dự án', nav_stack: 'Công nghệ', nav_github: 'GitHub', nav_contact: 'Liên hệ',
@@ -56,6 +57,7 @@ const vi: Record<keyof typeof en, string> = {
   motion: 'Chuyển động', m_exp: 'Biểu cảm', m_red: 'Giảm', m_off: 'Tắt', bg: 'Nền chuyển động', glow: 'Ánh sáng theo chuột',
   font: 'Phông chữ', size: 'Cỡ chữ', s: 'Nhỏ', m: 'Vừa', l: 'Lớn', density: 'Mật độ', comfy: 'Thoải mái', compact: 'Gọn',
   lang: 'Ngôn ngữ', reset: 'Đặt lại', close: 'Đóng', menu: 'Menu',
+  tip_work: 'Đến phần dự án', tip_gh: 'Mở trang GitHub của mình', tip_hi: 'Đến phần liên hệ', tip_shape: 'Bấm để đổi hình dạng', tip_source: 'Xem mã nguồn trên GitHub', tip_dl: 'Mở thư mục tải về', tip_open: 'Mở trong tab mới',
 };
 export type Key = keyof typeof en;
 const dict = { en, vi };

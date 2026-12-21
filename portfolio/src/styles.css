@@ -1,5 +1,5 @@
 @import "tailwindcss";
-:root{--h:355;--cm:1;--d2:35;--d3:85;--d4:200;--k:1;--gap:1.25rem;--sec:5.5rem;--fsk:1;--fb:'Google Sans Flex','Google Sans','Roboto Flex',system-ui,sans-serif;--fd:var(--fb);--glide:cubic-bezier(.2,0,0,1);--sd:.6s;
+:root{--h:320;--cm:1;--d2:35;--d3:85;--d4:200;--k:1;--gap:1.25rem;--sec:5.5rem;--fsk:1;--fb:'Google Sans Flex','Google Sans','Roboto Flex',system-ui,sans-serif;--fd:var(--fb);--glide:cubic-bezier(.2,0,0,1);--sd:.6s;
 --spring:linear(0, 0.125, 0.408, 0.725, 0.989, 1.159, 1.229, 1.22, 1.163, 1.089, 1.022, 0.974, 0.95, 0.946, 0.956, 0.973, 0.99, 1.003, 1.01, 1.013, 1.011, 1.008, 1.004, 1, 0.998, 0.997, 0.997, 0.998, 0.999, 1, 1, 1.001, 1.001, 1.001, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);--spring2:linear(0, 0.098, 0.306, 0.531, 0.726, 0.871, 0.965, 1.018, 1.042, 1.046, 1.04, 1.03, 1.02, 1.011, 1.005, 1.001, 0.999, 0.998, 0.998, 0.998, 0.999, 0.999, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);--soft:cubic-bezier(.2,0,0,1)}
 [data-variant=vibrant]{--cm:1.45}[data-variant=neutral]{--cm:.25}[data-variant=expressive]{--cm:1.15;--d2:75;--d3:150;--d4:230}
 [data-shape=sharp]{--k:.35}[data-shape=expressive]{--k:1.5}
@@ -167,4 +167,10 @@ li:hover>.dot{clip-path:var(--sh-sunny);rotate:20deg}
 .chip:hover .ti{transform:scale(1.25) rotate(-8deg)}
 
 .cgrid.pg{grid-template-columns:repeat(2,1fr)}@media(min-width:640px){.cgrid.pg.c3{grid-template-columns:repeat(3,1fr)}}
+
+.tip{position:fixed;inset:auto;margin:0;border:0;padding:.4rem .7rem;width:max-content;max-width:min(240px,calc(100vw - 16px));overflow:visible;pointer-events:none;background:var(--os);color:var(--s);font:500 .78rem/1.35 var(--fb);border-radius:calc(8px*var(--k));box-shadow:0 8px 22px -8px #000a;opacity:0;scale:.86;transform-origin:var(--ax,50%) 100%;transition:opacity .15s,scale .35s var(--spring2)}
+.tip[data-side=bottom]{transform-origin:var(--ax,50%) 0}
+.tip.on{opacity:1;scale:1}
+.tip::after{content:'';position:absolute;left:var(--ax,50%);bottom:-3px;width:8px;height:8px;background:inherit;translate:-50% 0;rotate:45deg;border-radius:1px}
+.tip[data-side=bottom]::after{bottom:auto;top:-3px}
 }

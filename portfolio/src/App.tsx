@@ -11,6 +11,7 @@ import { Settings } from './components/Settings';
 import { Fab } from './components/Fab';
 import { GithubStats } from './components/Github';
 import { TechChip } from './components/Tech';
+import { Tooltip } from './components/Tooltip';
 
 const NAV = [['home', 'home'], ['about', 'user'], ['projects', 'grid'], ['stack', 'code'], ['github', 'github'], ['contact', 'mail']] as const;
 const MARQ = ['React', 'SolidJS', 'TypeScript', 'Tauri', 'Rust', 'Kotlin', 'Jetpack Compose', 'Firebase', 'Tailwind CSS', 'Material 3 Expressive', 'Fluent Design', 'ASP.NET Core'];
@@ -46,14 +47,14 @@ function Hero() {
         <p class="in-up mt-5 max-w-xl text-lg sm:text-xl" style={{ '--d': '.3s' }}>{t('lead')}</p>
         <p class="sub in-up mt-2 max-w-xl" style={{ '--d': '.38s' }}>{t('sub')}</p>
         <div class="in-up mt-7 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-3 md:mt-9" style={{ '--d': '.46s' }}>
-          <a href="#projects" class="btn btn-f col-span-2 sm:col-span-1"><Icon n="grid" size={18} />{t('cta_work')}</a>
-          <a href={GH} target="_blank" rel="noopener noreferrer" class="btn btn-t"><Icon n="github" size={18} />{t('cta_gh')}</a>
-          <a href="#contact" class="btn btn-o"><Icon n="mail" size={18} />{t('cta_hi')}</a>
+          <a href="#projects" class="btn btn-f col-span-2 sm:col-span-1" data-tip={t('tip_work')}><Icon n="grid" size={18} />{t('cta_work')}</a>
+          <a href={GH} target="_blank" rel="noopener noreferrer" class="btn btn-t" data-tip={t('tip_gh')}><Icon n="github" size={18} />{t('cta_gh')}</a>
+          <a href="#contact" class="btn btn-o" data-tip={t('tip_hi')}><Icon n="mail" size={18} />{t('cta_hi')}</a>
         </div>
       </div>
       <div class="md:col-span-5">
         <button class="in-up relative mx-auto block aspect-square w-full max-w-[min(72vw,420px)] cursor-pointer border-0 bg-transparent p-0" style={{ '--d': '.2s' }}
-          aria-label="Minh Trong" onClick={() => S.avatar[0]() === 'auto' && setSi((v) => (v + 1) % AVATAR_SHAPES.length)}>
+          aria-label="Minh Trong" data-tip={t('tip_shape')} onClick={() => S.avatar[0]() === 'auto' && setSi((v) => (v + 1) % AVATAR_SHAPES.length)}>
           <span class="spin absolute inset-0" style={{ background: 'var(--pc)', 'clip-path': 'var(--sh-burst)' }} />
           <span class="avs absolute inset-[9%]" style={{ background: 'var(--p)', 'clip-path': `var(--sh-${cur()})` }} />
           <img src={AVATAR} alt="Minh Trong" width="400" height="400" class="avs absolute inset-[13%] h-[74%] w-[74%] object-cover" style={{ 'clip-path': `var(--sh-${cur()})` }} />
@@ -102,9 +103,9 @@ function Projects() {
               <code class="sub text-sm">{CATS[c].repo}</code><p class="mb-0 mt-3">{t(`p_${c}` as Key)}</p></div>
             <div class={['cgrid', 'pg', { c3: CATS[c].tech.length !== 4 }]}><For each={CATS[c].tech}>{(x) => <TechChip name={x} />}</For></div>
             <div class="mt-auto grid grid-cols-2 gap-3 pt-2">
-              <a class={['btn btn-f', { 'col-span-2': !CATS[c].live && !CATS[c].dl }]} href={`${GH}/${CATS[c].repo}`} target="_blank" rel="noopener noreferrer"><Icon n="github" size={18} />{t('source')}</a>
-              {CATS[c].live && <a class="btn btn-t" href={CATS[c].live} target="_blank" rel="noopener noreferrer"><Icon n="out" size={18} />{t('live')}</a>}
-              {CATS[c].dl && <a class="btn btn-t" href={CATS[c].dl} target="_blank" rel="noopener noreferrer"><Icon n="down" size={18} />{t('download')}</a>}
+              <a class={['btn btn-f', { 'col-span-2': !CATS[c].live && !CATS[c].dl }]} data-tip={t('tip_source')} href={`${GH}/${CATS[c].repo}`} target="_blank" rel="noopener noreferrer"><Icon n="github" size={18} />{t('source')}</a>
+              {CATS[c].live && <a class="btn btn-t" data-tip={t('tip_open')} href={CATS[c].live} target="_blank" rel="noopener noreferrer"><Icon n="out" size={18} />{t('live')}</a>}
+              {CATS[c].dl && <a class="btn btn-t" data-tip={t('tip_dl')} href={CATS[c].dl} target="_blank" rel="noopener noreferrer"><Icon n="down" size={18} />{t('download')}</a>}
             </div>
           </article>)}</For>
       </div>
@@ -224,9 +225,9 @@ export default function App() {
         <ul ref={navUl}>
           <span class="ind" ref={ind} />
           <For each={NAV}>{(n) => (
-            <li><button data-id={n[0]} aria-current={bool(active() === n[0])} onClick={() => go(n[0])}><Icon n={n[1]} size={18} /><span class="lbl">{t(`nav_${n[0]}` as Key)}</span></button></li>)}</For>
+            <li><button data-id={n[0]} data-tip={t(`nav_${n[0]}` as Key)} aria-current={bool(active() === n[0])} onClick={() => go(n[0])}><Icon n={n[1]} size={18} /><span class="lbl">{t(`nav_${n[0]}` as Key)}</span></button></li>)}</For>
         </ul>
-        <button class="btn btn-s ibtn themebtn" style={{ height: '42px', width: '42px' }} aria-label={t('theme')} onClick={cycle}><Icon n={S.theme[0]() === 'light' ? 'sun' : S.theme[0]() === 'dark' ? 'moon' : 'monitor'} /></button>
+        <button class="btn btn-s ibtn themebtn" style={{ height: '42px', width: '42px' }} aria-label={t('theme')} data-tip={`${t('theme')}: ${t(S.theme[0]() as Key)}`} onClick={cycle}><Icon n={S.theme[0]() === 'light' ? 'sun' : S.theme[0]() === 'dark' ? 'moon' : 'monitor'} /></button>
       </nav>
 
       <main>
@@ -270,6 +271,7 @@ export default function App() {
       </footer>
       <Fab showTop={showTop()} />
       <Settings />
+      <Tooltip />
     </div>
   );
 }

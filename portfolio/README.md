@@ -14,7 +14,7 @@
 [![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white)](#-pwa--seo)
 [![EN · VI](https://img.shields.io/badge/i18n-EN%20%C2%B7%20VI-9c3358)](#-features)
 
-[**Source**](https://github.com/minhtrong67/my-web-apps/tree/main/portfolio) · [**GitHub**](https://github.com/minhtrong67) · [**Report an issue**](https://github.com/minhtrong67/my-web-apps/issues)
+[**Live site**](https://portfolio-minhtrong67.vercel.app) · [**Source**](https://github.com/minhtrong67/my-web-apps/tree/main/portfolio) · [**GitHub**](https://github.com/minhtrong67) · [**Report an issue**](https://github.com/minhtrong67/my-web-apps/issues)
 
 </div>
 
@@ -162,7 +162,7 @@ This project lives in the `portfolio` folder of the [`my-web-apps`](https://gith
 
 **Optional**
 
-- **Custom domain:** add it in *Project → Settings → Domains*, then set the env var `VITE_SITE_URL=https://your-domain.com` so canonical, Open Graph and the sitemap use it. Without it, the Vercel production domain is used.
+- **Custom domain:** add it in *Project → Settings → Domains*, then set the env var `VITE_SITE_URL=https://your-domain.com` so canonical, Open Graph and the sitemap use it. Without it, the Vercel production domain is used (currently `portfolio-minhtrong67.vercel.app`).
 - **Monorepo builds:** the project is skipped when nothing inside `portfolio/` changed (`ignoreCommand` in `vercel.json`).
 - **CLI:** `cd portfolio && vercel --prod`.
 

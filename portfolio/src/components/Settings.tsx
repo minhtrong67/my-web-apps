@@ -8,7 +8,7 @@ import { avatarHue, fileHue, systemHue } from '../color';
 import { AVATAR } from '../data/site';
 import { Icon, bool } from './Icon';
 
-const SEEDS = [['Rose', 355], ['Plum', 320], ['Coral', 28], ['Amber', 75], ['Teal', 190], ['Blue', 255]] as const;
+const SEEDS = [['Plum', 320], ['Rose', 355], ['Coral', 28], ['Amber', 75], ['Teal', 190], ['Blue', 255]] as const;
 type Opt = [string, string, string?, boolean?]; // value, label (i18n key or raw), icon, raw
 function Group(p: { s: Sig<any>; o: Opt[]; cols?: number }) {
   return (

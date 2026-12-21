@@ -1,7 +1,7 @@
 // Writes robots.txt and sitemap.xml for the right site URL (runs before every build).
 import { writeFileSync } from 'node:fs';
 
-const FALLBACK = 'https://minhtrong67.github.io/my-portfolio/';
+const FALLBACK = 'https://portfolio-minhtrong67.vercel.app/';
 const raw = process.env.VITE_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : FALLBACK);
 const site = raw.replace(/\/*$/, '/');
 const out = (f) => new URL(`../public/${f}`, import.meta.url);

@@ -6,8 +6,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#181113",
-  "theme_color": "#9c3358",
+  "background_color": "#141015",
+  "theme_color": "#8c399e",
   "lang": "en",
   "categories": [
     "portfolio",

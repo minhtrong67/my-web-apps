@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://my-web-apps-portfolio.vercel.app/sitemap.xml
+Sitemap: https://portfolio-minhtrong67.vercel.app/sitemap.xml
