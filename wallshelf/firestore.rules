@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'nmtrong90@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    match /wallpapers/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.title is string
+        && request.resource.data.url.matches('https://i[.]ibb[.]co/.*');
+      allow delete: if isAdmin();
+      // khách chỉ được tăng lượt tải thêm 1
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['downloads'])
+        && request.resource.data.downloads == resource.data.get('downloads', 0) + 1;
+    }
+  }
+}

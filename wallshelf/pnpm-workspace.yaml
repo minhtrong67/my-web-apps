@@ -1,0 +1,10 @@
+# pnpm 11
+allowBuilds:
+  '@firebase/util': true
+  esbuild: true
+  protobufjs: true
+# pnpm 10
+onlyBuiltDependencies:
+  - '@firebase/util'
+  - esbuild
+  - protobufjs
