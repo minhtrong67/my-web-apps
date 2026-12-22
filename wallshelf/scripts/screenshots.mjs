@@ -1,0 +1,17 @@
+import { chromium } from "playwright";
+const url = process.env.URL ?? "http://localhost:5173";
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+await page.goto(url);
+await page.waitForTimeout(3000);
+const shot = async name => { await page.waitForTimeout(1500); await page.screenshot({ path: `screenshots/${name}.png` }); };
+await shot("home");
+await page.goto(`${url}/#categories`);
+await shot("categories");
+await page.goto(`${url}/?w=seed-0#home`);
+await shot("viewer");
+await page.goto(`${url}/#home`);
+await page.reload();
+await page.getByRole("button", { name: "Cài đặt" }).first().click();
+await shot("settings");
+await browser.close();

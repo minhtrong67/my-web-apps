@@ -12,9 +12,11 @@ service cloud.firestore {
         && request.resource.data.title is string
         && request.resource.data.url.matches('https://i[.]ibb[.]co/.*');
       allow delete: if isAdmin();
-      // khách chỉ được tăng lượt tải thêm 1
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['downloads'])
-        && request.resource.data.downloads == resource.data.get('downloads', 0) + 1;
+      // khách chỉ được tăng lượt xem hoặc lượt tải thêm 1
+      allow update: if ['views', 'downloads'].hasAny(request.resource.data.diff(resource.data).affectedKeys())
+        && request.resource.data.diff(resource.data).affectedKeys().size() == 1
+        && (request.resource.data.get('views', 0) - resource.data.get('views', 0))
+         + (request.resource.data.get('downloads', 0) - resource.data.get('downloads', 0)) == 1;
     }
   }
 }
