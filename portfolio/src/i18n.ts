@@ -19,6 +19,11 @@ const en = {
   repo_t: 'All repositories', search_repos: 'Search repos…', all: 'All', loading: 'Loading…', error: "Couldn't load GitHub data. Try again later.", no_repos: 'No repos found.',
   contact_t: 'Get in touch', contact_s: 'Email is fastest. Discord works too.', email: 'Email', discord: 'Discord', copy: 'Copy', copied: 'Copied!', open: 'Open',
   footer: 'Designed and built by Minh Trong.', credit: 'Built with Claude Sonnet 5.5 by Anthropic', top: 'Back to top',
+  design: 'Design style', d_m3e: 'M3E design', d_fluent: 'Fluent design', personalize: 'Personalization', effects: 'Effects', frost: 'Frosted glass',
+  mica: 'Mica', mica_d: 'Tinted material and acrylic panels', reveal: 'Reveal highlight', reveal_d: 'Light follows the pointer', rounded: 'Rounded corners', anim: 'Animation effects', compactf: 'Compact sizing',
+  mode: 'Choose your mode', accent: 'Accent colour', wincolors: 'Windows colours', winaccent: 'Windows accent', dropper: 'Pick from screen', install: 'Install app',
+  sys_note: 'Browsers share the system colour only with installed apps. Install this site, or pick the colour from your screen.',
+  fidelity: 'Fidelity', content: 'Content', monochrome: 'Mono', rainbow: 'Rainbow', fruitsalad: 'Fruit salad',
   settings: 'Appearance', preview: 'Preview', theme: 'Theme', light: 'Light', dark: 'Dark', system: 'System',
   color: 'Color', my: 'Material You', my_avatar: 'From avatar', my_system: 'From system', my_image: 'From image', hue: 'Hue',
   variant: 'Palette', tonal: 'Tonal', vibrant: 'Vibrant', neutral: 'Neutral', expressive: 'Expressive',
@@ -49,6 +54,11 @@ const vi: Record<keyof typeof en, string> = {
   repo_t: 'Tất cả repo', search_repos: 'Tìm repo…', all: 'Tất cả', loading: 'Đang tải…', error: 'Không tải được dữ liệu GitHub. Thử lại sau.', no_repos: 'Không có repo nào.',
   contact_t: 'Liên hệ', contact_s: 'Email nhanh nhất. Discord cũng được.', email: 'Email', discord: 'Discord', copy: 'Sao chép', copied: 'Đã chép!', open: 'Mở',
   footer: 'Thiết kế và xây dựng bởi Minh Trong.', credit: 'Làm cùng Claude Sonnet 5.5 của Anthropic', top: 'Lên đầu trang',
+  design: 'Kiểu thiết kế', d_m3e: 'M3E design', d_fluent: 'Fluent design', personalize: 'Cá nhân hoá', effects: 'Hiệu ứng', frost: 'Kính mờ (frosted glass)',
+  mica: 'Mica', mica_d: 'Nền ám màu và bảng acrylic', reveal: 'Reveal highlight', reveal_d: 'Ánh sáng theo con trỏ', rounded: 'Bo tròn góc', anim: 'Hiệu ứng chuyển động', compactf: 'Kích thước gọn',
+  mode: 'Chọn chế độ', accent: 'Màu nhấn', wincolors: 'Màu Windows', winaccent: 'Màu nhấn Windows', dropper: 'Hút màu màn hình', install: 'Cài ứng dụng',
+  sys_note: 'Trình duyệt chỉ cho app đã cài đọc màu hệ thống. Hãy cài web này, hoặc hút màu từ màn hình.',
+  fidelity: 'Trung thực', content: 'Nội dung', monochrome: 'Đơn sắc', rainbow: 'Cầu vồng', fruitsalad: 'Trái cây',
   settings: 'Giao diện', preview: 'Xem trước', theme: 'Chủ đề', light: 'Sáng', dark: 'Tối', system: 'Hệ thống',
   color: 'Màu sắc', my: 'Material You', my_avatar: 'Từ avatar', my_system: 'Từ hệ thống', my_image: 'Từ ảnh', hue: 'Sắc độ',
   variant: 'Bảng màu', tonal: 'Cân bằng', vibrant: 'Rực rỡ', neutral: 'Trung tính', expressive: 'Biểu cảm',
@@ -62,7 +72,9 @@ const vi: Record<keyof typeof en, string> = {
 export type Key = keyof typeof en;
 const dict = { en, vi };
 const saved = (() => { try { return localStorage.getItem('lang') ?? 'system'; } catch { return 'system'; } })();
-export const [langPref, setLangPref] = createSignal<string>(saved);
+const [langPref, setPref] = createSignal<string>(saved);
+export { langPref };
+export const setLangPref = (v: string) => { setPref(v); try { localStorage.setItem('lang', v); } catch {} };
 const sys = () => (typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('vi') ? 'vi' : 'en');
 export const lang = (): 'en' | 'vi' => (langPref() === 'vi' ? 'vi' : langPref() === 'en' ? 'en' : sys());
 export const t = (k: Key) => dict[lang()][k];

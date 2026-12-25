@@ -31,10 +31,3 @@ export async function avatarHue(url: string) {
   return hueFrom(img);
 }
 export async function fileHue(f: File) { return hueFrom(await createImageBitmap(f)); }
-export function systemHue() {
-  const el = document.createElement('i'); el.style.color = 'AccentColor'; document.body.appendChild(el);
-  const m = getComputedStyle(el).color.match(/[\d.]+/g); el.remove();
-  if (!m) return null;
-  const o = rgbToOklch(+m[0], +m[1], +m[2]);
-  return o.C < 0.02 ? null : Math.round(o.h);
-}

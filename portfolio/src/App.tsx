@@ -1,8 +1,8 @@
 import { createSignal, createEffect, onSettled, Loading, Errored, For } from 'solid-js';
 import './styles.css';
-import { t, lang, langPref, type Key } from './i18n';
+import { t, lang, type Key } from './i18n';
 import { loadFont } from './fonts';
-import { avatarHue, systemHue } from './color';
+import { toRgb, refreshSource, syncSystem } from './system';
 import { S } from './settings';
 import { SHAPE_VARS, AVATAR_SHAPES } from './shapes';
 import { EMAIL, DISCORD, GH, AVATAR, CATS, STACK, type Cat } from './data/site';
@@ -57,7 +57,7 @@ function Hero() {
           aria-label="Minh Trong" data-tip={t('tip_shape')} onClick={() => S.avatar[0]() === 'auto' && setSi((v) => (v + 1) % AVATAR_SHAPES.length)}>
           <span class="spin absolute inset-0" style={{ background: 'var(--pc)', 'clip-path': 'var(--sh-burst)' }} />
           <span class="avs absolute inset-[9%]" style={{ background: 'var(--p)', 'clip-path': `var(--sh-${cur()})` }} />
-          <img src={AVATAR} alt="Minh Trong" width="400" height="400" class="avs absolute inset-[13%] h-[74%] w-[74%] object-cover" style={{ 'clip-path': `var(--sh-${cur()})` }} />
+          <img src={AVATAR} crossorigin="anonymous" alt="Minh Trong" width="400" height="400" class="avs absolute inset-[13%] h-[74%] w-[74%] object-cover" style={{ 'clip-path': `var(--sh-${cur()})` }} />
           <For each={chips}>{(c, i) => (
             <span class={`float card absolute flex items-center gap-2 px-3 py-2 text-sm font-semibold ${c[2]}`} style={{ 'animation-delay': `${i() * 0.7}s`, 'border-radius': 'var(--rp)', background: 'var(--sh)' }}>
               <Icon n={c[0]} size={16} />{t(c[1] as Key)}</span>)}</For>
@@ -158,26 +158,34 @@ export default function App() {
   let navUl!: HTMLUListElement;
   let ind!: HTMLSpanElement;
 
-  createEffect(() => ({ theme: S.theme[0](), hue: S.hue[0](), variant: S.variant[0](), contrast: S.contrast[0](), shape: S.shape[0](), motion: S.motion[0](), font: S.font[0](), size: S.size[0](), density: S.density[0](), bg: S.bg[0](), glow: S.glow[0](), avatar: S.avatar[0](), source: S.source[0]() }), (v) => {
-    const d = document.documentElement;
+  createEffect(() => Object.fromEntries(Object.entries(S).map(([k, [get]]) => [k, get()])) as Record<string, any>, (v) => {
+    const d = document.documentElement, f = v.design === 'fluent';
     d.dataset.theme = v.theme === 'dark' || (v.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-    d.style.setProperty('--h', String(v.hue));
-    for (const k of ['variant', 'contrast', 'shape', 'motion', 'font', 'size', 'density', 'bg', 'glow'] as const) d.dataset[k] = String(v[k]);
-    try { for (const [k, x] of Object.entries(v)) localStorage.setItem(k, String(x)); } catch {}
+    d.style.setProperty('--h', String(v.hue)); d.style.setProperty('--cs', String(v.cs));
+    const [r, g, b] = toRgb(v.faccent);
+    d.style.setProperty('--fa', v.faccent); d.style.setProperty('--fon', 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#000' : '#fff');
+    d.style.setProperty('--ffs', String(v.fsize / 100));
+    const data = { design: v.design, variant: v.variant, contrast: v.contrast, shape: v.shape, frost: v.frost, mica: v.mica, fcorner: v.fcorner,
+      motion: f ? (v.fanim ? 'expressive' : 'off') : v.motion, font: f ? v.ffont : v.font, size: f ? 'm' : v.size,
+      density: f ? (v.fcompact ? 'compact' : 'comfortable') : v.density, bg: f ? false : v.bg, glow: f ? v.reveal : v.glow };
+    for (const [k, x] of Object.entries(data)) d.dataset[k] = String(x);
+    loadFont(data.font);
   });
   createEffect(() => lang(), (l) => { document.documentElement.lang = l; });
-  createEffect(() => langPref(), (v) => { try { localStorage.setItem('lang', v); } catch {} });
-  createEffect(() => S.font[0](), (f) => loadFont(f));
+  // Re-read the live color source when the design style changes.
+  createEffect(() => S.design[0](), () => { refreshSource(AVATAR); });
   const place = () => {
     const el = navUl?.querySelector<HTMLElement>(`[data-id="${active()}"]`);
     if (el && ind) { ind.style.width = `${el.offsetWidth}px`; ind.style.transform = `translateX(${el.offsetLeft}px)`; }
   };
-  createEffect(() => [active(), lang(), S.size[0](), S.font[0]()] as const, place);
+  createEffect(() => [active(), lang(), S.size[0](), S.font[0](), S.design[0](), S.ffont[0](), S.fsize[0]()] as const, () => { place(); setTimeout(place, 250); });
 
   onSettled(() => {
-    setReady(true);
-    if (S.source[0]() === 'avatar') avatarHue(AVATAR).then((h) => h != null && S.hue[1](h)).catch(() => {});
-    if (S.source[0]() === 'system') { const h = systemHue(); if (h != null) S.hue[1](h); }
+    // Keep the boot screen until the avatar color is ready (1.5s max).
+    Promise.race([refreshSource(AVATAR), new Promise((r) => setTimeout(r, 1500))]).finally(() => setReady(true));
+    const refocus = () => document.visibilityState === 'visible' && syncIf();
+    const syncIf = () => { if ((S.design[0]() === 'fluent' ? S.fsource[0]() : S.source[0]()) === 'system') syncSystem(); };
+    addEventListener('focus', syncIf); document.addEventListener('visibilitychange', refocus);
     if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
     document.fonts?.ready.then(place);
     const reveal = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('in')), { threshold: 0.1 });
@@ -204,7 +212,7 @@ export default function App() {
     addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', place);
     addEventListener('pointerdown', down); addEventListener('pointermove', move, { passive: true });
     onScroll();
-    return () => { reveal.disconnect(); spy.disconnect(); mo.disconnect(); removeEventListener('scroll', onScroll); removeEventListener('resize', place); removeEventListener('pointerdown', down); removeEventListener('pointermove', move); };
+    return () => { reveal.disconnect(); spy.disconnect(); mo.disconnect(); removeEventListener('scroll', onScroll); removeEventListener('resize', place); removeEventListener('pointerdown', down); removeEventListener('focus', syncIf); document.removeEventListener('visibilitychange', refocus); removeEventListener('pointermove', move); };
   });
 
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });

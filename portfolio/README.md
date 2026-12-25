@@ -43,7 +43,8 @@
 | | Feature | Details |
 |---|---|---|
 | 🎨 | **Material You color** | Pick a preset, a custom hue, or extract the color from your avatar, system accent or any image |
-| 🌗 | **Light · Dark · System** | Full M3 role tokens, 3 contrast levels, 4 palette styles |
+| 🪟 | **Two design styles** | Switch between Material 3 Expressive (default, optional frosted glass) and Microsoft Fluent (Mica, reveal highlight, Windows accent colors) |
+| 🌗 | **Light · Dark · System** | Full M3 role tokens, 3 contrast levels, 9 palette styles |
 | 🔷 | **Shape morphing** | 11 M3E shapes (cookie, sunny, burst, gem…) that morph with `clip-path` |
 | 🌊 | **Spring motion** | CSS `linear()` springs, ripples, cursor glow, wavy scroll progress |
 | 🔤 | **8 font choices** | Google Sans Flex (M3E default), Roboto Flex / Serif / Mono, Jakarta, Grotesk, Inter, System |
@@ -119,18 +120,18 @@ portfolio/
 
 ### Appearance settings
 
-| Setting | Options |
+Each design style has its own panel. Defaults: color from the avatar (Material You), frosted glass or Mica on, language follows the system.
+
+| M3E design | Fluent design |
 |---|---|
-| Theme | Light · Dark · System |
-| Color | 6 presets · custom hue · Material You (avatar / system / image) |
-| Palette | Tonal · Vibrant · Neutral · Expressive |
-| Contrast | Standard · Medium · High |
-| Font | 8 choices |
-| Corners | Sharp · Soft · Expressive |
-| Avatar shape | Auto morph · 8 fixed shapes |
-| Motion | Expressive · Reduced · Off, plus background and cursor glow toggles |
-| Text size · Density | Small / Medium / Large · Comfy / Compact |
-| Language | System · English · Tiếng Việt |
+| Theme: Light · Dark · System | Choose your mode: Light · Dark · System |
+| 21 seed colors, custom hue, Material You | 48 Windows 11 accent colors |
+| 9 palettes, 3 contrast levels | — |
+| Frosted glass, background shapes, cursor glow | Mica, reveal highlight, animation effects |
+| 8 fonts, corner style, avatar shape | Segoe UI Variable · Cascadia Code · System, rounded corners |
+| Motion, text size, density, language | Compact sizing, text size, language |
+
+> **System color:** browsers only expose the OS accent color to installed web apps. Install the site as an app, or use **Pick from screen**.
 
 ## 🔍 PWA & SEO
 
