@@ -233,27 +233,27 @@ wheel-of-names/
 
 ## Cài đặt & Chạy Local
 
-**Yêu cầu:** Node.js `>= 18` và `npm`.
+**Yêu cầu:** Node.js `>= 18` và `pnpm`.
 
 ```bash
 # 1. Di chuyển vào thư mục dự án
 cd wheel-of-names
 
 # 2. Cài đặt thư viện
-npm install
+pnpm install
 
 # 3. Khởi chạy môi trường dev (mặc định: http://localhost:5173)
-npm run dev
+pnpm dev
 ```
 
 ### Các lệnh có sẵn
 
 | Lệnh | Mô tả |
 | :--- | :--- |
-| `npm run dev` | Chạy Vite dev server có Hot Module Replacement |
-| `npm run build` | Kiểm tra TypeScript (`tsc -b`) và build production vào `dist/` |
-| `npm run preview` | Xem thử bản build production ngay trên máy local |
-| `npm run lint` | Kiểm tra chất lượng mã nguồn với ESLint |
+| `pnpm dev` | Chạy Vite dev server có Hot Module Replacement |
+| `pnpm build` | Kiểm tra TypeScript (`tsc -b`) và build production vào `dist/` |
+| `pnpm preview` | Xem thử bản build production ngay trên máy local |
+| `pnpm lint` | Kiểm tra chất lượng mã nguồn với ESLint |
 
 ### Kết quả build production (tham khảo)
 
@@ -269,7 +269,8 @@ npm run dev
 
 ## Deploy lên Vercel
 
-Dự án đã cấu hình sẵn tệp [`vercel.json`](./vercel.json) với:
+Dự án đã cấu hình sẵn tệp [`vercel.json`](./vercel.json) cho **pnpm** với:
+- **Install Command:** `pnpm install --frozen-lockfile`
 - **SPA rewrites** về `/index.html`
 - **Cache-Control immutable (1 năm)** cho toàn bộ static bundles trong `/assets/`
 - **Security headers** (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`)
@@ -279,9 +280,10 @@ Dự án đã cấu hình sẵn tệp [`vercel.json`](./vercel.json) với:
 
 1. Push thư mục `wheel-of-names` lên một repository GitHub mới.
 2. Truy cập [vercel.com/new](https://vercel.com/new) và chọn repository vừa tạo.
-3. Vercel sẽ tự động nhận diện:
+3. Vercel sẽ tự động nhận diện từ `pnpm-lock.yaml` & `vercel.json`:
    - **Framework Preset:** `Vite`
-   - **Build Command:** `npm run build`
+   - **Install Command:** `pnpm install --frozen-lockfile`
+   - **Build Command:** `pnpm build`
    - **Output Directory:** `dist`
 4. Nhấn **Deploy** và nhận URL HTTPS sau ~20 giây!
 
@@ -289,7 +291,7 @@ Dự án đã cấu hình sẵn tệp [`vercel.json`](./vercel.json) với:
 
 ```bash
 # Cài đặt Vercel CLI (nếu chưa có)
-npm i -g vercel
+pnpm add -g vercel
 
 # Deploy bản preview
 vercel

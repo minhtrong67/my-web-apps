@@ -1,5 +1,5 @@
 import { WHEEL_PRESETS } from '../constants/presets'
-import type { Language, SavedWheel, SpinSettings, ThemeMode, WheelEntry } from '../types/wheel'
+import type { Language, LanguageMode, SavedWheel, SpinSettings, ThemeMode, WheelEntry } from '../types/wheel'
 import { uid } from './color'
 
 const STORAGE_KEY_WHEELS = 'vongquay_wheels_v1'
@@ -124,19 +124,33 @@ export function persistTheme(theme: ThemeMode) {
   }
 }
 
-export function loadLanguage(): Language {
+export function resolveSystemLanguage(): Language {
+  if (typeof navigator === 'undefined') return 'vi'
+  const candidates =
+    Array.isArray(navigator.languages) && navigator.languages.length > 0
+      ? navigator.languages
+      : [navigator.language]
+  const first = candidates.find(Boolean)?.toLowerCase() ?? ''
+  return first.startsWith('vi') ? 'vi' : 'en'
+}
+
+export function resolveLanguage(mode: LanguageMode): Language {
+  return mode === 'system' ? resolveSystemLanguage() : mode
+}
+
+export function loadLanguageMode(): LanguageMode {
   try {
     const val = localStorage.getItem(STORAGE_KEY_LANG)
-    if (val === 'vi' || val === 'en') return val
+    if (val === 'vi' || val === 'en' || val === 'system') return val
   } catch {
     // ignore
   }
   return 'vi'
 }
 
-export function persistLanguage(lang: Language) {
+export function persistLanguageMode(mode: LanguageMode) {
   try {
-    localStorage.setItem(STORAGE_KEY_LANG, lang)
+    localStorage.setItem(STORAGE_KEY_LANG, mode)
   } catch {
     // ignore
   }

@@ -1,7 +1,10 @@
+import { useEffect, useRef, useState } from 'react'
 import {
+  Check,
   FolderOpen,
   LayoutGrid,
   Maximize2,
+  Monitor,
   Moon,
   Plus,
   Share2,
@@ -11,11 +14,14 @@ import {
   VolumeX,
 } from 'lucide-react'
 import { t } from '../constants/i18n'
-import type { Language, ThemeMode } from '../types/wheel'
+import type { Language, LanguageMode, ThemeMode } from '../types/wheel'
 
 interface HeaderProps {
   lang: Language
+  langMode: LanguageMode
+  systemLang: Language
   theme: ThemeMode
+  isDarkActive: boolean
   isMuted: boolean
   wheelTitle: string
   savedCount: number
@@ -27,8 +33,8 @@ interface HeaderProps {
   onOpenShare: () => void
   onToggleFullscreen: () => void
   onToggleMute: () => void
-  onToggleLang: () => void
-  onToggleTheme: () => void
+  onChangeLangMode: (mode: LanguageMode) => void
+  onChangeTheme: (theme: ThemeMode) => void
 }
 
 function BrandMark() {
@@ -49,7 +55,10 @@ function BrandMark() {
 
 export function Header({
   lang,
+  langMode,
+  systemLang,
   theme,
+  isDarkActive,
   isMuted,
   wheelTitle,
   savedCount,
@@ -61,15 +70,45 @@ export function Header({
   onOpenShare,
   onToggleFullscreen,
   onToggleMute,
-  onToggleLang,
-  onToggleTheme,
+  onChangeLangMode,
+  onChangeTheme,
 }: HeaderProps) {
   const dict = t(lang)
-  const isDarkActive =
-    theme === 'dark' ||
-    (theme === 'system' &&
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches)
+  const [openMenu, setOpenMenu] = useState<'lang' | 'theme' | null>(null)
+  const menusRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    if (!openMenu) return
+    const handlePointerDown = (e: MouseEvent) => {
+      if (menusRef.current && !menusRef.current.contains(e.target as Node)) {
+        setOpenMenu(null)
+      }
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        setOpenMenu(null)
+      }
+    }
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [openMenu])
+
+  const langOptions: Array<{ value: LanguageMode; label: string; badge?: string }> = [
+    { value: 'vi', label: dict.langVi, badge: 'VI' },
+    { value: 'en', label: dict.langEn, badge: 'EN' },
+    { value: 'system', label: dict.langSystem, badge: systemLang.toUpperCase() },
+  ]
+
+  const themeOptions: Array<{ value: ThemeMode; label: string; icon: typeof Sun }> = [
+    { value: 'light', label: dict.themeLight, icon: Sun },
+    { value: 'dark', label: dict.themeDark, icon: Moon },
+    { value: 'system', label: dict.themeSystem, icon: Monitor },
+  ]
 
   return (
     <header
@@ -211,28 +250,166 @@ export function Header({
             {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </button>
 
-          <button
-            id="btn-toggle-lang"
-            type="button"
-            onClick={onToggleLang}
-            className="inline-flex h-8 items-center justify-center rounded-xl px-2 font-mono text-[11px] font-bold tracking-wider uppercase transition-colors hover:bg-[var(--bg-surface-hover)]"
-            style={{ color: 'var(--text-secondary)' }}
-            title={lang === 'vi' ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}
-          >
-            {lang === 'vi' ? 'VI' : 'EN'}
-          </button>
+          <div ref={menusRef} className="flex items-center gap-1">
+            {/* Language selector dropdown */}
+            <div className="relative">
+              <button
+                id="btn-toggle-lang"
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={openMenu === 'lang'}
+                onClick={() => setOpenMenu((m) => (m === 'lang' ? null : 'lang'))}
+                className="inline-flex h-8 items-center justify-center gap-1 rounded-xl px-2 font-mono text-[11px] font-bold tracking-wider uppercase transition-colors hover:bg-[var(--bg-surface-hover)]"
+                style={{
+                  color: openMenu === 'lang' ? 'var(--text-primary)' : 'var(--text-secondary)',
+                  backgroundColor: openMenu === 'lang' ? 'var(--bg-surface-hover)' : 'transparent',
+                }}
+                title={`${dict.languageTitle}: ${
+                  langMode === 'system' ? `${dict.langSystem} (${lang.toUpperCase()})` : langMode === 'vi' ? dict.langVi : dict.langEn
+                }`}
+                aria-label={dict.languageTitle}
+              >
+                {langMode === 'system' && <Monitor className="h-3.5 w-3.5 shrink-0" />}
+                <span>{lang.toUpperCase()}</span>
+              </button>
 
-          <button
-            id="btn-toggle-theme"
-            type="button"
-            onClick={onToggleTheme}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl transition-colors hover:bg-[var(--bg-surface-hover)]"
-            style={{ color: 'var(--text-secondary)' }}
-            title={isDarkActive ? dict.themeLight : dict.themeDark}
-            aria-label={isDarkActive ? dict.themeLight : dict.themeDark}
-          >
-            {isDarkActive ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
+              {openMenu === 'lang' && (
+                <div
+                  role="menu"
+                  aria-label={dict.languageTitle}
+                  className="animate-modal-in absolute right-0 mt-2 w-44 overflow-hidden rounded-2xl border p-1.5 shadow-lg"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-subtle)',
+                    boxShadow: 'var(--shadow-lg)',
+                  }}
+                >
+                  <p
+                    className="px-2.5 pt-1 pb-1.5 text-[10px] font-bold tracking-wider uppercase"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    {dict.languageTitle}
+                  </p>
+                  {langOptions.map((opt) => {
+                    const selected = langMode === opt.value
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={selected}
+                        onClick={() => {
+                          onChangeLangMode(opt.value)
+                          setOpenMenu(null)
+                        }}
+                        className="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition-colors hover:bg-[var(--bg-surface-muted)]"
+                        style={{
+                          backgroundColor: selected ? 'var(--accent-soft)' : 'transparent',
+                          color: selected ? 'var(--accent-ink)' : 'var(--text-primary)',
+                        }}
+                      >
+                        <span className="flex items-center gap-2">
+                          {opt.value === 'system' ? (
+                            <Monitor className="h-3.5 w-3.5 shrink-0" />
+                          ) : (
+                            <span className="w-3.5 text-center font-mono text-[10px] font-bold opacity-75">
+                              {opt.badge}
+                            </span>
+                          )}
+                          <span>{opt.label}</span>
+                        </span>
+                        <span className="flex items-center gap-1">
+                          {opt.value === 'system' && (
+                            <span className="font-mono text-[10px] opacity-65">{opt.badge}</span>
+                          )}
+                          {selected && <Check className="h-3.5 w-3.5 shrink-0" />}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Theme selector dropdown */}
+            <div className="relative">
+              <button
+                id="btn-toggle-theme"
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={openMenu === 'theme'}
+                onClick={() => setOpenMenu((m) => (m === 'theme' ? null : 'theme'))}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-xl transition-colors hover:bg-[var(--bg-surface-hover)]"
+                style={{
+                  color: openMenu === 'theme' ? 'var(--text-primary)' : 'var(--text-secondary)',
+                  backgroundColor: openMenu === 'theme' ? 'var(--bg-surface-hover)' : 'transparent',
+                }}
+                title={`${dict.themeTitle}: ${
+                  theme === 'system'
+                    ? `${dict.themeSystem} (${isDarkActive ? dict.themeDark : dict.themeLight})`
+                    : theme === 'dark'
+                      ? dict.themeDark
+                      : dict.themeLight
+                }`}
+                aria-label={dict.themeTitle}
+              >
+                {theme === 'system' ? (
+                  <Monitor className="h-4 w-4" />
+                ) : isDarkActive ? (
+                  <Moon className="h-4 w-4" />
+                ) : (
+                  <Sun className="h-4 w-4" />
+                )}
+              </button>
+
+              {openMenu === 'theme' && (
+                <div
+                  role="menu"
+                  aria-label={dict.themeTitle}
+                  className="animate-modal-in absolute right-0 mt-2 w-44 overflow-hidden rounded-2xl border p-1.5 shadow-lg"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-subtle)',
+                    boxShadow: 'var(--shadow-lg)',
+                  }}
+                >
+                  <p
+                    className="px-2.5 pt-1 pb-1.5 text-[10px] font-bold tracking-wider uppercase"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    {dict.themeTitle}
+                  </p>
+                  {themeOptions.map((opt) => {
+                    const Icon = opt.icon
+                    const selected = theme === opt.value
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={selected}
+                        onClick={() => {
+                          onChangeTheme(opt.value)
+                          setOpenMenu(null)
+                        }}
+                        className="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition-colors hover:bg-[var(--bg-surface-muted)]"
+                        style={{
+                          backgroundColor: selected ? 'var(--accent-soft)' : 'transparent',
+                          color: selected ? 'var(--accent-ink)' : 'var(--text-primary)',
+                        }}
+                      >
+                        <span className="flex items-center gap-2">
+                          <Icon className="h-3.5 w-3.5 shrink-0" />
+                          <span>{opt.label}</span>
+                        </span>
+                        {selected && <Check className="h-3.5 w-3.5 shrink-0" />}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
         </nav>
       </div>
     </header>

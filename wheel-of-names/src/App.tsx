@@ -14,6 +14,7 @@ import { t } from './constants/i18n'
 import { getPaletteById } from './constants/palettes'
 import type {
   Language,
+  LanguageMode,
   SavedWheel,
   SpinResult,
   SpinSettings,
@@ -29,26 +30,34 @@ import {
   createDefaultWheel,
   createEntriesFromStrings,
   loadActiveWheelId,
-  loadLanguage,
+  loadLanguageMode,
   loadSavedWheels,
   loadTheme,
   persistActiveWheelId,
-  persistLanguage,
+  persistLanguageMode,
   persistTheme,
   persistWheels,
+  resolveLanguage,
+  resolveSystemLanguage,
 } from './utils/storage'
 
 export default function App() {
-  const [lang, setLang] = useState<Language>(() => loadLanguage())
+  const [langMode, setLangMode] = useState<LanguageMode>(() => loadLanguageMode())
+  const [systemLang, setSystemLang] = useState<Language>(() => resolveSystemLanguage())
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme())
+  const [systemDark, setSystemDark] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(prefers-color-scheme: dark)').matches : false
+  )
+  const lang: Language = langMode === 'system' ? systemLang : langMode
+  const isDarkActive = theme === 'dark' || (theme === 'system' && systemDark)
   const dict = t(lang)
 
   // Load saved wheels & check URL hash share link once at boot
   const [wheels, setWheels] = useState<SavedWheel[]>(() => {
-    const existing = loadSavedWheels(loadLanguage())
+    const bootLang = resolveLanguage(loadLanguageMode())
+    const existing = loadSavedWheels(bootLang)
     const shared = decodeShareFromHash()
     if (shared) {
-      const bootLang = loadLanguage()
       const sharedWheel: SavedWheel = {
         id: uid('wheel'),
         title: shared.t || t(bootLang).brand,
@@ -107,7 +116,7 @@ export default function App() {
   } | null>(null)
   const [confettiTrigger, setConfettiTrigger] = useState(0)
   const [toastMessage, setToastMessage] = useState<string | null>(() =>
-    decodeShareFromHash() ? t(loadLanguage()).toastSharedLoaded : null
+    decodeShareFromHash() ? t(resolveLanguage(loadLanguageMode())).toastSharedLoaded : null
   )
 
   const wheelRef = useRef<WheelCanvasHandle | null>(null)
@@ -129,24 +138,28 @@ export default function App() {
     }
   }, [])
 
-  // Sync theme to documentElement
+  // Listen for OS theme changes
   useEffect(() => {
-    const apply = () => {
-      const dark =
-        theme === 'dark' ||
-        (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-      document.documentElement.classList.toggle('dark', dark)
-    }
-    apply()
-    persistTheme(theme)
-    if (theme === 'system') {
-      const mq = window.matchMedia('(prefers-color-scheme: dark)')
-      mq.addEventListener('change', apply)
-      return () => mq.removeEventListener('change', apply)
-    }
-  }, [theme])
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
-  // Persist wheels, active id, and language
+  // Listen for browser language changes
+  useEffect(() => {
+    const onLangChange = () => setSystemLang(resolveSystemLanguage())
+    window.addEventListener('languagechange', onLangChange)
+    return () => window.removeEventListener('languagechange', onLangChange)
+  }, [])
+
+  // Sync resolved theme to documentElement & persist preference
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDarkActive)
+    persistTheme(theme)
+  }, [theme, isDarkActive])
+
+  // Persist wheels, active id, and language mode
   useEffect(() => {
     persistWheels(wheels)
   }, [wheels])
@@ -156,9 +169,9 @@ export default function App() {
   }, [activeWheelId])
 
   useEffect(() => {
-    persistLanguage(lang)
+    persistLanguageMode(langMode)
     document.documentElement.lang = lang
-  }, [lang])
+  }, [langMode, lang])
 
   // Helper to update the active wheel
   const updateActiveWheel = useCallback(
@@ -466,22 +479,15 @@ export default function App() {
     }
   }, [activeWheel.settings.volume, updateSettings])
 
-  const handleToggleTheme = () => {
-    const isDark =
-      theme === 'dark' ||
-      (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-    setTheme(isDark ? 'light' : 'dark')
-  }
-
-  const handleToggleLang = () => {
-    const nextLang: Language = lang === 'vi' ? 'en' : 'vi'
-    setLang(nextLang)
+  const handleChangeLangMode = (nextMode: LanguageMode) => {
+    const nextResolved: Language = nextMode === 'system' ? systemLang : nextMode
+    setLangMode(nextMode)
     // Translate default center button text automatically if unchanged
     if (
-      (nextLang === 'en' && activeWheel.settings.centerText === 'QUAY') ||
-      (nextLang === 'vi' && activeWheel.settings.centerText === 'SPIN')
+      (nextResolved === 'en' && activeWheel.settings.centerText === 'QUAY') ||
+      (nextResolved === 'vi' && activeWheel.settings.centerText === 'SPIN')
     ) {
-      updateSettings({ centerText: nextLang === 'en' ? 'SPIN' : 'QUAY' })
+      updateSettings({ centerText: nextResolved === 'en' ? 'SPIN' : 'QUAY' })
     }
   }
 
@@ -583,7 +589,10 @@ export default function App() {
       {!isFullscreen && (
         <Header
           lang={lang}
+          langMode={langMode}
+          systemLang={systemLang}
           theme={theme}
+          isDarkActive={isDarkActive}
           isMuted={isMuted}
           wheelTitle={activeWheel.title}
           savedCount={wheels.length}
@@ -595,8 +604,8 @@ export default function App() {
           onOpenShare={() => setShowShare(true)}
           onToggleFullscreen={() => setIsFullscreen(true)}
           onToggleMute={handleToggleMute}
-          onToggleLang={handleToggleLang}
-          onToggleTheme={handleToggleTheme}
+          onChangeLangMode={handleChangeLangMode}
+          onChangeTheme={setTheme}
         />
       )}
 
@@ -820,8 +829,13 @@ export default function App() {
       <CustomizeModal
         open={showCustomize}
         lang={lang}
+        langMode={langMode}
+        theme={theme}
+        isDarkActive={isDarkActive}
         settings={activeWheel.settings}
         onChange={updateSettings}
+        onChangeLangMode={handleChangeLangMode}
+        onChangeTheme={setTheme}
         onResetDefaults={() => {
           updateActiveWheel((w) => ({ ...w, settings: createDefaultSettings(lang) }))
           showToast(dict.toastResetDefaults)

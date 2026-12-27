@@ -1,4 +1,5 @@
 export type Language = 'vi' | 'en'
+export type LanguageMode = Language | 'system'
 export type ThemeMode = 'light' | 'dark' | 'system'
 export type TickSoundType = 'classic' | 'wood' | 'soft' | 'none'
 export type WinSoundType = 'fanfare' | 'chime' | 'bell' | 'applause' | 'none'

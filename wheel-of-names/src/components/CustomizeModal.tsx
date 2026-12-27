@@ -1,13 +1,28 @@
 import { useRef, useState } from 'react'
-import { ImagePlus, Palette, Play, RotateCcw, Sparkles, Timer, Trash2, Volume2, X } from 'lucide-react'
+import {
+  ImagePlus,
+  Monitor,
+  Moon,
+  Palette,
+  Play,
+  RotateCcw,
+  Sparkles,
+  Sun,
+  Timer,
+  Trash2,
+  Volume2,
+  X,
+} from 'lucide-react'
 import { t } from '../constants/i18n'
 import { COLOR_PALETTES } from '../constants/palettes'
 import type {
   ConfettiLevel,
   FontScale,
   Language,
+  LanguageMode,
   PointerPosition,
   SpinSettings,
+  ThemeMode,
   TickSoundType,
   WinSoundType,
 } from '../types/wheel'
@@ -16,8 +31,13 @@ import { wheelAudio } from '../utils/audio'
 interface CustomizeModalProps {
   open: boolean
   lang: Language
+  langMode: LanguageMode
+  theme: ThemeMode
+  isDarkActive: boolean
   settings: SpinSettings
   onChange: (patch: Partial<SpinSettings>) => void
+  onChangeLangMode: (mode: LanguageMode) => void
+  onChangeTheme: (theme: ThemeMode) => void
   onResetDefaults: () => void
   onClose: () => void
   onToast: (msg: string) => void
@@ -58,8 +78,13 @@ function ToggleRow({
 export function CustomizeModal({
   open,
   lang,
+  langMode,
+  theme,
+  isDarkActive,
   settings,
   onChange,
+  onChangeLangMode,
+  onChangeTheme,
   onResetDefaults,
   onClose,
   onToast,
@@ -427,6 +452,97 @@ export function CustomizeModal({
 
           {tab === 'appearance' && (
             <div className="space-y-6">
+              {/* Theme & Language */}
+              <div className="space-y-4">
+                <div>
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <label className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      {dict.themeTitle}
+                    </label>
+                    {theme === 'system' && (
+                      <span className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+                        {dict.usingSystemPrefix}: {isDarkActive ? dict.themeDark : dict.themeLight}
+                      </span>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(
+                      [
+                        ['light', dict.themeLight, Sun],
+                        ['dark', dict.themeDark, Moon],
+                        ['system', dict.themeSystem, Monitor],
+                      ] as Array<[ThemeMode, string, typeof Sun]>
+                    ).map(([value, label, Icon]) => {
+                      const active = theme === value
+                      return (
+                        <button
+                          key={value}
+                          id={`btn-customize-theme-${value}`}
+                          type="button"
+                          onClick={() => onChangeTheme(value)}
+                          className="flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all"
+                          style={{
+                            borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                            backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-canvas)',
+                            color: active ? 'var(--accent-ink)' : 'var(--text-primary)',
+                          }}
+                        >
+                          <Icon className="h-3.5 w-3.5 shrink-0" />
+                          <span>{label}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <label className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      {dict.languageTitle}
+                    </label>
+                    {langMode === 'system' && (
+                      <span className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+                        {dict.usingSystemPrefix}: {lang === 'vi' ? dict.langVi : dict.langEn}
+                      </span>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(
+                      [
+                        ['vi', dict.langVi],
+                        ['en', dict.langEn],
+                        ['system', dict.langSystem],
+                      ] as Array<[LanguageMode, string]>
+                    ).map(([value, label]) => {
+                      const active = langMode === value
+                      return (
+                        <button
+                          key={value}
+                          id={`btn-customize-lang-${value}`}
+                          type="button"
+                          onClick={() => onChangeLangMode(value)}
+                          className="flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all"
+                          style={{
+                            borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                            backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-canvas)',
+                            color: active ? 'var(--accent-ink)' : 'var(--text-primary)',
+                          }}
+                        >
+                          {value === 'system' ? (
+                            <Monitor className="h-3.5 w-3.5 shrink-0" />
+                          ) : (
+                            <span className="font-mono text-[10px] font-bold uppercase opacity-70">
+                              {value}
+                            </span>
+                          )}
+                          <span>{label}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+
               {/* Curated Color Palettes */}
               <div>
                 <label className="mb-2.5 block text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>

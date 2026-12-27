@@ -575,7 +575,7 @@ export function EntryPanel({
             <span>
               {entries.length - activeEntries.length > 0
                 ? `${entries.length - activeEntries.length} ${dict.hidden.toLowerCase()}`
-                : dict.clickToSpin.split(' ').slice(0, 4).join(' ')}
+                : dict.clickToSpinShort}
             </span>
           </div>
         </div>
